@@ -15,6 +15,23 @@ import type {
   ToolStatus,
 } from "./types";
 
+const emptyTools: PaginatedTools = {
+  items: [],
+  total: 0,
+  page: 1,
+  pageSize: 12,
+  totalPages: 1,
+};
+
+async function publicFallback<T>(request: Promise<T>, fallback: T) {
+  try {
+    return await request;
+  } catch (error) {
+    console.error("Public API request failed", error);
+    return fallback;
+  }
+}
+
 function buildQuery(query: ToolListQuery = {}) {
   const params = new URLSearchParams();
 
@@ -32,7 +49,7 @@ function buildQuery(query: ToolListQuery = {}) {
 }
 
 export async function getCategories() {
-  return requestApi<Category[]>("/categories");
+  return publicFallback(requestApi<Category[]>("/categories"), []);
 }
 
 export async function getCategoryBySlug(slug: string) {
@@ -57,7 +74,7 @@ export async function updateCategory(
 }
 
 export async function getTags() {
-  return requestApi<Tag[]>("/tags");
+  return publicFallback(requestApi<Tag[]>("/tags"), []);
 }
 
 export async function getTagBySlug(slug: string) {
@@ -76,7 +93,10 @@ export async function updateTag(id: string, payload: TagMutationPayload) {
 }
 
 export async function getTools(query?: ToolListQuery) {
-  return requestApi<PaginatedTools>(`/tools${buildQuery(query)}`);
+  return publicFallback(
+    requestApi<PaginatedTools>(`/tools${buildQuery(query)}`),
+    { ...emptyTools, page: query?.page ?? 1, pageSize: query?.pageSize ?? 12 },
+  );
 }
 
 export async function getToolBySlug(slug: string) {

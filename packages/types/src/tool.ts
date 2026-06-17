@@ -1,0 +1,71 @@
+import type { CategoryItem } from './category';
+import type { PaginatedResponse } from './pagination';
+import type { TagItem } from './tag';
+
+export type ToolStatus =
+  | 'draft'
+  | 'pending_review'
+  | 'published'
+  | 'rejected'
+  | 'archived';
+
+export type PricingType = 'free' | 'freemium' | 'paid' | 'unknown';
+
+export type ToolContent = {
+  overview?: string | null;
+  features?: string[];
+  useCases?: string[];
+  pros?: string[];
+  cons?: string[];
+  pricingSummary?: string | null;
+};
+
+export type ToolFaq = {
+  id?: string;
+  question: string;
+  answer: string;
+  sortOrder?: number;
+};
+
+export type SeoMeta = {
+  title: string;
+  description?: string | null;
+  keywords?: string[];
+  canonicalUrl?: string | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImage?: string | null;
+};
+
+export type ToolListItem = {
+  id: string;
+  name: string;
+  slug: string;
+  tagline: string | null;
+  description: string | null;
+  websiteUrl: string;
+  logoUrl: string | null;
+  status: ToolStatus;
+  pricingType: PricingType;
+  createdAt: string;
+  updatedAt: string;
+  categories: CategoryItem[];
+  tags: TagItem[];
+};
+
+export type ToolDetail = ToolListItem & {
+  content: ToolContent | null;
+  faqs: ToolFaq[];
+  seoMeta: SeoMeta | null;
+};
+
+export type PaginatedTools = PaginatedResponse<ToolListItem>;
+
+export type ToolListQuery = {
+  q?: string;
+  category?: string;
+  tag?: string;
+  pricingType?: PricingType | 'all';
+  page?: number;
+  pageSize?: number;
+};

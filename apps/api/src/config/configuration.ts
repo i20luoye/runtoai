@@ -16,7 +16,7 @@ export const configuration = () => ({
   database: {
     url:
       process.env.DATABASE_URL ??
-      'postgresql://runtoai:runtoai_password@localhost:5432/runtoai',
+      'postgresql://runtoai:runtoai_password@localhost:5433/runtoai',
   },
   redis: {
     url: process.env.REDIS_URL ?? 'redis://localhost:6379',

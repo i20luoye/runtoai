@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
-import { API_BASE_URL, ApiError, jsonRequestInit } from "./client";
+import { API_BASE_URL, jsonRequestInit, requestJson } from "./client";
+import type { ApiRequestInit } from "./client";
 import type {
   AdminProfile,
   Category,
@@ -13,12 +14,6 @@ import type {
   ToolStatus,
 } from "./types";
 
-type ApiResponse<T> = {
-  success: boolean;
-  data: T;
-  message?: string;
-};
-
 async function adminToken() {
   const cookieStore = await cookies();
   return cookieStore.get("runtoai_admin_token")?.value ?? null;
@@ -26,28 +21,16 @@ async function adminToken() {
 
 async function requestAdminApiServer<T>(
   path: string,
-  init: RequestInit = {},
+  init: ApiRequestInit = {},
 ): Promise<T> {
   const token = await adminToken();
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    cache: "no-store",
+  return requestJson<T>(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
   });
-
-  if (!response.ok) {
-    throw new ApiError(
-      `Admin API request failed with status ${response.status}`,
-      response.status,
-    );
-  }
-
-  const body = (await response.json()) as ApiResponse<T>;
-  return body.data;
 }
 
 export async function getAdminMeServer() {

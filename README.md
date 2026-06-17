@@ -46,7 +46,7 @@ cp .env.example .env
 
 关键变量：
 
-- `DATABASE_URL`：PostgreSQL 连接地址
+- `DATABASE_URL`：PostgreSQL 连接地址。本地开发默认使用 `postgresql://runtoai:runtoai_password@localhost:5433/runtoai`，对应 `docker-compose.yml` 的 `5433:5432` 端口映射；如果你的本机 `5432` 未被占用，也可以自行把 Docker 映射和 `DATABASE_URL` 改成 `5432`。
 - `REDIS_URL`：Redis 连接地址
 - `TYPESENSE_HOST` / `TYPESENSE_PORT` / `TYPESENSE_PROTOCOL` / `TYPESENSE_API_KEY`
 - `NEXT_PUBLIC_API_URL`：前端访问后端 API 的地址
