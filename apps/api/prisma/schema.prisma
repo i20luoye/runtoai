@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ToolStatus {
+  draft
+  pending_review
+  published
+  rejected
+  archived
+}
+
+enum PricingType {
+  free
+  freemium
+  paid
+  unknown
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  password  String?
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Admin {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  name      String?
+  password  String
+  role      String     @default("admin")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  logs      AdminLog[]
+
+  @@map("admins")
+}
+
+model Tool {
+  id          String      @id @default(uuid())
+  name        String
+  slug        String      @unique
+  tagline     String?
+  description String?     @db.Text
+  websiteUrl  String
+  logoUrl     String?
+  status      ToolStatus  @default(draft)
+  pricingType PricingType @default(unknown)
+  isFeatured  Boolean     @default(false)
+  sortOrder   Int         @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  content    ToolContent?
+  faqs       ToolFaq[]
+  categories ToolCategory[]
+  tags       ToolTag[]
+  seoMeta    SeoMeta?
+
+  @@index([status, sortOrder])
+  @@index([publishedAt])
+  @@map("tools")
+}
+
+model ToolContent {
+  id        String   @id @default(uuid())
+  toolId    String   @unique
+  overview  String?  @db.Text
+  features  String[] @default([])
+  useCases  String[] @default([])
+  pros      String[] @default([])
+  cons      String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@map("tool_contents")
+}
+
+model ToolFaq {
+  id        String   @id @default(uuid())
+  toolId    String
+  question  String
+  answer    String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([toolId, sortOrder])
+  @@map("tool_faqs")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  parentId    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent   Category?      @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[]     @relation("CategoryTree")
+  tools    ToolCategory[]
+  seoMeta  SeoMeta?
+
+  @@index([parentId, sortOrder])
+  @@map("categories")
+}
+
+model Tag {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tools   ToolTag[]
+  seoMeta SeoMeta?
+
+  @@index([sortOrder])
+  @@map("tags")
+}
+
+model ToolCategory {
+  toolId     String
+  categoryId String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  tool     Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([toolId, categoryId])
+  @@index([categoryId])
+  @@map("tool_categories")
+}
+
+model ToolTag {
+  toolId    String
+  tagId     String
+  createdAt DateTime @default(now())
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([toolId, tagId])
+  @@index([tagId])
+  @@map("tool_tags")
+}
+
+model SeoMeta {
+  id            String   @id @default(uuid())
+  toolId        String?  @unique
+  categoryId    String?  @unique
+  tagId         String?  @unique
+  title         String
+  description   String?  @db.Text
+  keywords      String[] @default([])
+  canonicalUrl  String?
+  ogTitle       String?
+  ogDescription String?  @db.Text
+  ogImage       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tool     Tool?     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  tag      Tag?      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@map("seo_meta")
+}
+
+model AdminLog {
+  id         String   @id @default(uuid())
+  adminId    String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+  @@map("admin_logs")
+}

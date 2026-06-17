@@ -1,0 +1,234 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PricingType, Prisma, ToolStatus } from '@prisma/client';
+
+import { PrismaService } from '../../database/prisma.service';
+import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
+import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
+import { CreateToolDto } from './dto/create-tool.dto';
+import { UpdateToolDto } from './dto/update-tool.dto';
+import { toToolDetail, toToolListItem } from './mappers/tool.mapper';
+
+const toolInclude = {
+  categories: {
+    include: { category: true },
+    orderBy: { sortOrder: 'asc' },
+  },
+  tags: {
+    include: { tag: true },
+  },
+  content: true,
+  faqs: {
+    orderBy: { sortOrder: 'asc' },
+  },
+  seoMeta: true,
+} satisfies Prisma.ToolInclude;
+
+@Injectable()
+export class ToolsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findPublishedTools(query: ToolQueryDto): Promise<ToolListItemDto[]> {
+    const tools = await this.prisma.tool.findMany({
+      where: this.buildPublishedWhere(query),
+      include: toolInclude,
+      orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }, { name: 'asc' }],
+    });
+
+    return tools.map(toToolListItem);
+  }
+
+  async findPublishedToolBySlug(slug: string): Promise<ToolDetailDto> {
+    const tool = await this.prisma.tool.findFirst({
+      where: { slug, status: ToolStatus.published },
+      include: toolInclude,
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    return toToolDetail(tool);
+  }
+
+  async findAdminTools(query: AdminToolQueryDto): Promise<ToolListItemDto[]> {
+    const tools = await this.prisma.tool.findMany({
+      where: {
+        ...(query.status ? { status: query.status } : {}),
+        ...(query.category
+          ? { categories: { some: { category: { slug: query.category } } } }
+          : {}),
+        ...(query.tag ? { tags: { some: { tag: { slug: query.tag } } } } : {}),
+      },
+      include: toolInclude,
+      orderBy: [{ updatedAt: 'desc' }, { name: 'asc' }],
+    });
+
+    return tools.map(toToolListItem);
+  }
+
+  async createAdminTool(dto: CreateToolDto): Promise<ToolDetailDto> {
+    const status = dto.status ?? ToolStatus.draft;
+    const tool = await this.prisma.tool.create({
+      data: {
+        name: dto.name,
+        slug: dto.slug,
+        tagline: dto.tagline,
+        description: dto.description,
+        websiteUrl: dto.websiteUrl,
+        logoUrl: dto.logoUrl,
+        status,
+        pricingType: dto.pricingType ?? PricingType.unknown,
+        publishedAt: status === ToolStatus.published ? new Date() : undefined,
+        categories: this.createCategoryRelations(dto.categoryIds),
+        tags: this.createTagRelations(dto.tagIds),
+        content: dto.content
+          ? { create: this.cleanContent(dto.content) }
+          : undefined,
+        faqs: dto.faqs ? { create: this.cleanFaqs(dto.faqs) } : undefined,
+        seoMeta: dto.seoMeta
+          ? { create: this.cleanSeoMeta(dto.seoMeta) }
+          : undefined,
+      },
+      include: toolInclude,
+    });
+
+    return toToolDetail(tool);
+  }
+
+  async updateAdminTool(
+    id: string,
+    dto: UpdateToolDto,
+  ): Promise<ToolDetailDto> {
+    const status = dto.status;
+    const tool = await this.prisma.tool.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        slug: dto.slug,
+        tagline: dto.tagline,
+        description: dto.description,
+        websiteUrl: dto.websiteUrl,
+        logoUrl: dto.logoUrl,
+        status,
+        pricingType: dto.pricingType,
+        publishedAt:
+          status === ToolStatus.published
+            ? new Date()
+            : status
+              ? null
+              : undefined,
+        categories: this.replaceCategoryRelations(dto.categoryIds),
+        tags: this.replaceTagRelations(dto.tagIds),
+        content: dto.content
+          ? {
+              upsert: {
+                create: this.cleanContent(dto.content),
+                update: this.cleanContent(dto.content),
+              },
+            }
+          : undefined,
+        faqs: dto.faqs
+          ? {
+              deleteMany: {},
+              create: this.cleanFaqs(dto.faqs),
+            }
+          : undefined,
+        seoMeta: dto.seoMeta
+          ? {
+              upsert: {
+                create: this.cleanSeoMeta(dto.seoMeta),
+                update: this.cleanSeoMeta(dto.seoMeta),
+              },
+            }
+          : undefined,
+      },
+      include: toolInclude,
+    });
+
+    return toToolDetail(tool);
+  }
+
+  private buildPublishedWhere(query: ToolQueryDto): Prisma.ToolWhereInput {
+    return {
+      status: ToolStatus.published,
+      ...(query.category
+        ? { categories: { some: { category: { slug: query.category } } } }
+        : {}),
+      ...(query.tag ? { tags: { some: { tag: { slug: query.tag } } } } : {}),
+    };
+  }
+
+  private createCategoryRelations(categoryIds?: string[]) {
+    return categoryIds?.length
+      ? {
+          create: categoryIds.map((categoryId, sortOrder) => ({
+            categoryId,
+            sortOrder,
+          })),
+        }
+      : undefined;
+  }
+
+  private createTagRelations(tagIds?: string[]) {
+    return tagIds?.length
+      ? {
+          create: tagIds.map((tagId) => ({
+            tagId,
+          })),
+        }
+      : undefined;
+  }
+
+  private replaceCategoryRelations(categoryIds?: string[]) {
+    return categoryIds
+      ? {
+          deleteMany: {},
+          create: categoryIds.map((categoryId, sortOrder) => ({
+            categoryId,
+            sortOrder,
+          })),
+        }
+      : undefined;
+  }
+
+  private replaceTagRelations(tagIds?: string[]) {
+    return tagIds
+      ? {
+          deleteMany: {},
+          create: tagIds.map((tagId) => ({
+            tagId,
+          })),
+        }
+      : undefined;
+  }
+
+  private cleanContent(content: NonNullable<CreateToolDto['content']>) {
+    return {
+      overview: content.overview,
+      features: content.features ?? [],
+      useCases: content.useCases ?? [],
+      pros: content.pros ?? [],
+      cons: content.cons ?? [],
+    };
+  }
+
+  private cleanFaqs(faqs: NonNullable<CreateToolDto['faqs']>) {
+    return faqs.map((faq, sortOrder) => ({
+      question: faq.question,
+      answer: faq.answer,
+      sortOrder: faq.sortOrder ?? sortOrder,
+    }));
+  }
+
+  private cleanSeoMeta(seoMeta: NonNullable<CreateToolDto['seoMeta']>) {
+    return {
+      title: seoMeta.title,
+      description: seoMeta.description,
+      keywords: seoMeta.keywords ?? [],
+      canonicalUrl: seoMeta.canonicalUrl,
+      ogTitle: seoMeta.ogTitle,
+      ogDescription: seoMeta.ogDescription,
+      ogImage: seoMeta.ogImage,
+    };
+  }
+}

@@ -1,0 +1,60 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+
+import { AdminGuard } from '../../common/guards/admin.guard';
+import { CreateToolDto } from './dto/create-tool.dto';
+import { AdminToolQueryDto } from './dto/tool-query.dto';
+import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
+import { UpdateToolDto } from './dto/update-tool.dto';
+import { ToolsService } from './tools.service';
+
+@ApiTags('admin-tools')
+@ApiBearerAuth()
+@UseGuards(AdminGuard)
+@Controller('admin/tools')
+export class AdminToolsController {
+  constructor(private readonly toolsService: ToolsService) {}
+
+  @Get()
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'category', required: false })
+  @ApiQuery({ name: 'tag', required: false })
+  @ApiOkResponse({ type: [ToolListItemDto] })
+  findAdminTools(
+    @Query() query: AdminToolQueryDto,
+  ): Promise<ToolListItemDto[]> {
+    return this.toolsService.findAdminTools(query);
+  }
+
+  @Post()
+  @ApiCreatedResponse({ type: ToolDetailDto })
+  createAdminTool(@Body() dto: CreateToolDto): Promise<ToolDetailDto> {
+    return this.toolsService.createAdminTool(dto);
+  }
+
+  @Patch(':id')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: ToolDetailDto })
+  updateAdminTool(
+    @Param('id') id: string,
+    @Body() dto: UpdateToolDto,
+  ): Promise<ToolDetailDto> {
+    return this.toolsService.updateAdminTool(id, dto);
+  }
+}

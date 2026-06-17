@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: runtoai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-runtoai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-runtoai_password}
+      POSTGRES_DB: ${POSTGRES_DB:-runtoai}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: runtoai-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  typesense:
+    image: typesense/typesense:30.1
+    container_name: runtoai-typesense
+    restart: unless-stopped
+    environment:
+      TYPESENSE_API_KEY: ${TYPESENSE_API_KEY:-runtoai_typesense_key}
+      TYPESENSE_DATA_DIR: /data
+    ports:
+      - "8108:8108"
+    volumes:
+      - typesense_data:/data
+    command: ["--data-dir", "/data", "--api-key", "${TYPESENSE_API_KEY:-runtoai_typesense_key}", "--enable-cors"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8108'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend/backend containers are intentionally left for a later deployment stage.
+  # During development, run apps locally with pnpm dev:web and pnpm dev:api.
+
+volumes:
+  postgres_data:
+  redis_data:
+  typesense_data:
