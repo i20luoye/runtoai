@@ -47,6 +47,7 @@ export type ToolListItem = {
   logoUrl: string | null;
   status: ToolStatus;
   pricingType: PricingType;
+  isFeatured: boolean;
   createdAt: string;
   updatedAt: string;
   categories: CategoryItem[];

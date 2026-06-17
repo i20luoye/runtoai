@@ -7,9 +7,11 @@ import { PublicShell } from "@/components/layout/public-shell";
 import { Button } from "@/components/ui/button";
 import {
   getCategories,
+  getSearchTools,
   getTags,
   getTools,
   type PricingType,
+  type ToolListQuery,
 } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +54,20 @@ function pageHref(
   return `/tools?${params.toString()}`;
 }
 
+async function getToolsResult(query: ToolListQuery) {
+  try {
+    return {
+      result: await getSearchTools(query),
+      fallback: false,
+    };
+  } catch {
+    return {
+      result: await getTools(query),
+      fallback: true,
+    };
+  }
+}
+
 export default async function ToolsPage({
   searchParams,
 }: {
@@ -68,19 +84,21 @@ export default async function ToolsPage({
   )
     ? pricingType
     : "all";
+  const query = {
+    q,
+    category,
+    tag,
+    pricingType: safePricingType as PricingType | "all",
+    page,
+    pageSize: 12,
+  };
 
-  const [categories, tags, result] = await Promise.all([
+  const [categories, tags, toolsResult] = await Promise.all([
     getCategories(),
     getTags(),
-    getTools({
-      q,
-      category,
-      tag,
-      pricingType: safePricingType as PricingType | "all",
-      page,
-      pageSize: 12,
-    }),
+    getToolsResult(query),
   ]);
+  const { result, fallback } = toolsResult;
   const values = { q, category, tag, pricingType: safePricingType };
 
   return (
@@ -106,7 +124,7 @@ export default async function ToolsPage({
               name="q"
               defaultValue={q}
               className="h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
-              placeholder="搜索工具名称、slug 或官网"
+              placeholder="搜索 AI 工具、场景或关键词"
             />
           </label>
           <select
@@ -152,6 +170,12 @@ export default async function ToolsPage({
             </Link>
           </Button>
         </form>
+
+        {fallback ? (
+          <div className="mb-6 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+            搜索服务暂不可用，已切换到数据库筛选结果。
+          </div>
+        ) : null}
 
         {result.items.length > 0 ? (
           <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

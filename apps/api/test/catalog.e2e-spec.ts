@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 
 import { ResponseInterceptor } from '../src/common/interceptors/response.interceptor';
 import { PrismaService } from '../src/database/prisma.service';
+import { TypesenseService } from '../src/typesense/typesense.service';
 import { AppModule } from './../src/app.module';
 
 type WrappedBody<T> = {
@@ -42,6 +43,13 @@ const adminRecord = {
   updatedAt: new Date('2026-06-17T00:00:00.000Z'),
 };
 
+const editorRecord = {
+  ...adminRecord,
+  id: 'admin-2',
+  email: 'editor@runtoai.cn',
+  role: 'editor',
+};
+
 const toolRecord = {
   id: 'tool-1',
   name: 'Run Writer',
@@ -52,6 +60,7 @@ const toolRecord = {
   logoUrl: null,
   status: 'published',
   pricingType: 'freemium',
+  isFeatured: true,
   publishedAt: new Date('2026-06-17T00:00:00.000Z'),
   createdAt: new Date('2026-06-16T00:00:00.000Z'),
   updatedAt: new Date('2026-06-17T00:00:00.000Z'),
@@ -127,6 +136,24 @@ const toolCreateMock = jest
 const toolUpdateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'published' });
+const typesenseHealthMock = jest.fn().mockResolvedValue({ ok: true });
+const typesenseRetrieveCollectionMock = jest.fn().mockResolvedValue({
+  name: 'tools',
+  num_documents: 1,
+});
+const typesenseDeleteCollectionMock = jest.fn().mockResolvedValue(undefined);
+const typesenseCreateCollectionMock = jest.fn().mockResolvedValue(undefined);
+const typesenseImportDocumentsMock = jest.fn().mockResolvedValue(undefined);
+const typesenseUpsertDocumentMock = jest.fn().mockResolvedValue(undefined);
+const typesenseDeleteDocumentMock = jest.fn().mockResolvedValue(undefined);
+const typesenseSearchDocumentsMock = jest.fn().mockResolvedValue({
+  found: 2,
+  page: 1,
+  hits: [
+    { document: { id: 'tool-1', slug: 'run-writer' } },
+    { document: { id: 'draft-tool', slug: 'draft-tool' } },
+  ],
+});
 
 describe('Catalog and admin tool APIs (e2e)', () => {
   let app: INestApplication<App>;
@@ -159,6 +186,16 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       callback(prismaMock),
     ),
   };
+  const typesenseMock = {
+    health: typesenseHealthMock,
+    retrieveCollection: typesenseRetrieveCollectionMock,
+    deleteCollection: typesenseDeleteCollectionMock,
+    createCollection: typesenseCreateCollectionMock,
+    importDocuments: typesenseImportDocumentsMock,
+    upsertDocument: typesenseUpsertDocumentMock,
+    deleteDocument: typesenseDeleteDocumentMock,
+    searchDocuments: typesenseSearchDocumentsMock,
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -168,6 +205,8 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     })
       .overrideProvider(PrismaService)
       .useValue(prismaMock)
+      .overrideProvider(TypesenseService)
+      .useValue(typesenseMock)
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -191,6 +230,14 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     const body = response.body as unknown as WrappedBody<{ token: string }>;
 
     return body.data.token;
+  }
+
+  async function loginEditor() {
+    adminFindUniqueMock
+      .mockResolvedValueOnce(editorRecord)
+      .mockResolvedValueOnce(editorRecord);
+
+    return loginAdmin();
   }
 
   it('GET /api/categories returns category DTOs with featured metadata', async () => {
@@ -286,6 +333,13 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     await request(app.getHttpServer()).get('/api/admin/tools').expect(401);
   });
 
+  it('POST /api/admin/search/reindex-tools rejects editor role access', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/search/reindex-tools')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .expect(403);
+  });
+
   it('GET /api/tools supports published search, pricing and pagination filters', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/tools?q=run&pricingType=freemium&page=2&pageSize=5')
@@ -352,6 +406,123 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       .expect(404);
   });
 
+  it('GET /api/search/tools?q=chatgpt returns a paginated search result and excludes unpublished tools', async () => {
+    const response = await request(app.getHttpServer())
+      .get(
+        '/api/search/tools?q=chatgpt&category=ai-writing&tag=writing&pricingType=freemium&page=1&limit=5',
+      )
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      items: Array<{ id: string; slug: string }>;
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>;
+
+    expect(typesenseSearchDocumentsMock).toHaveBeenCalledWith(
+      'tools',
+      expect.objectContaining({
+        q: 'chatgpt',
+        page: 1,
+        per_page: 5,
+      }),
+    );
+    expect(toolFindManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { in: ['tool-1', 'draft-tool'] }, status: 'published' },
+      }),
+    );
+    expect(body.data.items).toEqual([
+      expect.objectContaining({ id: 'tool-1', slug: 'run-writer' }),
+    ]);
+    expect(body.data.items).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'draft-tool' })]),
+    );
+    expect(body.data.page).toBe(1);
+    expect(body.data.limit).toBe(5);
+  });
+
+  it('GET /api/admin/search/status rejects requests without an admin token', async () => {
+    await request(app.getHttpServer())
+      .get('/api/admin/search/status')
+      .expect(401);
+  });
+
+  it('GET /api/admin/search/status returns Typesense status for super_admin', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/search/status')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      connected: boolean;
+      toolsCollectionExists: boolean;
+      documentCount: number;
+    }>;
+
+    expect(body.data).toEqual(
+      expect.objectContaining({
+        connected: true,
+        toolsCollectionExists: true,
+        documentCount: 1,
+      }),
+    );
+  });
+
+  it('POST /api/admin/search/reindex-tools rebuilds the tools collection for super_admin', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/search/reindex-tools')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{
+      syncedCount: number;
+    }>;
+
+    expect(typesenseDeleteCollectionMock).toHaveBeenCalledWith('tools');
+    expect(typesenseCreateCollectionMock).toHaveBeenCalled();
+    expect(typesenseImportDocumentsMock).toHaveBeenCalledWith(
+      'tools',
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'tool-1',
+          slug: 'run-writer',
+          status: 'published',
+        }),
+      ]),
+    );
+    expect(body.data.syncedCount).toBe(1);
+  });
+
+  it('POST /api/admin/search/sync-tool/:id syncs one tool for super_admin', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/search/sync-tool/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{ synced: boolean }>;
+
+    expect(toolFindUniqueMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'tool-1' },
+      }),
+    );
+    expect(typesenseUpsertDocumentMock).toHaveBeenCalledWith(
+      'tools',
+      expect.objectContaining({ id: 'tool-1' }),
+    );
+    expect(body.data.synced).toBe(true);
+  });
+
+  it('DELETE /api/admin/search/tools/:id removes one tool from the search index for super_admin', async () => {
+    const response = await request(app.getHttpServer())
+      .delete('/api/admin/search/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ deleted: boolean }>;
+
+    expect(typesenseDeleteDocumentMock).toHaveBeenCalledWith('tools', 'tool-1');
+    expect(body.data.deleted).toBe(true);
+  });
+
   it('GET /api/admin/tools/:id returns an editable tool detail', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/admin/tools/tool-1')
@@ -391,6 +562,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
 
     expect(toolCreateMock).toHaveBeenCalled();
     expect(body.data.status).toBe('draft');
+    expect(typesenseUpsertDocumentMock).not.toHaveBeenCalled();
   });
 
   it('PATCH /api/admin/tools/:id updates a tool through the admin API', async () => {
@@ -411,6 +583,33 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       }),
     );
     expect(body.data.status).toBe('published');
+    expect(typesenseUpsertDocumentMock).toHaveBeenCalledWith(
+      'tools',
+      expect.objectContaining({
+        id: 'tool-1',
+        slug: 'run-writer',
+        status: 'published',
+      }),
+    );
+  });
+
+  it('PATCH /api/admin/tools/:id removes archived tools from the search index without failing the save', async () => {
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+    });
+
+    const response = await request(app.getHttpServer())
+      .patch('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'archived',
+      })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ status: string }>;
+
+    expect(body.data.status).toBe('archived');
+    expect(typesenseDeleteDocumentMock).toHaveBeenCalledWith('tools', 'tool-1');
   });
 
   it('POST /api/admin/categories creates a category through the admin API', async () => {

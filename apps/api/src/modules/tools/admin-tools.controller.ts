@@ -18,6 +18,8 @@ import {
 } from '@nestjs/swagger';
 
 import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
 import { CreateToolDto } from './dto/create-tool.dto';
 import { AdminToolQueryDto } from './dto/tool-query.dto';
 import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
@@ -26,7 +28,8 @@ import { ToolsService } from './tools.service';
 
 @ApiTags('admin-tools')
 @ApiBearerAuth()
-@UseGuards(AdminAuthGuard)
+@UseGuards(AdminAuthGuard, RolesGuard)
+@Roles('editor', 'admin', 'super_admin')
 @Controller('admin/tools')
 export class AdminToolsController {
   constructor(private readonly toolsService: ToolsService) {}

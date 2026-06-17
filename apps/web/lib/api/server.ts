@@ -87,3 +87,12 @@ export async function updateTagServer(id: string, payload: TagMutationPayload) {
     jsonRequestInit("PATCH", payload),
   );
 }
+
+export async function getAdminSearchStatusServer() {
+  return requestAdminApiServer<{
+    connected: boolean;
+    toolsCollectionExists: boolean;
+    documentCount: number;
+    error: string | null;
+  }>("/admin/search/status");
+}

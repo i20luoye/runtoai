@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PricingType, Prisma, ToolStatus } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service';
+import { SearchSyncService } from '../search/search-sync.service';
 import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
 import {
   PaginatedToolListDto,
@@ -29,7 +30,12 @@ const toolInclude = {
 
 @Injectable()
 export class ToolsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(ToolsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly searchSyncService: SearchSyncService,
+  ) {}
 
   async findPublishedTools(query: ToolQueryDto): Promise<PaginatedToolListDto> {
     const page = this.parsePositiveInt(query.page, 1);
@@ -126,6 +132,7 @@ export class ToolsService {
       },
       include: toolInclude,
     });
+    await this.syncSearchIndex(tool);
 
     return toToolDetail(tool);
   }
@@ -179,8 +186,25 @@ export class ToolsService {
       },
       include: toolInclude,
     });
+    await this.syncSearchIndex(tool);
 
     return toToolDetail(tool);
+  }
+
+  private async syncSearchIndex(
+    tool: Prisma.ToolGetPayload<{
+      include: typeof toolInclude;
+    }>,
+  ) {
+    try {
+      await this.searchSyncService.syncTool(tool);
+    } catch (error) {
+      this.logger.warn(
+        `Tool search index sync failed for ${tool.id}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 
   private buildPublishedWhere(query: ToolQueryDto): Prisma.ToolWhereInput {

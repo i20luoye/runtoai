@@ -37,6 +37,9 @@ export class ToolListItemDto {
   pricingType!: PricingTypeDto;
 
   @ApiProperty()
+  isFeatured!: boolean;
+
+  @ApiProperty()
   createdAt!: Date;
 
   @ApiProperty()

@@ -52,6 +52,22 @@ export async function getCategories() {
   return publicFallback(requestApi<Category[]>("/categories"), []);
 }
 
+function buildSearchQuery(query: ToolListQuery = {}) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.category) params.set("category", query.category);
+  if (query.tag) params.set("tag", query.tag);
+  if (query.pricingType && query.pricingType !== "all") {
+    params.set("pricingType", query.pricingType);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("limit", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
 export async function getCategoryBySlug(slug: string) {
   return requestApi<CategoryDetail>(`/categories/${slug}`);
 }
@@ -99,6 +115,17 @@ export async function getTools(query?: ToolListQuery) {
   );
 }
 
+export async function getSearchTools(query?: ToolListQuery) {
+  const result = await requestApi<
+    Omit<PaginatedTools, "pageSize"> & { limit: number }
+  >(`/search/tools${buildSearchQuery(query)}`);
+
+  return {
+    ...result,
+    pageSize: result.limit,
+  };
+}
+
 export async function getToolBySlug(slug: string) {
   return requestApi<ToolDetail>(`/tools/${slug}`);
 }
@@ -128,6 +155,22 @@ export async function updateTool(id: string, payload: ToolMutationPayload) {
 
 export async function getAdminMe() {
   return requestAdminApi<AdminProfile>("/admin/auth/me");
+}
+
+export async function getAdminSearchStatus() {
+  return requestAdminApi<{
+    connected: boolean;
+    toolsCollectionExists: boolean;
+    documentCount: number;
+    error: string | null;
+  }>("/admin/search/status");
+}
+
+export async function reindexAdminTools() {
+  return requestAdminApi<{ syncedCount: number }>(
+    "/admin/search/reindex-tools",
+    jsonRequestInit("POST", {}),
+  );
 }
 
 export type * from "./types";

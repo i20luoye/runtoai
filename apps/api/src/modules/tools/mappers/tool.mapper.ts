@@ -23,6 +23,7 @@ type ToolRecord = {
   logoUrl: string | null;
   status: string;
   pricingType: string;
+  isFeatured: boolean;
   createdAt: Date;
   updatedAt: Date;
   categories?: Array<{ category: ToolCategoryRecord }>;
@@ -63,6 +64,7 @@ export function toToolListItem(tool: ToolRecord): ToolListItemDto {
     logoUrl: tool.logoUrl,
     status: tool.status as ToolListItemDto['status'],
     pricingType: tool.pricingType as ToolListItemDto['pricingType'],
+    isFeatured: tool.isFeatured,
     createdAt: tool.createdAt,
     updatedAt: tool.updatedAt,
     categories: (tool.categories ?? []).map(({ category }) => category),
