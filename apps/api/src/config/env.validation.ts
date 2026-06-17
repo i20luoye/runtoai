@@ -8,6 +8,7 @@ export function validateEnvironment(config: Env) {
     'TYPESENSE_PORT',
     'TYPESENSE_PROTOCOL',
     'TYPESENSE_API_KEY',
+    'ADMIN_JWT_SECRET',
   ];
 
   const missingKeys = requiredKeys.filter((key) => !config[key]);

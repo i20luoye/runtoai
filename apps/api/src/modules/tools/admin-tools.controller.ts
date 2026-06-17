@@ -17,7 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { AdminGuard } from '../../common/guards/admin.guard';
+import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
 import { CreateToolDto } from './dto/create-tool.dto';
 import { AdminToolQueryDto } from './dto/tool-query.dto';
 import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
@@ -26,7 +26,7 @@ import { ToolsService } from './tools.service';
 
 @ApiTags('admin-tools')
 @ApiBearerAuth()
-@UseGuards(AdminGuard)
+@UseGuards(AdminAuthGuard)
 @Controller('admin/tools')
 export class AdminToolsController {
   constructor(private readonly toolsService: ToolsService) {}

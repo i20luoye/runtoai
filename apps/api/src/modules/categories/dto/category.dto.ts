@@ -22,3 +22,16 @@ export class CategoryDto {
   @ApiProperty()
   isFeatured!: boolean;
 }
+
+export class CategorySeoMetaDto {
+  @ApiProperty()
+  title!: string;
+
+  @ApiProperty({ required: false, nullable: true })
+  description!: string | null;
+}
+
+export class CategoryDetailDto extends CategoryDto {
+  @ApiProperty({ type: CategorySeoMetaDto, required: false, nullable: true })
+  seoMeta!: CategorySeoMetaDto | null;
+}

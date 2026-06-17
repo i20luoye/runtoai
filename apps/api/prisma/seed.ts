@@ -13,8 +13,11 @@ const adapter = new PrismaPg({
 
 const prisma = new PrismaClient({ adapter });
 
+const superAdminPasswordHash =
+  '$2b$10$sKgM9qHK/S/6G24kjkIFreBI1UKH34y7QEBUa.hOrsoHAnjEi44aW';
+
 const categories = [
-  ['AI 聊天助手', 'ai-chat-assistant'],
+  ['AI 聊天助手', 'ai-chatbots'],
   ['AI 写作文本', 'ai-writing-text'],
   ['AI 图像绘画', 'ai-image-art'],
   ['AI 图片处理', 'ai-image-editing'],
@@ -47,6 +50,7 @@ const tags = [
   ['视频剪辑', 'video-editing'],
   ['语音合成', 'text-to-speech'],
   ['语音识别', 'speech-to-text'],
+  ['声音克隆', 'voice-cloning'],
   ['音乐生成', 'music-generation'],
   ['代码补全', 'code-completion'],
   ['代码审查', 'code-review'],
@@ -74,7 +78,7 @@ const tags = [
   ['模型托管', 'model-hosting'],
   ['API 平台', 'api-platform'],
   ['开源', 'open-source'],
-  ['免费工具', 'free-tool'],
+  ['免费', 'free'],
   ['付费工具', 'paid-tool'],
   ['Freemium', 'freemium'],
   ['浏览器插件', 'browser-extension'],
@@ -94,7 +98,7 @@ const tools = [
     tagline: '通用 AI 聊天与创作助手',
     websiteUrl: 'https://chatgpt.com',
     pricingType: PricingType.freemium,
-    categories: ['ai-chat-assistant', 'ai-writing-text'],
+    categories: ['ai-chatbots', 'ai-writing-text'],
     tags: ['chatbot', 'writing-assistant', 'chinese-friendly', 'freemium'],
   },
   {
@@ -103,7 +107,7 @@ const tools = [
     tagline: '适合长文档理解和写作的 AI 助手',
     websiteUrl: 'https://claude.ai',
     pricingType: PricingType.freemium,
-    categories: ['ai-chat-assistant', 'ai-office-productivity'],
+    categories: ['ai-chatbots', 'ai-office-productivity'],
     tags: ['chatbot', 'document-summary', 'research-assistant', 'freemium'],
   },
   {
@@ -167,7 +171,7 @@ const tools = [
     websiteUrl: 'https://elevenlabs.io',
     pricingType: PricingType.freemium,
     categories: ['ai-audio-voice'],
-    tags: ['text-to-speech', 'voice-cloning', 'freemium'].filter(Boolean),
+    tags: ['text-to-speech', 'voice-cloning', 'freemium'],
   },
   {
     name: 'Zapier AI',
@@ -178,7 +182,7 @@ const tools = [
     categories: ['ai-automation-agent'],
     tags: ['workflow-automation', 'agent', 'api-platform'],
   },
-];
+] as const;
 
 async function main() {
   const categoryBySlug = new Map<string, string>();
@@ -192,6 +196,7 @@ async function main() {
         description: `${name} 相关 AI 工具`,
         sortOrder: index * 10,
         isActive: true,
+        isFeatured: index < 10,
       },
       create: {
         name,
@@ -199,6 +204,7 @@ async function main() {
         description: `${name} 相关 AI 工具`,
         sortOrder: index * 10,
         isActive: true,
+        isFeatured: index < 10,
       },
     });
     categoryBySlug.set(slug, category.id);
@@ -228,12 +234,13 @@ async function main() {
     where: { email: 'superadmin@runtoai.cn' },
     update: {
       name: 'RunToAI Super Admin',
+      password: superAdminPasswordHash,
       role: 'super_admin',
     },
     create: {
       email: 'superadmin@runtoai.cn',
       name: 'RunToAI Super Admin',
-      password: 'change_me_super_admin_password',
+      password: superAdminPasswordHash,
       role: 'super_admin',
     },
   });
@@ -244,7 +251,7 @@ async function main() {
       update: {
         name: toolSeed.name,
         tagline: toolSeed.tagline,
-        description: `${toolSeed.name} 是 RunToAI 第 2 阶段用于验证工具模型和接口的测试数据。`,
+        description: `${toolSeed.name} 是 RunToAI 用于验证工具模型和前台展示的测试数据。`,
         websiteUrl: toolSeed.websiteUrl,
         status: ToolStatus.published,
         pricingType: toolSeed.pricingType,
@@ -255,7 +262,7 @@ async function main() {
         name: toolSeed.name,
         slug: toolSeed.slug,
         tagline: toolSeed.tagline,
-        description: `${toolSeed.name} 是 RunToAI 第 2 阶段用于验证工具模型和接口的测试数据。`,
+        description: `${toolSeed.name} 是 RunToAI 用于验证工具模型和前台展示的测试数据。`,
         websiteUrl: toolSeed.websiteUrl,
         status: ToolStatus.published,
         pricingType: toolSeed.pricingType,
@@ -269,11 +276,21 @@ async function main() {
     await prisma.toolFaq.deleteMany({ where: { toolId: tool.id } });
 
     await prisma.toolCategory.createMany({
-      data: toolSeed.categories.map((slug, sortOrder) => ({
-        toolId: tool.id,
-        categoryId: categoryBySlug.get(slug) ?? '',
-        sortOrder,
-      })),
+      data: toolSeed.categories
+        .map((slug, sortOrder) => ({
+          toolId: tool.id,
+          categoryId: categoryBySlug.get(slug),
+          sortOrder,
+        }))
+        .filter(
+          (
+            item,
+          ): item is {
+            toolId: string;
+            categoryId: string;
+            sortOrder: number;
+          } => Boolean(item.categoryId),
+        ),
       skipDuplicates: true,
     });
 
@@ -293,17 +310,19 @@ async function main() {
       update: {
         overview: `${toolSeed.name} 可用于快速验证 RunToAI 工具详情页的数据结构。`,
         features: ['工具基础信息', '分类与标签关联', 'SEO 信息预留'],
-        useCases: ['前台工具展示', '后台工具管理', '搜索索引同步'],
+        useCases: ['前台工具展示', '后台工具管理', '搜索筛选验证'],
         pros: ['数据结构完整', '适合 MVP 验证'],
         cons: ['当前为测试数据'],
+        pricingSummary: `当前标记为 ${toolSeed.pricingType}。`,
       },
       create: {
         toolId: tool.id,
         overview: `${toolSeed.name} 可用于快速验证 RunToAI 工具详情页的数据结构。`,
         features: ['工具基础信息', '分类与标签关联', 'SEO 信息预留'],
-        useCases: ['前台工具展示', '后台工具管理', '搜索索引同步'],
+        useCases: ['前台工具展示', '后台工具管理', '搜索筛选验证'],
         pros: ['数据结构完整', '适合 MVP 验证'],
         cons: ['当前为测试数据'],
+        pricingSummary: `当前标记为 ${toolSeed.pricingType}。`,
       },
     });
 
@@ -327,15 +346,17 @@ async function main() {
     await prisma.seoMeta.upsert({
       where: { toolId: tool.id },
       update: {
-        title: `${toolSeed.name} - RunToAI`,
-        description: `${toolSeed.tagline}，查看 ${toolSeed.name} 的功能、分类和标签。`,
+        title: `${toolSeed.name} - AI工具详情 - RunToAI`,
+        description: `${toolSeed.tagline}，查看 ${toolSeed.name} 的功能、分类、标签和价格信息。`,
         keywords: [toolSeed.name, 'AI 工具', 'RunToAI'],
+        canonicalUrl: `http://localhost:3000/tools/${toolSeed.slug}`,
       },
       create: {
         toolId: tool.id,
-        title: `${toolSeed.name} - RunToAI`,
-        description: `${toolSeed.tagline}，查看 ${toolSeed.name} 的功能、分类和标签。`,
+        title: `${toolSeed.name} - AI工具详情 - RunToAI`,
+        description: `${toolSeed.tagline}，查看 ${toolSeed.name} 的功能、分类、标签和价格信息。`,
         keywords: [toolSeed.name, 'AI 工具', 'RunToAI'],
+        canonicalUrl: `http://localhost:3000/tools/${toolSeed.slug}`,
       },
     });
   }

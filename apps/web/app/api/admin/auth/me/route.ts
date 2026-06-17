@@ -1,0 +1,7 @@
+import { NextRequest } from "next/server";
+
+import { proxyAdminRequest } from "@/lib/api/admin-proxy";
+
+export async function GET(request: NextRequest) {
+  return proxyAdminRequest(request, "/admin/auth/me");
+}

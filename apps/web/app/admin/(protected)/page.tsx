@@ -2,13 +2,14 @@ import Link from "next/link";
 import { FolderTree, Tags, Wrench } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getAdminTools, getCategories, getTags } from "@/lib/api";
+import { getCategories, getTags } from "@/lib/api";
+import { getAdminToolsServer } from "@/lib/api/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const [tools, categories, tags] = await Promise.all([
-    getAdminTools(),
+    getAdminToolsServer(),
     getCategories(),
     getTags(),
   ]);

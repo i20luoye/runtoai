@@ -59,3 +59,20 @@ export class ToolDetailDto extends ToolListItemDto {
   @ApiProperty({ type: SeoMetaDto, required: false, nullable: true })
   seoMeta!: SeoMetaDto | null;
 }
+
+export class PaginatedToolListDto {
+  @ApiProperty({ type: [ToolListItemDto] })
+  items!: ToolListItemDto[];
+
+  @ApiProperty()
+  total!: number;
+
+  @ApiProperty()
+  page!: number;
+
+  @ApiProperty()
+  pageSize!: number;
+
+  @ApiProperty()
+  totalPages!: number;
+}

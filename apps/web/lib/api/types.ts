@@ -17,12 +17,26 @@ export type Category = {
   isFeatured: boolean;
 };
 
+export type CategoryDetail = Category & {
+  seoMeta: {
+    title: string;
+    description: string | null;
+  } | null;
+};
+
 export type Tag = {
   id: string;
   name: string;
   slug: string;
   description: string | null;
   sortOrder: number;
+};
+
+export type TagDetail = Tag & {
+  seoMeta: {
+    title: string;
+    description: string | null;
+  } | null;
 };
 
 export type ToolContent = {
@@ -71,6 +85,30 @@ export type ToolDetail = ToolListItem & {
   content: ToolContent | null;
   faqs: ToolFaq[];
   seoMeta: SeoMeta | null;
+};
+
+export type PaginatedTools = {
+  items: ToolListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+export type ToolListQuery = {
+  q?: string;
+  category?: string;
+  tag?: string;
+  pricingType?: PricingType | "all";
+  page?: number;
+  pageSize?: number;
+};
+
+export type AdminProfile = {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
 };
 
 export type ToolMutationPayload = {

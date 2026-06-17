@@ -2,8 +2,9 @@ import { notFound } from "next/navigation";
 
 import { ToolForm } from "@/components/catalog/tool-form";
 import { ApiError } from "@/lib/api/client";
-import { getAdminTool, getCategories, getTags } from "@/lib/api";
+import { getCategories, getTags } from "@/lib/api";
 import type { Category, Tag, ToolDetail } from "@/lib/api";
+import { getAdminToolServer } from "@/lib/api/server";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function EditToolPage({
 
   try {
     data = await Promise.all([
-      getAdminTool(id),
+      getAdminToolServer(id),
       getCategories(),
       getTags(),
     ]);

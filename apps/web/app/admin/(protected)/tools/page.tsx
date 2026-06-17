@@ -11,7 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getAdminTools, type ToolListItem, type ToolStatus } from "@/lib/api";
+import { type ToolListItem, type ToolStatus } from "@/lib/api";
+import { getAdminToolsServer } from "@/lib/api/server";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +65,7 @@ export default async function AdminToolsPage({
     ? (status as ToolStatus | "all")
     : "all";
 
-  const tools = await getAdminTools(apiStatus);
+  const tools = await getAdminToolsServer(apiStatus);
   const filtered = tools.filter((tool) => matchesSearch(tool, q));
   const totalPages = Math.max(Math.ceil(filtered.length / pageSize), 1);
   const page = Math.min(currentPage, totalPages);

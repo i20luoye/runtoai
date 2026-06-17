@@ -1,21 +1,46 @@
-import { jsonRequestInit, requestApi } from "./client";
+import { jsonRequestInit, requestAdminApi, requestApi } from "./client";
 import type {
+  AdminProfile,
   Category,
+  CategoryDetail,
   CategoryMutationPayload,
+  PaginatedTools,
   Tag,
+  TagDetail,
   TagMutationPayload,
   ToolDetail,
+  ToolListQuery,
   ToolListItem,
   ToolMutationPayload,
   ToolStatus,
 } from "./types";
 
+function buildQuery(query: ToolListQuery = {}) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.category) params.set("category", query.category);
+  if (query.tag) params.set("tag", query.tag);
+  if (query.pricingType && query.pricingType !== "all") {
+    params.set("pricingType", query.pricingType);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
 export async function getCategories() {
   return requestApi<Category[]>("/categories");
 }
 
+export async function getCategoryBySlug(slug: string) {
+  return requestApi<CategoryDetail>(`/categories/${slug}`);
+}
+
 export async function createCategory(payload: CategoryMutationPayload) {
-  return requestApi<Category>(
+  return requestAdminApi<Category>(
     "/admin/categories",
     jsonRequestInit("POST", payload),
   );
@@ -25,7 +50,7 @@ export async function updateCategory(
   id: string,
   payload: CategoryMutationPayload,
 ) {
-  return requestApi<Category>(
+  return requestAdminApi<Category>(
     `/admin/categories/${id}`,
     jsonRequestInit("PATCH", payload),
   );
@@ -35,16 +60,23 @@ export async function getTags() {
   return requestApi<Tag[]>("/tags");
 }
 
+export async function getTagBySlug(slug: string) {
+  return requestApi<TagDetail>(`/tags/${slug}`);
+}
+
 export async function createTag(payload: TagMutationPayload) {
-  return requestApi<Tag>("/admin/tags", jsonRequestInit("POST", payload));
+  return requestAdminApi<Tag>("/admin/tags", jsonRequestInit("POST", payload));
 }
 
 export async function updateTag(id: string, payload: TagMutationPayload) {
-  return requestApi<Tag>(`/admin/tags/${id}`, jsonRequestInit("PATCH", payload));
+  return requestAdminApi<Tag>(
+    `/admin/tags/${id}`,
+    jsonRequestInit("PATCH", payload),
+  );
 }
 
-export async function getTools() {
-  return requestApi<ToolListItem[]>("/tools");
+export async function getTools(query?: ToolListQuery) {
+  return requestApi<PaginatedTools>(`/tools${buildQuery(query)}`);
 }
 
 export async function getToolBySlug(slug: string) {
@@ -53,22 +85,29 @@ export async function getToolBySlug(slug: string) {
 
 export async function getAdminTools(status?: ToolStatus | "all") {
   const suffix = status && status !== "all" ? `?status=${status}` : "";
-  return requestApi<ToolListItem[]>(`/admin/tools${suffix}`);
+  return requestAdminApi<ToolListItem[]>(`/admin/tools${suffix}`);
 }
 
 export async function getAdminTool(id: string) {
-  return requestApi<ToolDetail>(`/admin/tools/${id}`);
+  return requestAdminApi<ToolDetail>(`/admin/tools/${id}`);
 }
 
 export async function createTool(payload: ToolMutationPayload) {
-  return requestApi<ToolDetail>("/admin/tools", jsonRequestInit("POST", payload));
+  return requestAdminApi<ToolDetail>(
+    "/admin/tools",
+    jsonRequestInit("POST", payload),
+  );
 }
 
 export async function updateTool(id: string, payload: ToolMutationPayload) {
-  return requestApi<ToolDetail>(
+  return requestAdminApi<ToolDetail>(
     `/admin/tools/${id}`,
     jsonRequestInit("PATCH", payload),
   );
+}
+
+export async function getAdminMe() {
+  return requestAdminApi<AdminProfile>("/admin/auth/me");
 }
 
 export type * from "./types";

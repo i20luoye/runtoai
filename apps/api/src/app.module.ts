@@ -5,6 +5,7 @@ import { configuration } from './config/configuration';
 import { validateEnvironment } from './config/env.validation';
 import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
+import { AdminAuthModule } from './modules/admin-auth/admin-auth.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { ToolsModule } from './modules/tools/tools.module';
@@ -23,6 +24,7 @@ import { TypesenseModule } from './typesense/typesense.module';
     RedisModule,
     TypesenseModule,
     HealthModule,
+    AdminAuthModule,
     CategoriesModule,
     TagsModule,
     ToolsModule,

@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../database/prisma.service';
 import { CreateTagDto } from './dto/create-tag.dto';
-import { TagDto } from './dto/tag.dto';
+import { TagDetailDto, TagDto } from './dto/tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
 
 @Injectable()
@@ -21,6 +21,35 @@ export class TagsService {
         sortOrder: true,
       },
     });
+  }
+
+  async findBySlug(slug: string): Promise<TagDetailDto> {
+    const tag = await this.prisma.tag.findUnique({
+      where: { slug },
+      select: {
+        ...this.tagSelect,
+        isActive: true,
+        seoMeta: {
+          select: {
+            title: true,
+            description: true,
+          },
+        },
+      },
+    });
+
+    if (!tag || !tag.isActive) {
+      throw new NotFoundException('Tag not found');
+    }
+
+    return {
+      id: tag.id,
+      name: tag.name,
+      slug: tag.slug,
+      description: tag.description,
+      sortOrder: tag.sortOrder,
+      seoMeta: tag.seoMeta,
+    };
   }
 
   async create(dto: CreateTagDto): Promise<TagDto> {

@@ -2,7 +2,7 @@ import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { ToolQueryDto } from './dto/tool-query.dto';
-import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
+import { PaginatedToolListDto, ToolDetailDto } from './dto/tool-response.dto';
 import { ToolsService } from './tools.service';
 
 @ApiTags('tools')
@@ -11,10 +11,16 @@ export class ToolsController {
   constructor(private readonly toolsService: ToolsService) {}
 
   @Get()
+  @ApiQuery({ name: 'q', required: false })
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'tag', required: false })
-  @ApiOkResponse({ type: [ToolListItemDto] })
-  findPublishedTools(@Query() query: ToolQueryDto): Promise<ToolListItemDto[]> {
+  @ApiQuery({ name: 'pricingType', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'pageSize', required: false })
+  @ApiOkResponse({ type: PaginatedToolListDto })
+  findPublishedTools(
+    @Query() query: ToolQueryDto,
+  ): Promise<PaginatedToolListDto> {
     return this.toolsService.findPublishedTools(query);
   }
 

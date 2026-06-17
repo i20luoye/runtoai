@@ -1,8 +1,8 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { CategoriesService } from './categories.service';
-import { CategoryDto } from './dto/category.dto';
+import { CategoryDetailDto, CategoryDto } from './dto/category.dto';
 
 @ApiTags('categories')
 @Controller('categories')
@@ -13,5 +13,12 @@ export class CategoriesController {
   @ApiOkResponse({ type: [CategoryDto] })
   findAll(): Promise<CategoryDto[]> {
     return this.categoriesService.findAll();
+  }
+
+  @Get(':slug')
+  @ApiParam({ name: 'slug' })
+  @ApiOkResponse({ type: CategoryDetailDto })
+  findBySlug(@Param('slug') slug: string): Promise<CategoryDetailDto> {
+    return this.categoriesService.findBySlug(slug);
   }
 }

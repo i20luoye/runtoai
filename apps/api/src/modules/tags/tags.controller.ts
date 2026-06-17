@@ -1,7 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param } from '@nestjs/common';
+import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 
-import { TagDto } from './dto/tag.dto';
+import { TagDetailDto, TagDto } from './dto/tag.dto';
 import { TagsService } from './tags.service';
 
 @ApiTags('tags')
@@ -13,5 +13,12 @@ export class TagsController {
   @ApiOkResponse({ type: [TagDto] })
   findAll(): Promise<TagDto[]> {
     return this.tagsService.findAll();
+  }
+
+  @Get(':slug')
+  @ApiParam({ name: 'slug' })
+  @ApiOkResponse({ type: TagDetailDto })
+  findBySlug(@Param('slug') slug: string): Promise<TagDetailDto> {
+    return this.tagsService.findBySlug(slug);
   }
 }

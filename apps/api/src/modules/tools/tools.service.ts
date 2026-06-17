@@ -3,7 +3,11 @@ import { PricingType, Prisma, ToolStatus } from '@prisma/client';
 
 import { PrismaService } from '../../database/prisma.service';
 import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
-import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
+import {
+  PaginatedToolListDto,
+  ToolDetailDto,
+  ToolListItemDto,
+} from './dto/tool-response.dto';
 import { CreateToolDto } from './dto/create-tool.dto';
 import { UpdateToolDto } from './dto/update-tool.dto';
 import { toToolDetail, toToolListItem } from './mappers/tool.mapper';
@@ -27,14 +31,32 @@ const toolInclude = {
 export class ToolsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findPublishedTools(query: ToolQueryDto): Promise<ToolListItemDto[]> {
-    const tools = await this.prisma.tool.findMany({
-      where: this.buildPublishedWhere(query),
-      include: toolInclude,
-      orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }, { name: 'asc' }],
-    });
+  async findPublishedTools(query: ToolQueryDto): Promise<PaginatedToolListDto> {
+    const page = this.parsePositiveInt(query.page, 1);
+    const pageSize = Math.min(this.parsePositiveInt(query.pageSize, 12), 48);
+    const where = this.buildPublishedWhere(query);
+    const [tools, total] = await Promise.all([
+      this.prisma.tool.findMany({
+        where,
+        include: toolInclude,
+        orderBy: [
+          { sortOrder: 'asc' },
+          { publishedAt: 'desc' },
+          { name: 'asc' },
+        ],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.tool.count({ where }),
+    ]);
 
-    return tools.map(toToolListItem);
+    return {
+      items: tools.map(toToolListItem),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(Math.ceil(total / pageSize), 1),
+    };
   }
 
   async findPublishedToolBySlug(slug: string): Promise<ToolDetailDto> {
@@ -162,13 +184,37 @@ export class ToolsService {
   }
 
   private buildPublishedWhere(query: ToolQueryDto): Prisma.ToolWhereInput {
+    const keyword = query.q?.trim();
+
     return {
       status: ToolStatus.published,
+      ...(keyword
+        ? {
+            OR: [
+              { name: { contains: keyword, mode: 'insensitive' } },
+              { slug: { contains: keyword, mode: 'insensitive' } },
+              { tagline: { contains: keyword, mode: 'insensitive' } },
+              { description: { contains: keyword, mode: 'insensitive' } },
+              { websiteUrl: { contains: keyword, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
       ...(query.category
         ? { categories: { some: { category: { slug: query.category } } } }
         : {}),
       ...(query.tag ? { tags: { some: { tag: { slug: query.tag } } } } : {}),
+      ...(query.pricingType ? { pricingType: query.pricingType } : {}),
     };
+  }
+
+  private parsePositiveInt(value: string | undefined, fallback: number) {
+    const parsed = Number(value);
+
+    if (!Number.isInteger(parsed) || parsed < 1) {
+      return fallback;
+    }
+
+    return parsed;
   }
 
   private createCategoryRelations(categoryIds?: string[]) {

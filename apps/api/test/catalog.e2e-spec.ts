@@ -20,6 +20,7 @@ const categoryRecord = {
   parentId: null,
   sortOrder: 20,
   isFeatured: true,
+  isActive: true,
 };
 
 const tagRecord = {
@@ -28,6 +29,17 @@ const tagRecord = {
   slug: 'writing',
   description: 'Writing tag',
   sortOrder: 10,
+  isActive: true,
+};
+
+const adminRecord = {
+  id: 'admin-1',
+  email: 'superadmin@runtoai.cn',
+  name: 'RunToAI Super Admin',
+  password: '$2b$10$sKgM9qHK/S/6G24kjkIFreBI1UKH34y7QEBUa.hOrsoHAnjEi44aW',
+  role: 'super_admin',
+  createdAt: new Date('2026-06-16T00:00:00.000Z'),
+  updatedAt: new Date('2026-06-17T00:00:00.000Z'),
 };
 
 const toolRecord = {
@@ -85,6 +97,10 @@ const categoryUpdateMock = jest.fn().mockResolvedValue({
   ...categoryRecord,
   name: 'AI Writing Content',
 });
+const categoryFindUniqueMock = jest.fn().mockResolvedValue({
+  ...categoryRecord,
+  seoMeta: null,
+});
 const tagFindManyMock = jest.fn().mockResolvedValue([tagRecord]);
 const tagCreateMock = jest.fn().mockResolvedValue({
   ...tagRecord,
@@ -96,9 +112,15 @@ const tagUpdateMock = jest.fn().mockResolvedValue({
   ...tagRecord,
   name: 'Content Writing',
 });
+const tagFindUniqueMock = jest.fn().mockResolvedValue({
+  ...tagRecord,
+  seoMeta: null,
+});
+const adminFindUniqueMock = jest.fn().mockResolvedValue(adminRecord);
 const toolFindManyMock = jest.fn().mockResolvedValue([toolRecord]);
 const toolFindFirstMock = jest.fn().mockResolvedValue(toolRecord);
 const toolFindUniqueMock = jest.fn().mockResolvedValue(toolRecord);
+const toolCountMock = jest.fn().mockResolvedValue(1);
 const toolCreateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'draft' });
@@ -112,18 +134,24 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   const prismaMock = {
     category: {
       findMany: categoryFindManyMock,
+      findUnique: categoryFindUniqueMock,
       create: categoryCreateMock,
       update: categoryUpdateMock,
     },
     tag: {
       findMany: tagFindManyMock,
+      findUnique: tagFindUniqueMock,
       create: tagCreateMock,
       update: tagUpdateMock,
+    },
+    admin: {
+      findUnique: adminFindUniqueMock,
     },
     tool: {
       findMany: toolFindManyMock,
       findFirst: toolFindFirstMock,
       findUnique: toolFindUniqueMock,
+      count: toolCountMock,
       create: toolCreateMock,
       update: toolUpdateMock,
     },
@@ -151,6 +179,19 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   afterEach(async () => {
     await app.close();
   });
+
+  async function loginAdmin() {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/auth/login')
+      .send({
+        email: 'superadmin@runtoai.cn',
+        password: 'change_me_super_admin_password',
+      })
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{ token: string }>;
+
+    return body.data.token;
+  }
 
   it('GET /api/categories returns category DTOs with featured metadata', async () => {
     const response = await request(app.getHttpServer())
@@ -185,25 +226,104 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     ]);
   });
 
-  it('GET /api/tools only queries published tools for the public list', async () => {
+  it('GET /api/categories/:slug returns one category detail', async () => {
     const response = await request(app.getHttpServer())
-      .get('/api/tools')
+      .get('/api/categories/ai-writing')
       .expect(200);
-    const body = response.body as unknown as WrappedBody<
-      Array<{ slug: string }>
-    >;
+    const body = response.body as unknown as WrappedBody<{ slug: string }>;
+
+    expect(categoryFindUniqueMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { slug: 'ai-writing' },
+      }),
+    );
+    expect(body.data.slug).toBe('ai-writing');
+  });
+
+  it('GET /api/tags/:slug returns one tag detail', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/tags/writing')
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ slug: string }>;
+
+    expect(tagFindUniqueMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { slug: 'writing' },
+      }),
+    );
+    expect(body.data.slug).toBe('writing');
+  });
+
+  it('POST /api/admin/auth/login returns an admin JWT for valid credentials', async () => {
+    const token = await loginAdmin();
+
+    expect(token).toEqual(expect.any(String));
+    expect(token.split('.')).toHaveLength(3);
+  });
+
+  it('POST /api/admin/auth/login rejects invalid credentials', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/auth/login')
+      .send({
+        email: 'superadmin@runtoai.cn',
+        password: 'wrong-password',
+      })
+      .expect(401);
+  });
+
+  it('GET /api/admin/auth/me returns the current admin for a valid token', async () => {
+    const token = await loginAdmin();
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/auth/me')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ email: string }>;
+
+    expect(body.data.email).toBe('superadmin@runtoai.cn');
+  });
+
+  it('GET /api/admin/tools rejects requests without an admin token', async () => {
+    await request(app.getHttpServer()).get('/api/admin/tools').expect(401);
+  });
+
+  it('GET /api/tools supports published search, pricing and pagination filters', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/tools?q=run&pricingType=freemium&page=2&pageSize=5')
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      items: Array<{ slug: string }>;
+      total: number;
+      page: number;
+      pageSize: number;
+      totalPages: number;
+    }>;
     const findManyCall = toolFindManyMock.mock.lastCall as
-      | [{ where?: { status?: string } }]
+      | [
+          {
+            where?: {
+              status?: string;
+              pricingType?: string;
+              OR?: unknown[];
+            };
+            skip?: number;
+            take?: number;
+          },
+        ]
       | undefined;
     const callArg = findManyCall?.[0];
 
     expect(callArg?.where?.status).toBe('published');
-    expect(body.data).toEqual([
+    expect(callArg?.where?.pricingType).toBe('freemium');
+    expect(callArg?.where?.OR).toBeDefined();
+    expect(callArg?.skip).toBe(5);
+    expect(callArg?.take).toBe(5);
+    expect(body.data.items).toEqual([
       expect.objectContaining({
         name: 'Run Writer',
         slug: 'run-writer',
       }),
     ]);
+    expect(body.data.page).toBe(2);
   });
 
   it('GET /api/tools/:slug returns one published tool with relations', async () => {
@@ -235,6 +355,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('GET /api/admin/tools/:id returns an editable tool detail', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .expect(200);
     const body = response.body as unknown as WrappedBody<{
       id: string;
@@ -255,6 +376,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('POST /api/admin/tools creates a tool through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/admin/tools')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         name: 'Run Writer',
         slug: 'run-writer',
@@ -274,6 +396,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('PATCH /api/admin/tools/:id updates a tool through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .patch('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         status: 'published',
         pricingType: 'paid',
@@ -293,6 +416,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('POST /api/admin/categories creates a category through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/admin/categories')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         name: 'AI Productivity',
         slug: 'ai-productivity',
@@ -313,6 +437,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('PATCH /api/admin/categories/:id updates a category through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .patch('/api/admin/categories/category-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         name: 'AI Writing Content',
         isFeatured: true,
@@ -331,6 +456,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('POST /api/admin/tags creates a tag through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/admin/tags')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         name: 'Productivity',
         slug: 'productivity',
@@ -349,6 +475,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   it('PATCH /api/admin/tags/:id updates a tag through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .patch('/api/admin/tags/tag-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         name: 'Content Writing',
       })

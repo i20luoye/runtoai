@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 
@@ -5,32 +6,77 @@ import { PricingBadge } from "@/components/catalog/status-badge";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import { getToolBySlug } from "@/lib/api";
+import { getToolBySlug, type ToolDetail } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export default async function ToolDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  let tool: Awaited<ReturnType<typeof getToolBySlug>>;
+type PageParams = Promise<{ slug: string }>;
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+async function loadTool(slug: string) {
   try {
-    tool = await getToolBySlug(slug);
+    return await getToolBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       notFound();
     }
     throw error;
   }
+}
 
+export async function generateMetadata({
+  params,
+}: {
+  params: PageParams;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const tool = await loadTool(slug);
+  const title =
+    tool.seoMeta?.title || `${tool.name} - AI工具详情 - RunToAI`;
+  const description =
+    tool.seoMeta?.description ||
+    tool.tagline ||
+    tool.description ||
+    `查看 ${tool.name} 的功能、分类、标签和价格信息。`;
+  const canonical = tool.seoMeta?.canonicalUrl || `${siteUrl}/tools/${tool.slug}`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "article",
+    },
+  };
+}
+
+export default async function ToolDetailPage({
+  params,
+}: {
+  params: PageParams;
+}) {
+  const { slug } = await params;
+  const tool = await loadTool(slug);
   const content = tool.content;
+  const jsonLd = buildToolJsonLd(tool);
 
   return (
     <PublicShell>
       <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        {jsonLd.map((item, index) => (
+          <script
+            key={index}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+          />
+        ))}
+
         <section className="rounded-lg border border-border bg-card p-6 shadow-[0_24px_70px_-56px_rgba(17,17,17,0.45)] md:p-8">
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
             <div>
@@ -130,5 +176,83 @@ function ListBlock({ title, items }: { title: string; items?: string[] }) {
         <p className="mt-4 text-sm text-muted-foreground">暂未填写</p>
       )}
     </section>
+  );
+}
+
+function buildToolJsonLd(tool: ToolDetail) {
+  const pageUrl = `${siteUrl}/tools/${tool.slug}`;
+  const graph: Array<Record<string, unknown>> = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "RunToAI",
+          item: siteUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "AI工具大全",
+          item: `${siteUrl}/tools`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: tool.name,
+          item: pageUrl,
+        },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: tool.name,
+      description:
+        tool.seoMeta?.description ||
+        tool.tagline ||
+        tool.description ||
+        `${tool.name} AI 工具详情`,
+      url: tool.websiteUrl,
+      applicationCategory: tool.categories[0]?.name || "AI Tool",
+      offers: {
+        "@type": "Offer",
+        price: tool.pricingType === "free" ? "0" : undefined,
+        priceCurrency: tool.pricingType === "free" ? "USD" : undefined,
+        category: tool.pricingType,
+      },
+    },
+  ].map(removeUndefined);
+
+  if (tool.faqs.length > 0) {
+    graph.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: tool.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  return graph;
+}
+
+function removeUndefined(value: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, item]) => item !== undefined)
+      .map(([key, item]) => [
+        key,
+        item && typeof item === "object" && !Array.isArray(item)
+          ? removeUndefined(item as Record<string, unknown>)
+          : item,
+      ]),
   );
 }

@@ -14,7 +14,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { AdminGuard } from '../../common/guards/admin.guard';
+import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { TagDto } from './dto/tag.dto';
 import { UpdateTagDto } from './dto/update-tag.dto';
@@ -22,7 +22,7 @@ import { TagsService } from './tags.service';
 
 @ApiTags('admin-tags')
 @ApiBearerAuth()
-@UseGuards(AdminGuard)
+@UseGuards(AdminAuthGuard)
 @Controller('admin/tags')
 export class AdminTagsController {
   constructor(private readonly tagsService: TagsService) {}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PublicShell } from "@/components/layout/public-shell";
 import { getTags } from "@/lib/api";
 
@@ -12,12 +14,13 @@ export default async function TagsPage() {
         <h1 className="text-3xl font-semibold tracking-tight">标签</h1>
         <section className="mt-8 flex flex-wrap gap-2">
           {tags.map((tag) => (
-            <span
+            <Link
               key={tag.id}
+              href={`/tags/${tag.slug}`}
               className="rounded-full border border-border bg-card px-3 py-1.5 text-sm"
             >
               {tag.name}
-            </span>
+            </Link>
           ))}
         </section>
       </main>

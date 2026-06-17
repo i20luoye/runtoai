@@ -14,7 +14,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { AdminGuard } from '../../common/guards/admin.guard';
+import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
 import { CategoriesService } from './categories.service';
 import { CategoryDto } from './dto/category.dto';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -22,7 +22,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 
 @ApiTags('admin-categories')
 @ApiBearerAuth()
-@UseGuards(AdminGuard)
+@UseGuards(AdminAuthGuard)
 @Controller('admin/categories')
 export class AdminCategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}

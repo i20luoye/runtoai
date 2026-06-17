@@ -9,6 +9,10 @@ export const configuration = () => ({
     port: Number(process.env.API_PORT ?? 3001),
     corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
   },
+  auth: {
+    adminJwtSecret: process.env.ADMIN_JWT_SECRET ?? 'change_me',
+    adminJwtExpiresIn: process.env.ADMIN_JWT_EXPIRES_IN ?? '7d',
+  },
   database: {
     url:
       process.env.DATABASE_URL ??
