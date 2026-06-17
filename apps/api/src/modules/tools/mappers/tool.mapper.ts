@@ -10,6 +10,7 @@ type ToolRelationRecord = {
 
 type ToolCategoryRecord = ToolRelationRecord & {
   parentId: string | null;
+  isFeatured: boolean;
 };
 
 type ToolRecord = {
@@ -22,6 +23,8 @@ type ToolRecord = {
   logoUrl: string | null;
   status: string;
   pricingType: string;
+  createdAt: Date;
+  updatedAt: Date;
   categories?: Array<{ category: ToolCategoryRecord }>;
   tags?: Array<{ tag: ToolRelationRecord }>;
   content?: {
@@ -30,6 +33,7 @@ type ToolRecord = {
     useCases: string[];
     pros: string[];
     cons: string[];
+    pricingSummary: string | null;
   } | null;
   faqs?: Array<{
     id: string;
@@ -59,6 +63,8 @@ export function toToolListItem(tool: ToolRecord): ToolListItemDto {
     logoUrl: tool.logoUrl,
     status: tool.status as ToolListItemDto['status'],
     pricingType: tool.pricingType as ToolListItemDto['pricingType'],
+    createdAt: tool.createdAt,
+    updatedAt: tool.updatedAt,
     categories: (tool.categories ?? []).map(({ category }) => category),
     tags: (tool.tags ?? []).map(({ tag }) => tag),
   };

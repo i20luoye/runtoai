@@ -14,18 +14,19 @@ type WrappedBody<T> = {
 
 const categoryRecord = {
   id: 'category-1',
-  name: 'AI 写作文本',
+  name: 'AI Writing',
   slug: 'ai-writing',
-  description: 'AI 写作工具',
+  description: 'AI writing tools',
   parentId: null,
   sortOrder: 20,
+  isFeatured: true,
 };
 
 const tagRecord = {
   id: 'tag-1',
-  name: '写作',
+  name: 'Writing',
   slug: 'writing',
-  description: '写作标签',
+  description: 'Writing tag',
   sortOrder: 10,
 };
 
@@ -33,41 +34,71 @@ const toolRecord = {
   id: 'tool-1',
   name: 'Run Writer',
   slug: 'run-writer',
-  tagline: '快速生成营销文案',
-  description: '面向内容团队的 AI 写作工具',
+  tagline: 'Generate marketing copy quickly',
+  description: 'An AI writing tool for content teams',
   websiteUrl: 'https://example.com/run-writer',
   logoUrl: null,
   status: 'published',
   pricingType: 'freemium',
   publishedAt: new Date('2026-06-17T00:00:00.000Z'),
+  createdAt: new Date('2026-06-16T00:00:00.000Z'),
+  updatedAt: new Date('2026-06-17T00:00:00.000Z'),
   categories: [{ category: categoryRecord }],
   tags: [{ tag: tagRecord }],
   content: {
-    overview: '适合写作和改稿。',
-    features: ['长文生成'],
-    useCases: ['营销文案'],
-    pros: ['上手快'],
-    cons: ['高级功能收费'],
+    overview: 'Useful for writing and editing.',
+    features: ['Long-form generation'],
+    useCases: ['Marketing copy'],
+    pros: ['Easy to start'],
+    cons: ['Advanced features are paid'],
+    pricingSummary: 'Free plan plus paid upgrades.',
   },
   faqs: [
     {
       id: 'faq-1',
-      question: '是否免费？',
-      answer: '提供免费额度。',
+      question: 'Is it free?',
+      answer: 'It offers a free allowance.',
       sortOrder: 0,
     },
   ],
   seoMeta: {
     title: 'Run Writer',
-    description: 'Run Writer 工具介绍',
-    keywords: ['AI 写作'],
+    description: 'Run Writer tool guide',
+    keywords: ['AI writing'],
+    canonicalUrl: null,
+    ogTitle: null,
+    ogDescription: null,
+    ogImage: null,
   },
 };
 
 const categoryFindManyMock = jest.fn().mockResolvedValue([categoryRecord]);
+const categoryCreateMock = jest.fn().mockResolvedValue({
+  ...categoryRecord,
+  id: 'category-2',
+  name: 'AI Productivity',
+  slug: 'ai-productivity',
+  sortOrder: 30,
+  isFeatured: false,
+});
+const categoryUpdateMock = jest.fn().mockResolvedValue({
+  ...categoryRecord,
+  name: 'AI Writing Content',
+});
 const tagFindManyMock = jest.fn().mockResolvedValue([tagRecord]);
+const tagCreateMock = jest.fn().mockResolvedValue({
+  ...tagRecord,
+  id: 'tag-2',
+  name: 'Productivity',
+  slug: 'productivity',
+});
+const tagUpdateMock = jest.fn().mockResolvedValue({
+  ...tagRecord,
+  name: 'Content Writing',
+});
 const toolFindManyMock = jest.fn().mockResolvedValue([toolRecord]);
 const toolFindFirstMock = jest.fn().mockResolvedValue(toolRecord);
+const toolFindUniqueMock = jest.fn().mockResolvedValue(toolRecord);
 const toolCreateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'draft' });
@@ -81,13 +112,18 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   const prismaMock = {
     category: {
       findMany: categoryFindManyMock,
+      create: categoryCreateMock,
+      update: categoryUpdateMock,
     },
     tag: {
       findMany: tagFindManyMock,
+      create: tagCreateMock,
+      update: tagUpdateMock,
     },
     tool: {
       findMany: toolFindManyMock,
       findFirst: toolFindFirstMock,
+      findUnique: toolFindUniqueMock,
       create: toolCreateMock,
       update: toolUpdateMock,
     },
@@ -116,18 +152,19 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     await app.close();
   });
 
-  it('GET /api/categories returns category DTOs', async () => {
+  it('GET /api/categories returns category DTOs with featured metadata', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/categories')
       .expect(200);
     const body = response.body as unknown as WrappedBody<
-      Array<{ slug: string }>
+      Array<{ slug: string; isFeatured: boolean }>
     >;
 
     expect(body.data).toEqual([
       expect.objectContaining({
-        name: 'AI 写作文本',
+        name: 'AI Writing',
         slug: 'ai-writing',
+        isFeatured: true,
       }),
     ]);
   });
@@ -142,7 +179,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
 
     expect(body.data).toEqual([
       expect.objectContaining({
-        name: '写作',
+        name: 'Writing',
         slug: 'writing',
       }),
     ]);
@@ -195,13 +232,33 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       .expect(404);
   });
 
+  it('GET /api/admin/tools/:id returns an editable tool detail', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/tools/tool-1')
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      id: string;
+      content: { features: string[] };
+      seoMeta: { title: string };
+    }>;
+
+    expect(toolFindUniqueMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'tool-1' },
+      }),
+    );
+    expect(body.data.id).toBe('tool-1');
+    expect(body.data.content.features).toContain('Long-form generation');
+    expect(body.data.seoMeta.title).toBe('Run Writer');
+  });
+
   it('POST /api/admin/tools creates a tool through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/admin/tools')
       .send({
         name: 'Run Writer',
         slug: 'run-writer',
-        tagline: '快速生成营销文案',
+        tagline: 'Generate marketing copy quickly',
         websiteUrl: 'https://example.com/run-writer',
         pricingType: 'freemium',
         categoryIds: ['category-1'],
@@ -231,5 +288,78 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       }),
     );
     expect(body.data.status).toBe('published');
+  });
+
+  it('POST /api/admin/categories creates a category through the admin API', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/categories')
+      .send({
+        name: 'AI Productivity',
+        slug: 'ai-productivity',
+        sortOrder: 30,
+        isFeatured: false,
+      })
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{ slug: string }>;
+
+    const createCall = categoryCreateMock.mock.lastCall as
+      | [{ data: { slug: string } }]
+      | undefined;
+
+    expect(createCall?.[0].data.slug).toBe('ai-productivity');
+    expect(body.data.slug).toBe('ai-productivity');
+  });
+
+  it('PATCH /api/admin/categories/:id updates a category through the admin API', async () => {
+    const response = await request(app.getHttpServer())
+      .patch('/api/admin/categories/category-1')
+      .send({
+        name: 'AI Writing Content',
+        isFeatured: true,
+      })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ name: string }>;
+
+    expect(categoryUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'category-1' },
+      }),
+    );
+    expect(body.data.name).toBe('AI Writing Content');
+  });
+
+  it('POST /api/admin/tags creates a tag through the admin API', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tags')
+      .send({
+        name: 'Productivity',
+        slug: 'productivity',
+      })
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{ slug: string }>;
+
+    const createCall = tagCreateMock.mock.lastCall as
+      | [{ data: { slug: string } }]
+      | undefined;
+
+    expect(createCall?.[0].data.slug).toBe('productivity');
+    expect(body.data.slug).toBe('productivity');
+  });
+
+  it('PATCH /api/admin/tags/:id updates a tag through the admin API', async () => {
+    const response = await request(app.getHttpServer())
+      .patch('/api/admin/tags/tag-1')
+      .send({
+        name: 'Content Writing',
+      })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{ name: string }>;
+
+    expect(tagUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'tag-1' },
+      }),
+    );
+    expect(body.data.name).toBe('Content Writing');
   });
 });

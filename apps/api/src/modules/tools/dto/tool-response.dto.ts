@@ -36,6 +36,12 @@ export class ToolListItemDto {
   @ApiProperty({ enum: PRICING_TYPES })
   pricingType!: PricingTypeDto;
 
+  @ApiProperty()
+  createdAt!: Date;
+
+  @ApiProperty()
+  updatedAt!: Date;
+
   @ApiProperty({ type: [CategoryDto] })
   categories!: CategoryDto[];
 

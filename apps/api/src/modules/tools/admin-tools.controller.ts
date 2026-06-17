@@ -42,6 +42,13 @@ export class AdminToolsController {
     return this.toolsService.findAdminTools(query);
   }
 
+  @Get(':id')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: ToolDetailDto })
+  findAdminToolById(@Param('id') id: string): Promise<ToolDetailDto> {
+    return this.toolsService.findAdminToolById(id);
+  }
+
   @Post()
   @ApiCreatedResponse({ type: ToolDetailDto })
   createAdminTool(@Body() dto: CreateToolDto): Promise<ToolDetailDto> {

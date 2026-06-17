@@ -66,6 +66,19 @@ export class ToolsService {
     return tools.map(toToolListItem);
   }
 
+  async findAdminToolById(id: string): Promise<ToolDetailDto> {
+    const tool = await this.prisma.tool.findUnique({
+      where: { id },
+      include: toolInclude,
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    return toToolDetail(tool);
+  }
+
   async createAdminTool(dto: CreateToolDto): Promise<ToolDetailDto> {
     const status = dto.status ?? ToolStatus.draft;
     const tool = await this.prisma.tool.create({
@@ -209,6 +222,7 @@ export class ToolsService {
       useCases: content.useCases ?? [],
       pros: content.pros ?? [],
       cons: content.cons ?? [],
+      pricingSummary: content.pricingSummary,
     };
   }
 

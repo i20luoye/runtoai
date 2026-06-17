@@ -74,15 +74,16 @@ model Tool {
 }
 
 model ToolContent {
-  id        String   @id @default(uuid())
-  toolId    String   @unique
-  overview  String?  @db.Text
-  features  String[] @default([])
-  useCases  String[] @default([])
-  pros      String[] @default([])
-  cons      String[] @default([])
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(uuid())
+  toolId         String   @unique
+  overview       String?  @db.Text
+  features       String[] @default([])
+  useCases       String[] @default([])
+  pros           String[] @default([])
+  cons           String[] @default([])
+  pricingSummary String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
 
@@ -111,6 +112,7 @@ model Category {
   description String?  @db.Text
   parentId    String?
   sortOrder   Int      @default(0)
+  isFeatured  Boolean  @default(false)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

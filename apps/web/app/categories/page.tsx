@@ -1,10 +1,29 @@
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { PublicShell } from "@/components/layout/public-shell";
+import { getCategories } from "@/lib/api";
 
-export default function CategoriesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CategoriesPage() {
+  const categories = await getCategories();
+
   return (
-    <PlaceholderPage
-      title="分类"
-      description="这里将用于展示 AI 工具一级分类。本阶段只保留占位页，不实现分类管理。"
-    />
+    <PublicShell>
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <h1 className="text-3xl font-semibold tracking-tight">分类</h1>
+        <section className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {categories.map((category) => (
+            <article
+              key={category.id}
+              className="rounded-lg border border-border bg-card p-5"
+            >
+              <h2 className="font-semibold">{category.name}</h2>
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                {category.slug}
+              </p>
+            </article>
+          ))}
+        </section>
+      </main>
+    </PublicShell>
   );
 }

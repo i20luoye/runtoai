@@ -15,4 +15,7 @@ export class ToolContentDto {
 
   @ApiProperty({ type: [String], required: false })
   cons?: string[];
+
+  @ApiProperty({ required: false, nullable: true })
+  pricingSummary?: string | null;
 }

@@ -18,4 +18,7 @@ export class CategoryDto {
 
   @ApiProperty()
   sortOrder!: number;
+
+  @ApiProperty()
+  isFeatured!: boolean;
 }

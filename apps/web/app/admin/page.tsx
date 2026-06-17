@@ -1,50 +1,61 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import Link from "next/link";
+import { FolderTree, Tags, Wrench } from "lucide-react";
 
-const rows = [
-  ["工具审核", "预留", "第 2 阶段"],
-  ["分类管理", "预留", "第 2 阶段"],
-  ["标签管理", "预留", "第 2 阶段"],
-];
+import { Button } from "@/components/ui/button";
+import { getAdminTools, getCategories, getTags } from "@/lib/api";
 
-export default function AdminPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage() {
+  const [tools, categories, tags] = await Promise.all([
+    getAdminTools(),
+    getCategories(),
+    getTags(),
+  ]);
+
+  const stats = [
+    { label: "工具", value: tools.length, href: "/admin/tools", icon: Wrench },
+    {
+      label: "分类",
+      value: categories.length,
+      href: "/admin/categories",
+      icon: FolderTree,
+    },
+    { label: "标签", value: tags.length, href: "/admin/tags", icon: Tags },
+  ];
+
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-primary">Admin</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">
-          后台首页占位
-        </h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          后台完整工作台将在后续阶段建设。本阶段只验证路由、布局和基础表格风格。
-        </p>
+    <div className="grid gap-6">
+      <div>
+        <p className="text-sm font-medium text-primary">Dashboard</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+          内容管理概览
+        </h2>
       </div>
-      <section className="rounded-[1.75rem] border border-border bg-card p-4 shadow-[0_24px_70px_-56px_rgba(17,17,17,0.45)]">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>模块</TableHead>
-              <TableHead>状态</TableHead>
-              <TableHead>计划</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map(([module, status, plan]) => (
-              <TableRow key={module}>
-                <TableCell className="font-medium">{module}</TableCell>
-                <TableCell>{status}</TableCell>
-                <TableCell className="text-muted-foreground">{plan}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <section className="grid gap-4 md:grid-cols-3">
+        {stats.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded-lg border border-border bg-card p-5 transition-colors hover:bg-card/80"
+          >
+            <div className="flex items-center justify-between">
+              <item.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span className="font-mono text-3xl font-semibold">
+                {item.value}
+              </span>
+            </div>
+            <p className="mt-4 text-sm font-medium text-muted-foreground">
+              {item.label}
+            </p>
+          </Link>
+        ))}
       </section>
-    </main>
+      <div>
+        <Button asChild>
+          <Link href="/admin/tools/new">新增工具</Link>
+        </Button>
+      </div>
+    </div>
   );
 }

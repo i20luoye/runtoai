@@ -11,7 +11,7 @@ type PlaceholderPageProps = {
 export function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
     <main className="mx-auto flex min-h-[calc(100dvh-8rem)] max-w-7xl items-center px-4 py-12 sm:px-6 lg:px-8">
-      <section className="w-full rounded-[2rem] border border-border bg-card p-8 shadow-[0_24px_70px_-56px_rgba(17,17,17,0.45)] md:p-12">
+      <section className="w-full rounded-lg border border-border bg-card p-8 shadow-[0_24px_70px_-56px_rgba(17,17,17,0.45)] md:p-12">
         <p className="text-sm font-medium text-primary">RunToAI</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">
           {title}
