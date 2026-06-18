@@ -213,6 +213,17 @@ describe('Tool Submissions and Admin review workflow (e2e)', () => {
         .expect(400);
     });
 
+    it('should return 400 for invalid submitter emails', async () => {
+      await request(app.getHttpServer())
+        .post('/api/submissions')
+        .send({
+          name: 'SuperImage AI',
+          websiteUrl: 'https://superimage.ai',
+          submitterEmail: 'not-a-valid-email',
+        })
+        .expect(400);
+    });
+
     it('should block spam via honeypot websiteTitle field', async () => {
       await request(app.getHttpServer())
         .post('/api/submissions')

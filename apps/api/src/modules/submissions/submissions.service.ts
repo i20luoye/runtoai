@@ -52,6 +52,14 @@ export class SubmissionsService {
       throw new BadRequestException('Invalid website URL');
     }
 
+    // Basic email validation if provided
+    if (dto.submitterEmail?.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(dto.submitterEmail.trim())) {
+        throw new BadRequestException('Invalid submitter email');
+      }
+    }
+
     // 2. Duplicate Check
     // Tool duplicate URL (ignoring archived)
     const existingTool = await this.prisma.tool.findFirst({
