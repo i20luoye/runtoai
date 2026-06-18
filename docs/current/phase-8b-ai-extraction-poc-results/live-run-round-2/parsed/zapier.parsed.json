@@ -1,0 +1,68 @@
+{
+  "isAiTool": true,
+  "name": "Zapier",
+  "slug": "zapier",
+  "website": "https://zapier.com",
+  "shortDescription": "Build and scale AI workflows and agents across 9,000+ apps with Zapier—the most connected AI orchestration platform.",
+  "whatIs": "Zapier gives teams one place to set guardrails, manage model access, and see everything — so everyone can build with AI confidently, on any model, without waiting for permission.",
+  "features": [
+    "Connect any AI to 9,000+ apps via MCP and SDK",
+    "Build AI agents that take action across your apps autonomously",
+    "Complete visibility with audit trail for every AI action",
+    "IT controls with endpoint-level restrictions and managed connections",
+    "Workspaces for team delegation with inherited guardrails",
+    "Pre-built workflow templates for quick automation"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "freemium",
+  "pricingSummary": "14-day free trial of all premium features and apps; paid plans available.",
+  "targetUsers": [
+    "Enterprise teams",
+    "IT administrators",
+    "Developers",
+    "Marketing teams",
+    "Sales teams"
+  ],
+  "useCases": [
+    "AI Marketing Tracker – track campaigns and generate cross-channel AI reports",
+    "Renewal Risk Alerts – detect at-risk renewals and alert teams",
+    "Deal Desk Approvals – route HubSpot deal approvals into Slack",
+    "AI FAQ Assistant – answer questions and triage requests in Slack",
+    "Inbound Message Routing – classify and route inbound messages automatically",
+    "IT Help Desk Automation – automate IT requests with AI chatbots"
+  ],
+  "categorySuggestions": [
+    "AI 自动化 Agent",
+    "AI 办公效率",
+    "AI 营销SEO"
+  ],
+  "tagSuggestions": [
+    "AI automation",
+    "workflow",
+    "agents",
+    "integration",
+    "MCP",
+    "SDK",
+    "enterprise",
+    "security"
+  ],
+  "faqs": [],
+  "seoTitle": "Zapier - AI自动化工作流与代理平台 - RunToAI",
+  "seoDescription": "Zapier 是AI驱动的自动化平台，连接9000+应用，构建AI工作流和代理，帮助企业安全地实现AI自动化。",
+  "geoSummary": null,
+  "answerSnippet": "Zapier让团队在一个地方设置护栏、管理模型访问、查看所有AI活动。",
+  "confidenceScore": 80,
+  "uncertainFields": [
+    "pros",
+    "cons",
+    "faqs",
+    "pricingSummary",
+    "targetUsers",
+    "useCases",
+    "categorySuggestions",
+    "tagSuggestions"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "信息来自官网首页和元数据"
+}

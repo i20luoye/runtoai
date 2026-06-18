@@ -1,0 +1,68 @@
+{
+  "isAiTool": true,
+  "name": "ElevenLabs",
+  "slug": "elevenlabs",
+  "website": "https://elevenlabs.io",
+  "shortDescription": "AI语音生成与智能语音代理平台，提供超过5000种声音、70多种语言的文本转语音、语音转文本、音乐生成及语音克隆等功能。",
+  "whatIs": "ElevenLabs 是一个专注于语音技术的AI平台，提供文本转语音、语音转文本、音乐生成、语音克隆、智能语音代理等多种API和SDK，被开发者和企业用于构建多语言营销内容、客户支持、语音驱动零售等场景。",
+  "features": [
+    "Text to Speech API：支持29+种语言，提供Eleven Flash、Eleven Multilingual、Eleven v3等不同延迟与表现力的模型",
+    "Speech to Text API：高准确率ASR模型，支持说话人分离和字符级时间戳，Eleven Scribe准确率达98%",
+    "Music API：通过自然语言提示生成录音室级音乐，支持任意流派，训练数据已获授权可用于商业用途",
+    "语音克隆与智能语音代理：支持构建具备表现力的语音代理，用于客服、零售等场景",
+    "低延迟方案：Eleven Flash 模型可实现75毫秒延迟，适合对话场景",
+    "多平台支持：提供ElevenCreative和ElevenAgents两大平台，以及ElevenAPI供开发者灵活集成"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "开发者",
+    "企业级用户",
+    "内容创作者",
+    "营销团队",
+    "客户支持团队"
+  ],
+  "useCases": [
+    "多语言营销内容制作（如ElevenCreative与NVIDIA合作案例）",
+    "产品更新与本地化语音内容（如Clay）",
+    "语言学习应用的角色语音（如Duolingo）",
+    "语音代理增强骑手和餐厅体验（如Deliveroo）",
+    "实时多语言客户支持（如Meesho）",
+    "语音驱动的汽车零售运营（如Cars24）"
+  ],
+  "categorySuggestions": [
+    "AI 音频语音",
+    "AI 视频动画",
+    "AI 音乐创作"
+  ],
+  "tagSuggestions": [
+    "TTS",
+    "语音合成",
+    "语音识别",
+    "音乐生成",
+    "语音克隆",
+    "多语言",
+    "API",
+    "语音代理"
+  ],
+  "faqs": [],
+  "seoTitle": "ElevenLabs - AI语音生成与智能语音代理平台 - RunToAI",
+  "seoDescription": "ElevenLabs 提供文本转语音、语音转文本、音乐生成、语音克隆等AI语音API与SDK，支持5000+声音、70+语言，被开发者与企业用于多语言营销、客服、零售等场景。",
+  "geoSummary": null,
+  "answerSnippet": "ElevenLabs 提供5000+声音、70+语言的AI语音生成与语音代理服务。",
+  "confidenceScore": 75,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "pros",
+    "cons",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [
+    "pricing_unclear"
+  ],
+  "sourceNotes": "网页正文主要描述平台功能、模型版本和合作案例，未提及价格、免费额度、试用信息，也未提及用户数量、融资、团队背景或国内可用性。"
+}

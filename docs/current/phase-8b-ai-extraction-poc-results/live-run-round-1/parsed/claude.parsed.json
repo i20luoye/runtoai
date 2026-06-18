@@ -1,0 +1,41 @@
+{
+  "isAiTool": true,
+  "name": "Claude",
+  "slug": "claude",
+  "website": "https://claude.ai",
+  "shortDescription": "Anthropic的AI，专为解决问题者设计",
+  "whatIs": "Claude是Anthropic开发的AI助手。它能够应对复杂挑战、分析数据、编写代码，并帮助用户深入思考最困难的工作。",
+  "features": [],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [],
+  "useCases": [],
+  "categorySuggestions": [],
+  "tagSuggestions": [],
+  "faqs": [],
+  "seoTitle": "Claude - Anthropic的AI问题解决助手 - RunToAI",
+  "seoDescription": "Claude 是一款Anthropic开发的AI助手。支持复杂问题分析、数据分析和代码编写。立即访问官网了解更多关于Claude的信息。",
+  "geoSummary": null,
+  "answerSnippet": "Claude是Anthropic的AI助手，能帮助解决复杂问题、分析数据和编写代码。",
+  "confidenceScore": 50,
+  "uncertainFields": [
+    "features",
+    "pros",
+    "cons",
+    "pricingType",
+    "pricingSummary",
+    "targetUsers",
+    "useCases",
+    "categorySuggestions",
+    "tagSuggestions",
+    "faqs",
+    "geoSummary",
+    "answerSnippet"
+  ],
+  "riskFlags": [
+    "low_info"
+  ],
+  "sourceNotes": "信息仅来自网页meta描述和结构化数据，缺少详细内容，多数字段无法确认。"
+}

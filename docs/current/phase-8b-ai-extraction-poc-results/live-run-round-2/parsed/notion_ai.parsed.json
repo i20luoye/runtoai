@@ -1,0 +1,83 @@
+{
+  "isAiTool": true,
+  "name": "Notion AI",
+  "slug": "notion-ai",
+  "website": "https://www.notion.com/",
+  "shortDescription": "在 Notion 中内置的 AI 助手，可搜索、生成、分析和聊天，帮助团队更高效地工作。",
+  "whatIs": "Notion AI 是 Notion 内置的 AI 功能，包括 Notion Agent、自定义 Agent、AI 会议笔记、企业搜索等，可直接在页面、文档、任务和数据库中工作，利用工作区上下文帮助用户完成写作、研究、自动化等任务。",
+  "features": [
+    "Notion Agent：可基于工作区和已连接应用上下文执行任务、创建编辑页面和数据库",
+    "自定义 Agent：设定触发条件或日程，自动完成团队重复性工作",
+    "AI 会议笔记：自动转录对话、总结要点、提炼洞察",
+    "企业搜索：跨工作区和已连接应用（如 Slack、Google Drive）搜索信息",
+    "研究模式：生成详细报告和摘要",
+    "AI 写作：在页面中直接改进写作或生成草稿"
+  ],
+  "pros": [
+    "与 Notion 深度集成，无需切换工具",
+    "支持自定义 Agent 自动化重复工作，提升团队效率",
+    "数据加密且不用于训练模型，注重隐私安全"
+  ],
+  "cons": [],
+  "pricingType": "freemium",
+  "pricingSummary": "Notion AI 包含在 Business 和 Enterprise 计划中；其他计划有有限试用额度。自定义 Agent 在 Business 和 Enterprise 计划中至 2026 年 5 月 3 日前免费，之后使用 Notion 积分（需额外购买）运行。",
+  "targetUsers": [
+    "团队协作用户",
+    "企业管理者",
+    "知识工作者",
+    "需要自动化重复任务的团队"
+  ],
+  "useCases": [
+    "自动回答问题、优先处理任务、撰写报告",
+    "在 Slack 中解答问题、分配任务、更新项目进度",
+    "跨工作区搜索文件和聊天记录",
+    "记录和总结会议内容",
+    "生成详细研究报告和摘要",
+    "在页面中快速生成或改进写作内容"
+  ],
+  "categorySuggestions": [
+    "AI 办公效率",
+    "AI 写作文本",
+    "AI 聊天助手"
+  ],
+  "tagSuggestions": [
+    "Notion",
+    "AI 助手",
+    "团队协作",
+    "自动化",
+    "会议笔记",
+    "企业搜索",
+    "写作辅助",
+    "研究工具"
+  ],
+  "faqs": [
+    {
+      "question": "Notion AI 如何使用我的数据？",
+      "answer": "Notion 遵循标准数据保护实践，数据加密且保持私密。Notion AI 不会使用您的数据训练模型，除非您选择同意共享。任何用于支持 Notion AI 功能的信息仅会与 AI 子处理商共享以提供功能，且合同禁止其使用客户数据训练模型。"
+    },
+    {
+      "question": "Notion AI 的费用是多少？",
+      "answer": "Notion AI 包含在 Notion 的 Business 和 Enterprise 计划中，提供核心功能如 Notion Agent、AI 会议笔记和企业搜索。其他计划的用户可获得有限试用额度。"
+    },
+    {
+      "question": "为什么自定义 Agent 定价不同？",
+      "answer": "自定义 Agent 可按日程或触发器运行，完成多步骤工作。管理员可为 Business 和 Enterprise 计划购买 Notion 积分作为附加项，积分用于运行这些 Agent。"
+    },
+    {
+      "question": "什么是自定义 Agent？",
+      "answer": "自定义 Agent 可自动化团队的重复工作。您设定触发条件或日程，Agent 即可全天候自动处理，一人构建，全团队受益。"
+    }
+  ],
+  "seoTitle": "Notion AI - 内置在 Notion 中的 AI 团队助手 - RunToAI",
+  "seoDescription": "Notion AI 是 Notion 内置的 AI 功能，提供 AI Agent、自定义自动化、会议笔记、企业搜索等，帮助团队在 Notion 中更高效地工作。",
+  "geoSummary": null,
+  "answerSnippet": "Notion AI 是 Notion 内置的 AI 助手，可搜索、生成、分析和聊天。",
+  "confidenceScore": 85,
+  "uncertainFields": [
+    "geoSummary",
+    "pros",
+    "cons"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "信息主要来自 Notion 官方页面，包含对功能、定价、隐私政策的描述，未提及中文支持或国内可用性。"
+}

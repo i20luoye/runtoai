@@ -3,49 +3,36 @@ import * as path from 'path';
 import { getAiConfig, callAiCompletion } from './ai-client';
 import { buildSystemPrompt, buildUserPrompt } from './extraction-prompt';
 import { aiExtractionSchema, AiExtractionResult } from './extraction-schema';
-import { loadPocInputs } from './load-inputs';
+import { loadPocInputs, PocInputSample } from './load-inputs';
 import { evaluateExtractionResult } from './evaluate-result';
 import { generateReports, PocRunResult } from './report';
 
-async function run() {
+interface ParsedArgs {
+  dryRun: boolean;
+  limit: number;
+  onlyRaw: string | null;
+  inputDir: string;
+  outputRoot: string;
+  explicitOutputDir?: string;
+}
+
+export function resolveOutputDir(
+  outputRoot: string,
+  dryRun: boolean,
+  explicitOutputDir?: string,
+) {
+  if (explicitOutputDir) return normalizePath(explicitOutputDir);
+  return normalizePath(
+    path.join(outputRoot, dryRun ? 'dry-run' : 'live-run-round-1'),
+  );
+}
+
+export async function run() {
   console.log('=== Starting RunToAI AI Extraction POC ===');
 
-  // 1. Parse Arguments
-  const args = process.argv.slice(2);
-  let dryRun = false;
-  let limit = 20;
-  let only: string[] | null = null;
-  let inputDir = path.resolve(
-    __dirname,
-    '../../../../../docs/current/phase-8a-crawler-poc-results/raw',
-  );
-  let outputDir = path.resolve(
-    __dirname,
-    '../../../../../docs/current/phase-8b-ai-extraction-poc-results',
-  );
+  const parsedArgs = parseArgs(process.argv.slice(2));
+  let dryRun = parsedArgs.dryRun;
 
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--dry-run') {
-      dryRun = true;
-    } else if (args[i] === '--limit' && args[i + 1]) {
-      limit = parseInt(args[i + 1], 10);
-      i++;
-    } else if (args[i] === '--only' && args[i + 1]) {
-      only = args[i + 1]
-        .split(/[,\s]+/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-      i++;
-    } else if (args[i] === '--input' && args[i + 1]) {
-      inputDir = path.resolve(args[i + 1]);
-      i++;
-    } else if (args[i] === '--output' && args[i + 1]) {
-      outputDir = path.resolve(args[i + 1]);
-      i++;
-    }
-  }
-
-  // 2. Load Config & Inputs
   const config = getAiConfig();
   console.log(`AI Config Loaded:`);
   console.log(`- Provider: ${config.provider}`);
@@ -54,11 +41,18 @@ async function run() {
   console.log(`- Timeout: ${config.timeoutMs}ms`);
   console.log(`- API Key present: ${config.apiKey ? 'YES' : 'NO'}`);
 
-  // Force dryRun if API Key is missing
   if (!config.apiKey && !dryRun) {
     console.log('No API Key detected. Forcing dry-run mode.');
     dryRun = true;
   }
+
+  const inputDir = path.resolve(parsedArgs.inputDir);
+  const outputRoot = path.resolve(parsedArgs.outputRoot);
+  const outputDir = path.resolve(
+    resolveOutputDir(outputRoot, dryRun, parsedArgs.explicitOutputDir),
+  );
+  const parsedDir = path.join(outputDir, 'parsed');
+  const debugDir = path.join(outputDir, 'debug');
 
   const samples = loadPocInputs(inputDir);
   if (samples.length === 0) {
@@ -66,37 +60,31 @@ async function run() {
     process.exit(1);
   }
 
-  // Filter & Limit
-  let filteredSamples = samples;
-  if (only?.length) {
-    const onlySet = new Set(only.map((item) => item.toLowerCase()));
-    filteredSamples = samples.filter((s) =>
-      onlySet.has(s.toolName.toLowerCase()),
-    );
-    console.log(`Filtering for samples: ${only.join(', ')}`);
-  }
-  filteredSamples = filteredSamples.slice(0, limit);
+  const filteredSamples = selectSamples(
+    samples,
+    parsedArgs.onlyRaw,
+    parsedArgs.limit,
+  );
   console.log(`Loaded ${filteredSamples.length} samples for extraction.`);
+  console.log(`Output directory: ${outputDir}`);
 
-  // Ensure output directory exists
-  const outputsDir = path.join(outputDir, 'outputs');
-  fs.mkdirSync(outputsDir, { recursive: true });
+  fs.mkdirSync(parsedDir, { recursive: true });
+  fs.mkdirSync(debugDir, { recursive: true });
 
   const runResults: PocRunResult[] = [];
 
-  // 3. Process each sample
   for (const sample of filteredSamples) {
-    const toolNameLower = sample.toolName.toLowerCase().replace(/\s+/g, '_');
+    const fileSafeName = sample.toolName.toLowerCase().replace(/\s+/g, '_');
     console.log(`\nProcessing: [${sample.toolName}]`);
 
-    // Truncate text content if necessary
-    let textToUse = sample.readableText;
-    if (textToUse.length > config.maxInputChars) {
+    const textToUse =
+      sample.readableText.length > config.maxInputChars
+        ? `${sample.readableText.slice(0, config.maxInputChars)}\n[...Text Truncated...]`
+        : sample.readableText;
+    if (textToUse.length < sample.readableText.length) {
       console.log(
-        `- Input text length (${textToUse.length}) exceeds limit. Truncating to ${config.maxInputChars} chars.`,
+        `- Input text length (${sample.readableText.length}) exceeds limit. Truncated to ${config.maxInputChars} chars.`,
       );
-      textToUse =
-        textToUse.slice(0, config.maxInputChars) + '\n[...Text Truncated...]';
     }
 
     const systemPrompt = buildSystemPrompt();
@@ -107,8 +95,7 @@ async function run() {
       sample.metadata,
     );
 
-    // Save prompt file (ignored by git)
-    const promptPath = path.join(outputsDir, `${toolNameLower}.prompt.txt`);
+    const promptPath = path.join(debugDir, `${fileSafeName}.prompt.txt`);
     fs.writeFileSync(
       promptPath,
       `=== SYSTEM PROMPT ===\n\n${systemPrompt}\n\n=== USER PROMPT ===\n\n${userPrompt}`,
@@ -117,56 +104,21 @@ async function run() {
     console.log(`- Prompt saved to: ${promptPath}`);
 
     if (dryRun) {
-      console.log(`- [Dry-Run] Skipped AI call.`);
-
-      // Mock result for verification of schema & evaluator
-      const mockParsed: AiExtractionResult = {
-        isAiTool: true,
-        name: sample.toolName,
-        slug: sample.toolName.toLowerCase().replace(/\s+/g, '-'),
-        website: sample.websiteUrl,
-        shortDescription: `A premium AI tool for ${sample.toolName}.`,
-        whatIs: `Detailed overview of ${sample.toolName} based on mock web content.`,
-        features: ['Smart Auto-Complete', 'Multi-Language Support'],
-        pros: ['Very fast response', 'High accuracy'],
-        cons: ['Requires internet connection'],
-        pricingType: 'freemium',
-        pricingSummary: 'Free tier available, premium plans start at $15/mo.',
-        targetUsers: ['Developers', 'Professionals'],
-        useCases: ['Code assistance', 'Text summarization'],
-        categorySuggestions: ['AI Assistants'],
-        tagSuggestions: ['Efficiency', 'Productivity'],
-        faqs: [
-          {
-            question: `What is ${sample.toolName}?`,
-            answer: `${sample.toolName} is a mock utility.`,
-          },
-        ],
-        seoTitle: `${sample.toolName} - AI Tool - RunToAI`,
-        seoDescription: `${sample.toolName} is a mock AI tool. Discover features, pros, cons, and pricing on RunToAI.`,
-        geoSummary: 'Global accessibility.',
-        answerSnippet: `${sample.toolName} helps users perform tasks efficiently.`,
-        confidenceScore: 95,
-        uncertainFields: [],
-        riskFlags: [],
-        sourceNotes: 'Mocked dry-run result.',
-      };
-
-      // Validate mock data against Schema
+      const mockParsed = buildMockResult(sample);
       const schemaParse = aiExtractionSchema.safeParse(mockParsed);
       const schemaValid = schemaParse.success;
       if (!schemaParse.success) {
         console.error(
-          `- Zod schema check failed on mock data:`,
+          '- Zod schema check failed on mock data:',
           schemaParse.error.issues,
         );
       }
 
-      const evalReport = evaluateExtractionResult(mockParsed);
-
-      // Save parsed mock data
-      const parsedPath = path.join(outputsDir, `${toolNameLower}.parsed.json`);
-      fs.writeFileSync(parsedPath, JSON.stringify(mockParsed, null, 2), 'utf8');
+      fs.writeFileSync(
+        path.join(parsedDir, `${fileSafeName}.parsed.json`),
+        JSON.stringify(mockParsed, null, 2),
+        'utf8',
+      );
 
       runResults.push({
         toolName: sample.toolName,
@@ -177,7 +129,7 @@ async function run() {
         modelNameUsed: 'mock-dry-run',
         durationMs: 0,
         pricingType: mockParsed.pricingType,
-        evaluation: evalReport,
+        evaluation: evaluateExtractionResult(mockParsed),
         hallucinationRisk: 'low',
         hallucinationNotes: ['Mock dry-run output; not a real model result.'],
         priceFabricationRisk: 'low',
@@ -186,105 +138,210 @@ async function run() {
         promptAdjustmentSuggested: false,
         notes: 'Dry-run mocked output',
       });
-    } else {
-      // Real AI Call
-      console.log(`- Calling AI model: ${config.model}...`);
-      const aiRes = await callAiCompletion(systemPrompt, userPrompt, config);
+      console.log('- [Dry-Run] Skipped AI call.');
+      continue;
+    }
 
-      if (!aiRes.success) {
-        console.error(`- AI Call failed: ${aiRes.error}`);
-        runResults.push({
-          toolName: sample.toolName,
-          websiteUrl: sample.websiteUrl,
-          dryRun: false,
-          success: false,
-          schemaValid: false,
-          modelNameUsed: config.model,
-          durationMs: aiRes.durationMs,
-          error: aiRes.error,
-        });
-        continue;
-      }
+    console.log(`- Calling AI model: ${config.model}...`);
+    const aiRes = await callAiCompletion(systemPrompt, userPrompt, config);
+    if (!aiRes.success) {
+      console.error(`- AI Call failed: ${aiRes.error}`);
+      runResults.push({
+        toolName: sample.toolName,
+        websiteUrl: sample.websiteUrl,
+        dryRun: false,
+        success: false,
+        schemaValid: false,
+        modelNameUsed: config.model,
+        durationMs: aiRes.durationMs,
+        error: aiRes.error,
+      });
+      continue;
+    }
 
-      console.log(`- AI Call succeeded in ${aiRes.durationMs}ms`);
-      if (aiRes.inputTokens !== undefined && aiRes.outputTokens !== undefined) {
-        console.log(
-          `  Tokens: ${aiRes.inputTokens} input / ${aiRes.outputTokens} output`,
+    console.log(`- AI Call succeeded in ${aiRes.durationMs}ms`);
+    if (aiRes.inputTokens !== undefined && aiRes.outputTokens !== undefined) {
+      console.log(
+        `  Tokens: ${aiRes.inputTokens} input / ${aiRes.outputTokens} output`,
+      );
+    }
+
+    fs.writeFileSync(
+      path.join(debugDir, `${fileSafeName}.raw.json`),
+      aiRes.rawResponse || '',
+      'utf8',
+    );
+
+    try {
+      const parsedJson = JSON.parse(aiRes.rawResponse || '{}') as unknown;
+      const schemaParseResult = aiExtractionSchema.safeParse(parsedJson);
+
+      if (!schemaParseResult.success) {
+        throw new Error(
+          `Zod parsing errors: ${JSON.stringify(schemaParseResult.error.format())}`,
         );
       }
 
-      // Save raw response (ignored by git)
-      const rawPath = path.join(outputsDir, `${toolNameLower}.raw.json`);
-      fs.writeFileSync(rawPath, aiRes.rawResponse || '', 'utf8');
+      const parsedData = schemaParseResult.data;
+      fs.writeFileSync(
+        path.join(parsedDir, `${fileSafeName}.parsed.json`),
+        JSON.stringify(parsedData, null, 2),
+        'utf8',
+      );
 
-      // Attempt parsing
-      try {
-        const parsedJson = JSON.parse(aiRes.rawResponse || '{}') as unknown;
-        const schemaParseResult = aiExtractionSchema.safeParse(parsedJson);
-
-        if (!schemaParseResult.success) {
-          throw new Error(
-            `Zod parsing errors: ${JSON.stringify(schemaParseResult.error.format())}`,
-          );
-        }
-
-        const parsedData = schemaParseResult.data;
-        const evalReport = evaluateExtractionResult(parsedData);
-        const qualityCheck = assessQuality(parsedData, sample.readableText);
-
-        // Save parsed JSON
-        const parsedPath = path.join(
-          outputsDir,
-          `${toolNameLower}.parsed.json`,
-        );
-        fs.writeFileSync(
-          parsedPath,
-          JSON.stringify(parsedData, null, 2),
-          'utf8',
-        );
-
-        runResults.push({
-          toolName: sample.toolName,
-          websiteUrl: sample.websiteUrl,
-          dryRun: false,
-          success: true,
-          schemaValid: true,
-          modelNameUsed: aiRes.modelNameUsed || config.model,
-          durationMs: aiRes.durationMs,
-          inputTokens: aiRes.inputTokens,
-          outputTokens: aiRes.outputTokens,
-          pricingType: parsedData.pricingType,
-          evaluation: evalReport,
-          ...qualityCheck,
-        });
-      } catch (parseErr) {
-        const errorMsg =
-          parseErr instanceof Error ? parseErr.message : String(parseErr);
-        console.error(`- Parse/Validation failed: ${errorMsg}`);
-        runResults.push({
-          toolName: sample.toolName,
-          websiteUrl: sample.websiteUrl,
-          dryRun: false,
-          success: false,
-          schemaValid: false,
-          modelNameUsed: aiRes.modelNameUsed || config.model,
-          durationMs: aiRes.durationMs,
-          inputTokens: aiRes.inputTokens,
-          outputTokens: aiRes.outputTokens,
-          error: `Parse error: ${errorMsg}`,
-        });
-      }
+      runResults.push({
+        toolName: sample.toolName,
+        websiteUrl: sample.websiteUrl,
+        dryRun: false,
+        success: true,
+        schemaValid: true,
+        modelNameUsed: aiRes.modelNameUsed || config.model,
+        durationMs: aiRes.durationMs,
+        inputTokens: aiRes.inputTokens,
+        outputTokens: aiRes.outputTokens,
+        pricingType: parsedData.pricingType,
+        evaluation: evaluateExtractionResult(parsedData),
+        ...assessQuality(parsedData, sample.readableText),
+      });
+    } catch (parseErr) {
+      const errorMsg =
+        parseErr instanceof Error ? parseErr.message : String(parseErr);
+      console.error(`- Parse/Validation failed: ${errorMsg}`);
+      runResults.push({
+        toolName: sample.toolName,
+        websiteUrl: sample.websiteUrl,
+        dryRun: false,
+        success: false,
+        schemaValid: false,
+        modelNameUsed: aiRes.modelNameUsed || config.model,
+        durationMs: aiRes.durationMs,
+        inputTokens: aiRes.inputTokens,
+        outputTokens: aiRes.outputTokens,
+        error: `Parse error: ${errorMsg}`,
+      });
     }
   }
 
-  // 4. Generate Reports
-  console.log(`\nGenerating reports...`);
-  generateReports(runResults, outputDir);
+  console.log('\nGenerating reports...');
+  generateReports(runResults, outputDir, {
+    append: true,
+    rootDir: outputRoot,
+  });
   console.log(`Reports generated at: ${outputDir}`);
-  console.log(`=== AI Extraction POC Complete ===`);
+  console.log('=== AI Extraction POC Complete ===');
 }
 
-function assessQuality(
+function parseArgs(args: string[]): ParsedArgs {
+  const repoRoot = path.resolve(__dirname, '../../../../../');
+  let dryRun = false;
+  let limit = 20;
+  let onlyRaw: string | null = null;
+  let inputDir = path.resolve(
+    repoRoot,
+    'docs/current/phase-8a-crawler-poc-results/raw',
+  );
+  const outputRoot = path.resolve(
+    repoRoot,
+    'docs/current/phase-8b-ai-extraction-poc-results',
+  );
+  let explicitOutputDir: string | undefined;
+
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--dry-run') {
+      dryRun = true;
+    } else if (args[i] === '--limit' && args[i + 1]) {
+      limit = parseInt(args[i + 1], 10);
+      i++;
+    } else if (args[i] === '--only' && args[i + 1]) {
+      onlyRaw = args[i + 1];
+      i++;
+    } else if (args[i] === '--input' && args[i + 1]) {
+      inputDir = resolveFromRepo(repoRoot, args[i + 1]);
+      i++;
+    } else if (args[i] === '--output' && args[i + 1]) {
+      explicitOutputDir = resolveFromRepo(repoRoot, args[i + 1]);
+      i++;
+    }
+  }
+
+  return {
+    dryRun,
+    limit,
+    onlyRaw,
+    inputDir,
+    outputRoot,
+    explicitOutputDir,
+  };
+}
+
+function resolveFromRepo(repoRoot: string, value: string) {
+  return path.isAbsolute(value)
+    ? path.resolve(value)
+    : path.resolve(repoRoot, value);
+}
+
+function selectSamples(
+  samples: PocInputSample[],
+  onlyRaw: string | null,
+  limit: number,
+) {
+  let filteredSamples = samples;
+  if (onlyRaw) {
+    const only = parseOnlyFilter(onlyRaw, samples);
+    const onlySet = new Set(only.map((item) => item.toLowerCase()));
+    filteredSamples = samples.filter((sample) =>
+      onlySet.has(sample.toolName.toLowerCase()),
+    );
+    console.log(`Filtering for samples: ${only.join(', ')}`);
+  }
+  return filteredSamples.slice(0, limit);
+}
+
+function parseOnlyFilter(raw: string, samples: PocInputSample[]) {
+  const sampleNames = new Set(samples.map((sample) => sample.toolName));
+  if (sampleNames.has(raw)) return [raw];
+  if (raw.includes(',')) {
+    return raw
+      .split(',')
+      .map((item) => item.trim().replace(/^"|"$/g, ''))
+      .filter(Boolean);
+  }
+  return raw
+    .split(/\s+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function buildMockResult(sample: PocInputSample): AiExtractionResult {
+  return {
+    isAiTool: true,
+    name: sample.toolName,
+    slug: sample.toolName.toLowerCase().replace(/\s+/g, '-'),
+    website: sample.websiteUrl,
+    shortDescription: `A mock AI tool profile for ${sample.toolName}.`,
+    whatIs: `${sample.toolName} is a mocked dry-run result used to verify schema, prompt, evaluator, and reporting.`,
+    features: ['Mock feature extraction', 'Mock structured output'],
+    pros: ['Fast dry-run validation'],
+    cons: [],
+    pricingType: 'unknown',
+    pricingSummary: null,
+    targetUsers: ['Content editors', 'RunToAI admins'],
+    useCases: ['Validate AI extraction pipeline'],
+    categorySuggestions: ['AI 办公效率'],
+    tagSuggestions: ['POC', 'dry-run'],
+    faqs: [],
+    seoTitle: `${sample.toolName} - Mock AI Tool - RunToAI`,
+    seoDescription: `${sample.toolName} dry-run result for validating RunToAI extraction flow.`,
+    geoSummary: null,
+    answerSnippet: `${sample.toolName} dry-run verifies structured extraction.`,
+    confidenceScore: 95,
+    uncertainFields: [],
+    riskFlags: [],
+    sourceNotes: 'Mocked dry-run result.',
+  };
+}
+
+export function assessQuality(
   result: AiExtractionResult,
   sourceText: string,
 ): Pick<
@@ -300,12 +357,12 @@ function assessQuality(
   const notes: string[] = [];
 
   const hasExplicitPrice =
-    /(\$|usd|price|pricing|plan|free|trial|month|annual|pricing)/i.test(
+    /(\$|usd|price|pricing|plan|free|trial|month|annual|价格|套餐|免费|试用)/i.test(
       sourceText,
     );
   const resultMentionsPrice =
     result.pricingSummary !== null &&
-    /(\$|usd|price|pricing|plan|free|trial|month|annual)/i.test(
+    /(\$|usd|price|pricing|plan|free|trial|month|annual|价格|套餐|免费|试用)/i.test(
       result.pricingSummary,
     );
   const priceFabricationRisk =
@@ -320,7 +377,9 @@ function assessQuality(
 
   const faqFabricationRisk =
     result.faqs.length > 0 &&
-    !/(faq|frequently asked|question|help|support)/i.test(sourceText)
+    !/(faq|frequently asked|question|help|support|常见问题|帮助|支持)/i.test(
+      sourceText,
+    )
       ? 'medium'
       : 'low';
   if (faqFabricationRisk !== 'low') {
@@ -334,7 +393,7 @@ function assessQuality(
     result.answerSnippet,
     result.whatIs,
     result.sourceNotes,
-  ].some((value) => /(中国|国内|大陆|china|mainland)/i.test(value ?? ''));
+  ].some((value) => hasUnsupportedChinaAvailabilityClaim(value ?? ''));
   const sourceMentionsChina = /(中国|国内|大陆|china|mainland)/i.test(
     sourceText,
   );
@@ -383,7 +442,20 @@ function assessQuality(
   };
 }
 
-run().catch((err) => {
-  console.error('Execution failed:', err);
-  process.exit(1);
-});
+function hasUnsupportedChinaAvailabilityClaim(value: string) {
+  if (!/(中国|国内|大陆|china|mainland)/i.test(value)) return false;
+  return !/(未提及|未说明|没有提及|没有说明|不确定|未确认|not mention|not specified|unclear)/i.test(
+    value,
+  );
+}
+
+function normalizePath(value: string) {
+  return value.replace(/\\/g, '/');
+}
+
+if (require.main === module) {
+  run().catch((err) => {
+    console.error('Execution failed:', err);
+    process.exit(1);
+  });
+}

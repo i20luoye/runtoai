@@ -1,0 +1,41 @@
+{
+  "isAiTool": true,
+  "name": "Cursor",
+  "slug": "cursor",
+  "website": "https://cursor.com",
+  "shortDescription": "A mock AI tool profile for Cursor.",
+  "whatIs": "Cursor is a mocked dry-run result used to verify schema, prompt, evaluator, and reporting.",
+  "features": [
+    "Mock feature extraction",
+    "Mock structured output"
+  ],
+  "pros": [
+    "Fast dry-run validation"
+  ],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "Content editors",
+    "RunToAI admins"
+  ],
+  "useCases": [
+    "Validate AI extraction pipeline"
+  ],
+  "categorySuggestions": [
+    "AI 办公效率"
+  ],
+  "tagSuggestions": [
+    "POC",
+    "dry-run"
+  ],
+  "faqs": [],
+  "seoTitle": "Cursor - Mock AI Tool - RunToAI",
+  "seoDescription": "Cursor dry-run result for validating RunToAI extraction flow.",
+  "geoSummary": null,
+  "answerSnippet": "Cursor dry-run verifies structured extraction.",
+  "confidenceScore": 95,
+  "uncertainFields": [],
+  "riskFlags": [],
+  "sourceNotes": "Mocked dry-run result."
+}

@@ -1,0 +1,166 @@
+{
+  "realAiRun": false,
+  "dryRunOnly": true,
+  "runMode": "dry-run",
+  "round": null,
+  "roundLabel": "dry-run",
+  "aiCallSuccessCount": 0,
+  "tokenUsageAvailable": false,
+  "realConfidenceScoreAvailable": false,
+  "qualityValidationStatus": "dry_run_only",
+  "total": 3,
+  "dryRunCount": 3,
+  "successCount": 0,
+  "failedCount": 0,
+  "avgDurationMs": 0,
+  "avgInputTokens": null,
+  "avgOutputTokens": null,
+  "models": [
+    "mock-dry-run"
+  ],
+  "mostCommonMissingFields": {
+    "cons": 3,
+    "pricingSummary": 3,
+    "faqs": 3,
+    "geoSummary": 3,
+    "uncertainFields": 3,
+    "riskFlags": 3
+  },
+  "roundComparison": [],
+  "promptImprovedClaude": null,
+  "cursorElevenLabsManualEditLevelImproved": null,
+  "recommendNextLiveRun": false,
+  "recommendMergePr4": false,
+  "recommendEnterPhase8cOr9": false,
+  "results": [
+    {
+      "toolName": "ChatGPT",
+      "websiteUrl": "https://chatgpt.com/",
+      "dryRun": true,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "mock-dry-run",
+      "durationMs": 0,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 95
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [
+        "Mock dry-run output; not a real model result."
+      ],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
+    },
+    {
+      "toolName": "Claude",
+      "websiteUrl": "https://claude.ai",
+      "dryRun": true,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "mock-dry-run",
+      "durationMs": 0,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 95
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [
+        "Mock dry-run output; not a real model result."
+      ],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
+    },
+    {
+      "toolName": "Cursor",
+      "websiteUrl": "https://cursor.com",
+      "dryRun": true,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "mock-dry-run",
+      "durationMs": 0,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 95
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [
+        "Mock dry-run output; not a real model result."
+      ],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
+    }
+  ]
+}

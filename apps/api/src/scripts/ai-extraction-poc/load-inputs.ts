@@ -28,10 +28,7 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
 
     // The tool name is derived from the filename (e.g. chatgpt.readable.txt -> chatgpt)
     const baseName = txtFile.replace('.readable.txt', '');
-    const toolName = baseName
-      .split('_')
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    const toolName = formatToolName(baseName);
 
     // Read the corresponding fetch JSON if it exists
     const jsonFile = txtFile.replace('.readable.txt', '.fetch.json');
@@ -80,4 +77,21 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
   }
 
   return samples;
+}
+
+function formatToolName(baseName: string) {
+  const displayName = baseName
+    .split('_')
+    .map((word) => {
+      if (word.toLowerCase() === 'ai') return 'AI';
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+
+  const preferredNames: Record<string, string> = {
+    elevenlabs: 'ElevenLabs',
+    chatgpt: 'ChatGPT',
+  };
+
+  return preferredNames[baseName] ?? displayName;
 }

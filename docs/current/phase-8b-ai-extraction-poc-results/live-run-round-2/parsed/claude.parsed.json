@@ -1,0 +1,40 @@
+{
+  "isAiTool": true,
+  "name": "Claude",
+  "slug": "claude",
+  "website": "https://claude.ai",
+  "shortDescription": "Anthropic's AI assistant for problem solvers, built to tackle complex challenges, analyze data, write code, and think through hard work.",
+  "whatIs": "Claude is an AI assistant created by Anthropic, designed to help with complex problem solving, data analysis, coding, and reasoning tasks.",
+  "features": [],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [],
+  "useCases": [],
+  "categorySuggestions": [],
+  "tagSuggestions": [],
+  "faqs": [],
+  "seoTitle": "Claude - Anthropic's AI Assistant for Problem Solvers - RunToAI",
+  "seoDescription": "Claude is Anthropic's AI assistant for complex problem solving, data analysis, and coding. Tackle your hardest work with the help of advanced AI.",
+  "geoSummary": null,
+  "answerSnippet": "Claude is Anthropic's AI assistant for complex problem solving, data analysis, and coding.",
+  "confidenceScore": 15,
+  "uncertainFields": [
+    "features",
+    "pros",
+    "cons",
+    "pricingType",
+    "pricingSummary",
+    "targetUsers",
+    "useCases",
+    "categorySuggestions",
+    "tagSuggestions",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [
+    "low_info"
+  ],
+  "sourceNotes": "Only metadata and structured data available; webpage body was obscured by scripts, no detailed content extracted."
+}

@@ -1,0 +1,86 @@
+{
+  "isAiTool": true,
+  "name": "Cursor",
+  "slug": "cursor",
+  "website": "https://cursor.com",
+  "shortDescription": "AI 编程智能体，提升开发生产力",
+  "whatIs": "Cursor 是一款 AI 编程智能体工具，专为开发者实现超高生产力而打造。它具备自主工作与并行运行智能体的能力，可以使用各自的计算机端到端完成功能构建、测试和演示，供用户审查。Cursor 可在终端中运行、在 Slack 中协作，并在 GitHub 中审查 PR。它深度理解整个代码库，支持在 OpenAI、Anthropic、Gemini、xAI 等前沿模型之间选择，并为用户提供从 Tab 补全到完全自主智能体模式的控制滑杆。",
+  "features": [
+    "自主工作，并行运行智能体，端到端完成功能构建、测试和演示",
+    "覆盖所有工具，贯穿每一步开发流程",
+    "可在终端运行、在 Slack 协作、在 GitHub 审查 PR",
+    "支持多款前沿模型选择（OpenAI、Anthropic、Gemini、xAI 等）",
+    "对整个代码库的完整理解，不论规模与复杂程度",
+    "提供从 Tab 补全、Cmd+K 编辑到完全自主智能体模式的控制滑杆"
+  ],
+  "pros": [
+    "深受超过半数《财富》500 强信赖",
+    "获得 Y Combinator、NVIDIA CEO 等业界认可",
+    "支持多种主流 AI 模型，灵活性高",
+    "可显著提升开发效率与采用率"
+  ],
+  "cons": [
+    "网页未提及支持的编程语言范围",
+    "网页未说明价格信息"
+  ],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "开发者",
+    "程序员",
+    "软件工程师",
+    "科技公司开发团队"
+  ],
+  "useCases": [
+    "代码补全与智能建议",
+    "自动化代码审查（PR Review）",
+    "终端命令与协作开发",
+    "复杂代码库的理解与导航",
+    "端到端功能构建与测试"
+  ],
+  "categorySuggestions": [
+    "AI 编程",
+    "代码助手",
+    "开发者工具"
+  ],
+  "tagSuggestions": [
+    "AI Agent",
+    "代码补全",
+    "代码审查",
+    "Slack 协作",
+    "终端集成",
+    "多模型支持"
+  ],
+  "faqs": [
+    {
+      "question": "Cursor 支持哪些 AI 模型？",
+      "answer": "Cursor 支持在 OpenAI、Anthropic、Gemini、xAI 和 Cursor 自身提供的各类前沿模型之间进行选择。"
+    },
+    {
+      "question": "Cursor 如何控制 AI 的自主性？",
+      "answer": "Cursor 通过自主性滑杆让用户控制 AI 的自主程度：可以使用 Tab 补全，或用 Cmd+K 进行定向编辑，也可以直接启用具备完全自主性的智能体模式。"
+    },
+    {
+      "question": "Cursor 能处理大型代码库吗？",
+      "answer": "可以，无论代码库规模多大、复杂度多高，Cursor 都能理解整个代码库是如何运作的。"
+    }
+  ],
+  "seoTitle": "Cursor - AI 编程智能体 - RunToAI",
+  "seoDescription": "Cursor 是一款 AI 编程智能体工具，专为开发者提升生产力而设计。支持多模型选择、代码库理解、自主工作与协作。立即访问官网了解更多关于 Cursor 的信息。",
+  "geoSummary": "网页未提及具体可用地区，但提及深受超过半数《财富》500 强信赖，可能主要面向全球市场。",
+  "answerSnippet": "Cursor 是一款 AI 编程智能体，可帮你自主完成功能构建、测试和代码审查，让你专注于更高层次的开发工作。",
+  "confidenceScore": 75,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "geoSummary",
+    "supportedLanguages",
+    "integrationDetails",
+    "userCount",
+    "teamInfo"
+  ],
+  "riskFlags": [
+    "pricing_unclear"
+  ],
+  "sourceNotes": "信息主要来源于官网标题、Meta 描述及正文。网页提供了明确的产品功能、名人推荐、模型支持和代码库理解能力等信息。但缺少价格、具体支持语言、团队背景等细节，因此 confidenceScore 定为 75。"
+}

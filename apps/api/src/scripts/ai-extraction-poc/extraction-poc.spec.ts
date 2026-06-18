@@ -1,37 +1,38 @@
 import { aiExtractionSchema } from './extraction-schema';
 import { buildSystemPrompt } from './extraction-prompt';
 import { evaluateExtractionResult } from './evaluate-result';
+import { assessQuality, resolveOutputDir } from './run-ai-extraction-poc';
 
 describe('AI Extraction POC Unit Tests', () => {
-  describe('Extraction Schema Validation (Zod)', () => {
-    const validSample = {
-      isAiTool: true,
-      name: 'Test Tool',
-      slug: 'test-tool',
-      website: 'https://testtool.com',
-      shortDescription: 'A tool for testing.',
-      whatIs: 'This is a long description of the test tool.',
-      features: ['Feature A', 'Feature B'],
-      pros: ['Fast'],
-      cons: ['Expensive'],
-      pricingType: 'freemium',
-      pricingSummary: '$20/month',
-      targetUsers: ['Developers'],
-      useCases: ['Testing code'],
-      categorySuggestions: ['Testing'],
-      tagSuggestions: ['Test'],
-      faqs: [{ question: 'Q1', answer: 'A1' }],
-      seoTitle: 'Test Tool - Testing - RunToAI',
-      seoDescription:
-        'Test Tool is a code testing tool. Visit website to learn more.',
-      geoSummary: 'Global',
-      answerSnippet: 'Test Tool is for testing.',
-      confidenceScore: 90,
-      uncertainFields: [],
-      riskFlags: [],
-      sourceNotes: 'Tested successfully.',
-    };
+  const validSample = {
+    isAiTool: true,
+    name: 'Test Tool',
+    slug: 'test-tool',
+    website: 'https://testtool.com',
+    shortDescription: 'A tool for testing.',
+    whatIs: 'This is a long description of the test tool.',
+    features: ['Feature A', 'Feature B'],
+    pros: ['Fast'],
+    cons: ['Expensive'],
+    pricingType: 'freemium' as const,
+    pricingSummary: '$20/month',
+    targetUsers: ['Developers'],
+    useCases: ['Testing code'],
+    categorySuggestions: ['AI 编程开发'],
+    tagSuggestions: ['Test'],
+    faqs: [{ question: 'Q1', answer: 'A1' }],
+    seoTitle: 'Test Tool - Testing - RunToAI',
+    seoDescription:
+      'Test Tool is a code testing tool. Visit website to learn more.',
+    geoSummary: 'Global',
+    answerSnippet: 'Test Tool is for testing.',
+    confidenceScore: 90,
+    uncertainFields: [],
+    riskFlags: [],
+    sourceNotes: 'Tested successfully.',
+  };
 
+  describe('Extraction Schema Validation (Zod)', () => {
     it('should pass with a valid sample JSON', () => {
       const parsed = aiExtractionSchema.safeParse(validSample);
       expect(parsed.success).toBe(true);
@@ -40,15 +41,12 @@ describe('AI Extraction POC Unit Tests', () => {
     it('should fail with an invalid pricingType', () => {
       const invalid = { ...validSample, pricingType: 'super-cheap' };
       const parsed = aiExtractionSchema.safeParse(invalid);
+
       expect(parsed.success).toBe(false);
       if (!parsed.success) {
-        const error = (
-          parsed as { error: { issues: Array<{ path: (string | number)[] }> } }
-        ).error;
-        const hasPricingTypeError = error.issues.some((err) =>
-          err.path.includes('pricingType'),
-        );
-        expect(hasPricingTypeError).toBe(true);
+        expect(
+          parsed.error.issues.some((err) => err.path.includes('pricingType')),
+        ).toBe(true);
       }
     });
 
@@ -58,33 +56,19 @@ describe('AI Extraction POC Unit Tests', () => {
       expect(parsed.success).toBe(true);
     });
 
-    it('should fail if confidenceScore is less than 0', () => {
-      const invalid = { ...validSample, confidenceScore: -5 };
-      const parsed = aiExtractionSchema.safeParse(invalid);
-      expect(parsed.success).toBe(false);
-      if (!parsed.success) {
-        const error = (
-          parsed as { error: { issues: Array<{ path: (string | number)[] }> } }
-        ).error;
-        const hasConfidenceError = error.issues.some((err) =>
-          err.path.includes('confidenceScore'),
-        );
-        expect(hasConfidenceError).toBe(true);
-      }
-    });
+    it('should fail if confidenceScore is outside 0-100', () => {
+      for (const confidenceScore of [-5, 105]) {
+        const invalid = { ...validSample, confidenceScore };
+        const parsed = aiExtractionSchema.safeParse(invalid);
 
-    it('should fail if confidenceScore is greater than 100', () => {
-      const invalid = { ...validSample, confidenceScore: 105 };
-      const parsed = aiExtractionSchema.safeParse(invalid);
-      expect(parsed.success).toBe(false);
-      if (!parsed.success) {
-        const error = (
-          parsed as { error: { issues: Array<{ path: (string | number)[] }> } }
-        ).error;
-        const hasConfidenceError = error.issues.some((err) =>
-          err.path.includes('confidenceScore'),
-        );
-        expect(hasConfidenceError).toBe(true);
+        expect(parsed.success).toBe(false);
+        if (!parsed.success) {
+          expect(
+            parsed.error.issues.some((err) =>
+              err.path.includes('confidenceScore'),
+            ),
+          ).toBe(true);
+        }
       }
     });
   });
@@ -93,10 +77,27 @@ describe('AI Extraction POC Unit Tests', () => {
     it('should contain the specified strict instruction constraints', () => {
       const systemPrompt = buildSystemPrompt();
 
-      // Constraints checks
-      expect(systemPrompt).toContain('不确定返回 null / unknown');
-      expect(systemPrompt).toContain('不要编造价格');
       expect(systemPrompt).toContain('只基于输入网页文本');
+      expect(systemPrompt).toContain('不确定返回 null / unknown / 空数组');
+      expect(systemPrompt).toContain('不要编造价格');
+      expect(systemPrompt).toContain('不要编造国内可用性');
+    });
+
+    it('should constrain category suggestions to RunToAI categories', () => {
+      const systemPrompt = buildSystemPrompt();
+
+      expect(systemPrompt).toContain('AI 聊天助手');
+      expect(systemPrompt).toContain('AI 编程开发');
+      expect(systemPrompt).toContain('AI 自动化 Agent');
+      expect(systemPrompt).toContain('categorySuggestions 最多输出 1-3 个');
+    });
+
+    it('should require minimum usable fields for low-information pages', () => {
+      const systemPrompt = buildSystemPrompt();
+
+      expect(systemPrompt).toContain('低信息页面也要输出最小可用字段');
+      expect(systemPrompt).toContain('targetUsers');
+      expect(systemPrompt).toContain('sourceNotes');
     });
 
     it('should not contain any API key or sensitive credentials', () => {
@@ -107,76 +108,135 @@ describe('AI Extraction POC Unit Tests', () => {
   });
 
   describe('Result Evaluation Logic', () => {
-    const completeSample = {
-      isAiTool: true,
-      name: 'Ideal Tool',
-      slug: 'ideal-tool',
-      website: 'https://ideal.com',
-      shortDescription: 'Ideal tool tagline',
-      whatIs: 'Detailed description',
-      features: ['A', 'B'],
-      pros: ['fast'],
-      cons: ['none'],
-      pricingType: 'free' as const,
-      pricingSummary: 'Totally free',
-      targetUsers: ['Users'],
-      useCases: ['Case A'],
-      categorySuggestions: ['Category A'],
-      tagSuggestions: ['Tag A'],
-      faqs: [{ question: 'Q', answer: 'A' }],
-      seoTitle: 'Ideal - Tool - RunToAI',
-      seoDescription: 'Ideal is a great tool. Visit website for details.',
-      geoSummary: 'Global',
-      answerSnippet: 'Core answer',
-      confidenceScore: 95,
-      uncertainFields: [],
-      riskFlags: [],
-      sourceNotes: 'Verified',
-    };
-
     it('should correctly identify missing fields', () => {
       const partialSample = {
-        ...completeSample,
+        ...validSample,
         shortDescription: null,
         features: [],
         pricingSummary: '',
       };
 
       const report = evaluateExtractionResult(partialSample);
+
       expect(report.missingFields).toContain('shortDescription');
       expect(report.missingFields).toContain('features');
       expect(report.missingFields).toContain('pricingSummary');
     });
 
     it('should assess low manualEditLevel for complete tools', () => {
-      const report = evaluateExtractionResult(completeSample);
+      const report = evaluateExtractionResult(validSample);
       expect(report.manualEditLevel).toBe('low');
     });
 
-    it('should assess medium manualEditLevel for minor missing or uncertain fields', () => {
+    it('should assess medium manualEditLevel for optional missing or uncertain fields', () => {
       const mediumSample = {
-        ...completeSample,
-        pricingSummary: null, // missing medium field
+        ...validSample,
+        pricingSummary: null,
         uncertainFields: ['pricingSummary'],
       };
+
       const report = evaluateExtractionResult(mediumSample);
+
       expect(report.manualEditLevel).toBe('medium');
+    });
+
+    it('should not assess high manualEditLevel only because optional fields are missing', () => {
+      const optionalMissingSample = {
+        ...validSample,
+        pros: [],
+        cons: [],
+        faqs: [],
+        geoSummary: null,
+        answerSnippet: null,
+        pricingSummary: null,
+        sourceNotes: null,
+        uncertainFields: ['pricingSummary', 'faqs'],
+      };
+
+      const report = evaluateExtractionResult(optionalMissingSample);
+
+      expect(report.requiredMissingFields).toEqual([]);
+      expect(report.optionalMissingFields).toEqual(
+        expect.arrayContaining([
+          'pros',
+          'cons',
+          'faqs',
+          'geoSummary',
+          'answerSnippet',
+          'pricingSummary',
+          'sourceNotes',
+        ]),
+      );
+      expect(report.manualEditLevel).toBe('medium');
+    });
+
+    it('should split missing fields into required, important, and optional groups', () => {
+      const groupedMissingSample = {
+        ...validSample,
+        whatIs: null,
+        features: [],
+        faqs: [],
+      };
+
+      const report = evaluateExtractionResult(groupedMissingSample);
+
+      expect(report.requiredMissingFields).toContain('whatIs');
+      expect(report.importantMissingFields).toContain('features');
+      expect(report.optionalMissingFields).toContain('faqs');
+      expect(report.manualEditLevel).toBe('high');
     });
 
     it('should assess high manualEditLevel for critical missing fields or risk flags', () => {
       const poorSample = {
-        ...completeSample,
-        name: null, // critical missing field
+        ...validSample,
+        name: null,
       };
       const report1 = evaluateExtractionResult(poorSample);
       expect(report1.manualEditLevel).toBe('high');
 
       const flaggedSample = {
-        ...completeSample,
+        ...validSample,
         riskFlags: ['blocked_source'],
       };
       const report2 = evaluateExtractionResult(flaggedSample);
       expect(report2.manualEditLevel).toBe('high');
+    });
+  });
+
+  describe('Quality Risk Heuristics', () => {
+    it('should not treat unsupported availability absence notes as China availability claims', () => {
+      const quality = assessQuality(
+        {
+          ...validSample,
+          features: [],
+          faqs: [],
+          pricingType: 'unknown',
+          pricingSummary: null,
+          geoSummary: null,
+          sourceNotes: '官方页面未提及中文支持或国内可用性。',
+        },
+        'Official page content without geography availability details.',
+      );
+
+      expect(quality.chinaAvailabilityClaimRisk).toBe('low');
+      expect(quality.hallucinationRisk).toBe('low');
+    });
+  });
+
+  describe('POC output routing', () => {
+    it('should route dry-run output away from live-run output by default', () => {
+      const root = 'docs/current/phase-8b-ai-extraction-poc-results';
+
+      expect(resolveOutputDir(root, true)).toBe(`${root}/dry-run`);
+      expect(resolveOutputDir(root, false)).toBe(`${root}/live-run-round-1`);
+    });
+
+    it('should respect explicit output directory', () => {
+      const root = 'docs/current/phase-8b-ai-extraction-poc-results';
+      const explicit =
+        'docs/current/phase-8b-ai-extraction-poc-results/live-run-round-2';
+
+      expect(resolveOutputDir(root, false, explicit)).toBe(explicit);
     });
   });
 });

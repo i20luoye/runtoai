@@ -1,0 +1,83 @@
+{
+  "isAiTool": true,
+  "name": "ElevenLabs",
+  "slug": "elevenlabs",
+  "website": "https://elevenlabs.io",
+  "shortDescription": "领先的AI语音生成与语音平台",
+  "whatIs": "ElevenLabs 是一个 AI 语音生成与语音代理平台，提供文本转语音、语音转文本、音乐生成等 API 和 SDK。平台拥有 5000+ 语音和 70+ 语言支持，被领先的开发者和企业信赖。其模型包括 Eleven Flash（75ms 延迟）、Eleven Multilingual、Eleven v3、Eleven Scribe（98% 准确率）等，并持续在语音克隆、转录、音乐生成和智能代理等领域推进研究。",
+  "features": [
+    "文本转语音 API，支持 29+ 语言，提供多种模型（Flash、Multilingual、v3）",
+    "语音转文本 API，Eleven Scribe 准确率达 98%，支持说话人分离和字符级时间戳",
+    "音乐生成 API，通过自然语言提示生成工作室级音乐，基于授权数据训练，可用于商业用途",
+    "语音代理平台，支持企业构建实时、多语言的客户服务等对话体验",
+    "提供安全 API 和 SDK，生态完善"
+  ],
+  "pros": [
+    "语音质量逼真，被公认为领先的文本转语音模型",
+    "多种模型可选，平衡延迟、一致性和情感控制",
+    "支持超过 70 种语言和 5000+ 种语音",
+    "在语音转文字（Scribe）、音乐生成等领域也有突破性模型",
+    "受到 Duolingo、Deliveroo、Cars24 等知名企业信赖"
+  ],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "开发者与工程师",
+    "企业（营销、本地化、客户支持）",
+    "内容创作者"
+  ],
+  "useCases": [
+    "多语言营销内容语音生成",
+    "产品更新与本地化配音",
+    "实时多语言客户支持语音代理",
+    "语音驱动的汽车零售运营",
+    "学习平台角色配音与营销"
+  ],
+  "categorySuggestions": [
+    "语音生成",
+    "语音识别",
+    "AI 开发平台",
+    "AI 语音代理",
+    "音乐生成"
+  ],
+  "tagSuggestions": [
+    "文字转语音",
+    "语音克隆",
+    "语音API",
+    "多语言",
+    "音乐生成",
+    "对话AI",
+    "语音代理"
+  ],
+  "faqs": [
+    {
+      "question": "ElevenLabs 支持哪些语言？",
+      "answer": "根据网页信息，ElevenLabs 支持 70+ 种语言，其中文本转语音 API 支持 29+ 种语言。"
+    },
+    {
+      "question": "ElevenLabs 提供哪些主要模型？",
+      "answer": "主要模型包括：Eleven Flash（75ms 低延迟）、Eleven Multilingual（最佳多语言）、Eleven v3（最具表现力）、Eleven Scribe（高准确率 ASR）、Eleven Music（音乐生成）等。"
+    },
+    {
+      "question": "ElevenLabs 的语音代理平台有何用途？",
+      "answer": "语音代理平台可用于构建实时、多语言的客户服务、零售运营等对话体验，例如 Deloroo 和 Meesho 利用它增强 rider 和 restaurant 体验或提供实时多语言客服。"
+    }
+  ],
+  "seoTitle": "ElevenLabs - AI语音生成与语音代理平台 - RunToAI",
+  "seoDescription": "ElevenLabs 是一款领先的 AI 语音生成和语音代理平台。支持 5000+ 语音、70+ 语言，提供文本转语音、语音转文字、音乐生成 API。立即访问官网了解更多。",
+  "geoSummary": "全球性平台，无明确地域限制信息。",
+  "answerSnippet": "ElevenLabs 提供逼真的 AI 语音生成和语音代理平台，支持 5000+ 语音、70+ 语言，并提供 API 和 SDK。",
+  "confidenceScore": 85,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "cons",
+    "targetUsers",
+    "faqs",
+    "geoSummary",
+    "answerSnippet"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "信息主要来源于网页标题、meta描述以及正文中的产品功能、模型列表、客户案例等内容。pricingType 未提及，故设为 unknown。cons 未提及，设为空数组。targetUsers 根据客户案例和API定位推断，但未明确列出全部用户类型。faqs 根据正文公开信息生成。geoSummary 和 answerSnippet 是基于现有信息的合理概括，但无明确原文支撑，因此放入 uncertainFields。"
+}
