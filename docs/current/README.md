@@ -5,11 +5,28 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B2 已完成：实现 AI Draft 人工确认后保存为 Tool 草稿，包含字段映射、分类/标签人工确认、pricing 人工确认、FAQ 默认不自动写入、幂等保护和后台操作入口。该阶段不自动发布、不做 Worker/BullMQ、不自动采集。
+- Current stage: Phase 9B3 已完成设计：明确 AI Draft 生成的 Tool 草稿在发布前必须经过 pricing / category / tag / FAQ / SEO / riskFlags / duplicate 等人工 QC，不允许自动发布。后续如实现，应先做最小人工发布前检查，不做自动发布。
 
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B3 Status
+
+Phase 9B3 已完成设计：明确 AI Draft 生成的 Tool 草稿在发布前必须经过 pricing / category / tag / FAQ / SEO / riskFlags / duplicate 等人工 QC，不允许自动发布。后续如实现，应先做最小人工发布前检查，不做自动发布。
+
+Phase 9B3 only adds design documents. It does not publish Tools, does not develop publish APIs, does not change `Tool.status` to `published`, does not create Tool records, does not create Tool drafts, does not write migrations, does not call AI, does not crawl pages, and does not implement Worker/BullMQ or automatic collection.
+
+Design documents:
+
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/README.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/publish-qc-checklist.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/draft-readiness-rules.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/field-risk-rules.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/admin-publish-flow-design.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/api-design.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/permission-audit-spec.md`
+- `docs/current/phase-9b3-tool-draft-publish-qc-design/phase-9b3-conclusion.md`
 
 ## Current Phase 9B2 Status
 
