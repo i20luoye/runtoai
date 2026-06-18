@@ -5,11 +5,24 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B3 已完成设计：明确 AI Draft 生成的 Tool 草稿在发布前必须经过 pricing / category / tag / FAQ / SEO / riskFlags / duplicate 等人工 QC，不允许自动发布。后续如实现，应先做最小人工发布前检查，不做自动发布。
+- Current stage: Phase 9B4 已完成：实现 Tool 草稿发布前只读 QC 检查，后台可查看 blockers / warnings / passed checks。该阶段不发布 Tool、不开发发布 API、不改变 Tool.status、不做 Worker/BullMQ、不自动采集。
 
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B4 Status
+
+Phase 9B4 已完成：实现 Tool 草稿发布前只读 QC 检查，后台可查看 blockers / warnings / passed checks。该阶段不发布 Tool、不开发发布 API、不改变 Tool.status、不做 Worker/BullMQ、不自动采集。
+
+Phase 9B4 adds a readonly admin API and UI panel only. It does not implement publish APIs, does not add `ready_to_publish`, does not modify `ToolStatus`, does not write migrations, does not create or update Tool records, does not write ToolContent/ToolFaq/SeoMeta, does not call AI, does not crawl pages, and does not implement Worker/BullMQ or automatic collection.
+
+Implementation documents:
+
+- `docs/current/phase-9b4-tool-publish-qc-readonly/README.md`
+- `docs/current/phase-9b4-tool-publish-qc-readonly/implementation-notes.md`
+- `docs/current/phase-9b4-tool-publish-qc-readonly/qc-rules.md`
+- `docs/current/phase-9b4-tool-publish-qc-readonly/test-report.md`
 
 ## Current Phase 9B3 Status
 

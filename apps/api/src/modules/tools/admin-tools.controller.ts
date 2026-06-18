@@ -21,9 +21,11 @@ import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { CreateToolDto } from './dto/create-tool.dto';
+import { PublishQcReportDto } from './dto/tool-publish-qc.dto';
 import { AdminToolQueryDto } from './dto/tool-query.dto';
 import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
 import { UpdateToolDto } from './dto/update-tool.dto';
+import { ToolsPublishQcService } from './tools-publish-qc.service';
 import { ToolsService } from './tools.service';
 
 @ApiTags('admin-tools')
@@ -32,7 +34,10 @@ import { ToolsService } from './tools.service';
 @Roles('editor', 'admin', 'super_admin')
 @Controller('admin/tools')
 export class AdminToolsController {
-  constructor(private readonly toolsService: ToolsService) {}
+  constructor(
+    private readonly toolsService: ToolsService,
+    private readonly toolsPublishQcService: ToolsPublishQcService,
+  ) {}
 
   @Get()
   @ApiQuery({ name: 'status', required: false })
@@ -43,6 +48,13 @@ export class AdminToolsController {
     @Query() query: AdminToolQueryDto,
   ): Promise<ToolListItemDto[]> {
     return this.toolsService.findAdminTools(query);
+  }
+
+  @Get(':id/publish-qc')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: PublishQcReportDto })
+  getPublishQcReport(@Param('id') id: string): Promise<PublishQcReportDto> {
+    return this.toolsPublishQcService.getPublishQcReport(id);
   }
 
   @Get(':id')

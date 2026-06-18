@@ -18,6 +18,7 @@ import type {
   ToolDetail,
   ToolListItem,
   ToolMutationPayload,
+  PublishQcReport,
   ToolStatus,
   ToolSubmissionListItem,
   ToolSubmissionDetail,
@@ -53,6 +54,12 @@ export async function getAdminToolsServer(status?: ToolStatus | "all") {
 
 export async function getAdminToolServer(id: string) {
   return requestAdminApiServer<ToolDetail>(`/admin/tools/${id}`);
+}
+
+export async function getAdminToolPublishQcServer(id: string) {
+  return requestAdminApiServer<PublishQcReport>(
+    `/admin/tools/${id}/publish-qc`,
+  );
 }
 
 export async function createToolServer(payload: ToolMutationPayload) {

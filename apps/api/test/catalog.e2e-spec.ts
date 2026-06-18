@@ -50,6 +50,13 @@ const editorRecord = {
   role: 'editor',
 };
 
+const viewerRecord = {
+  ...adminRecord,
+  id: 'admin-3',
+  email: 'viewer@runtoai.cn',
+  role: 'viewer',
+};
+
 const toolRecord = {
   id: 'tool-1',
   name: 'Run Writer',
@@ -297,6 +304,14 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     adminFindUniqueMock
       .mockResolvedValueOnce(editorRecord)
       .mockResolvedValueOnce(editorRecord);
+
+    return loginAdmin();
+  }
+
+  async function loginViewer() {
+    adminFindUniqueMock
+      .mockResolvedValueOnce(viewerRecord)
+      .mockResolvedValueOnce(viewerRecord);
 
     return loginAdmin();
   }
@@ -701,6 +716,48 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     expect(body.data.id).toBe('tool-1');
     expect(body.data.content.features).toContain('Long-form generation');
     expect(body.data.seoMeta.title).toBe('Run Writer');
+  });
+
+  it('GET /api/admin/tools/:id/publish-qc rejects requests without an admin token', async () => {
+    await request(app.getHttpServer())
+      .get('/api/admin/tools/tool-1/publish-qc')
+      .expect(401);
+  });
+
+  it('GET /api/admin/tools/:id/publish-qc rejects roles outside the admin tool roles', async () => {
+    await request(app.getHttpServer())
+      .get('/api/admin/tools/tool-1/publish-qc')
+      .set('Authorization', `Bearer ${await loginViewer()}`)
+      .expect(403);
+  });
+
+  it('GET /api/admin/tools/:id/publish-qc returns a readonly QC report for editor role', async () => {
+    toolFindFirstMock.mockResolvedValueOnce(null);
+
+    const response = await request(app.getHttpServer())
+      .get('/api/admin/tools/tool-1/publish-qc')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      toolId: string;
+      canPublish: boolean;
+      blockerCount: number;
+      warningCount: number;
+      passCount: number;
+      passed: Array<{ key: string }>;
+    }>;
+
+    expect(body.data.toolId).toBe('tool-1');
+    expect(body.data.canPublish).toBe(false);
+    expect(body.data.blockerCount).toBe(1);
+    expect(body.data.warningCount).toBeGreaterThanOrEqual(0);
+    expect(body.data.passCount).toBeGreaterThan(0);
+    expect(body.data.passed).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ key: 'name.present' }),
+      ]),
+    );
+    expect(toolUpdateMock).not.toHaveBeenCalled();
   });
 
   it('POST /api/admin/tools creates a tool through the admin API', async () => {
