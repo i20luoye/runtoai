@@ -21,6 +21,21 @@ enum PricingType {
   unknown
 }
 
+enum GeoPageType {
+  scenario
+  best_tools
+  alternatives
+  comparison
+  guide
+  faq
+}
+
+enum GeoPageStatus {
+  draft
+  published
+  archived
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -67,10 +82,69 @@ model Tool {
   categories ToolCategory[]
   tags       ToolTag[]
   seoMeta    SeoMeta?
+  geoPages   GeoPageTool[]
 
   @@index([status, sortOrder])
   @@index([publishedAt])
   @@map("tools")
+}
+
+model GeoPage {
+  id             String        @id @default(uuid())
+  title          String
+  slug           String        @unique
+  type           GeoPageType
+  summary        String        @db.Text
+  answerSnippet  String        @db.Text
+  content        String        @db.Text
+  status         GeoPageStatus @default(draft)
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  canonicalUrl   String?
+  sortOrder      Int           @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tools GeoPageTool[]
+  faqs  GeoPageFaq[]
+
+  @@index([status, type, sortOrder])
+  @@index([publishedAt])
+  @@map("geo_pages")
+}
+
+model GeoPageTool {
+  id            String   @id @default(uuid())
+  geoPageId     String
+  toolId        String
+  reason        String?  @db.Text
+  sortOrder     Int      @default(0)
+  isRecommended Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  geoPage GeoPage @relation(fields: [geoPageId], references: [id], onDelete: Cascade)
+  tool    Tool    @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([geoPageId, toolId])
+  @@index([toolId])
+  @@map("geo_page_tools")
+}
+
+model GeoPageFaq {
+  id        String   @id @default(uuid())
+  geoPageId String
+  question  String
+  answer    String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  geoPage GeoPage @relation(fields: [geoPageId], references: [id], onDelete: Cascade)
+
+  @@index([geoPageId, sortOrder])
+  @@map("geo_page_faqs")
 }
 
 model ToolContent {

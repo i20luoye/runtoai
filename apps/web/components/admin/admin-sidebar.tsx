@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FolderTree, Gauge, Search, Settings, Tags, Wrench } from "lucide-react";
+import {
+  FileText,
+  FolderTree,
+  Gauge,
+  Search,
+  Settings,
+  Tags,
+  Wrench,
+} from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,6 +19,7 @@ const items = [
   { href: "/admin/tools", label: "工具管理", icon: Wrench },
   { href: "/admin/categories", label: "分类管理", icon: FolderTree },
   { href: "/admin/tags", label: "标签管理", icon: Tags },
+  { href: "/admin/geo-pages", label: "GEO 页面", icon: FileText },
   { href: "/admin/search", label: "搜索索引", icon: Search },
   { href: "/admin/settings", label: "系统设置", icon: Settings },
 ];

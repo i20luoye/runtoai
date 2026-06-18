@@ -7,6 +7,7 @@ import { PrismaModule } from './database/prisma.module';
 import { HealthModule } from './health/health.module';
 import { AdminAuthModule } from './modules/admin-auth/admin-auth.module';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { GeoModule } from './modules/geo/geo.module';
 import { SearchModule } from './modules/search/search.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { ToolsModule } from './modules/tools/tools.module';
@@ -27,6 +28,7 @@ import { TypesenseModule } from './typesense/typesense.module';
     HealthModule,
     AdminAuthModule,
     CategoriesModule,
+    GeoModule,
     TagsModule,
     SearchModule,
     ToolsModule,

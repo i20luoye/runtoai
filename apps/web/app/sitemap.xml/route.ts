@@ -8,6 +8,7 @@ export async function GET() {
     "/sitemap-tools.xml",
     "/sitemap-categories.xml",
     "/sitemap-tags.xml",
+    "/sitemap-geo.xml",
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

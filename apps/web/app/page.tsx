@@ -6,7 +6,7 @@ import { HomeSearchForm } from "@/components/catalog/home-search-form";
 import { ToolCard } from "@/components/catalog/tool-card";
 import { PublicShell } from "@/components/layout/public-shell";
 import { Button } from "@/components/ui/button";
-import { getCategories, getTags, getTools } from "@/lib/api";
+import { getCategories, getGeoPages, getTags, getTools } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [categories, tags, latestTools] = await Promise.all([
+  const [categories, tags, latestTools, geoPages] = await Promise.all([
     getCategories(),
     getTags(),
     getTools({ page: 1, pageSize: 12 }),
+    getGeoPages({ page: 1, limit: 6 }),
   ]);
   const featuredCategories = categories
     .filter((category) => category.isFeatured)
@@ -101,6 +102,7 @@ export default async function Home() {
         </section>
 
         <ToolSection title="推荐工具" tools={recommendedTools} />
+        <GeoSection pages={geoPages.items.slice(0, 6)} />
         <ToolSection title="最新工具" tools={newestTools} />
 
         <section className="mx-auto grid max-w-7xl gap-8 px-4 pb-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
@@ -137,6 +139,53 @@ export default async function Home() {
         </section>
       </main>
     </PublicShell>
+  );
+}
+
+function GeoSection({
+  pages,
+}: {
+  pages: Awaited<ReturnType<typeof getGeoPages>>["items"];
+}) {
+  return (
+    <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-primary">GEO Guides</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            按场景找到 AI 工具
+          </h2>
+        </div>
+        <Button asChild variant="outline">
+          <Link href="/geo">查看全部</Link>
+        </Button>
+      </div>
+      {pages.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {pages.map((page) => (
+            <Link
+              key={page.id}
+              href={`/geo/${page.slug}`}
+              className="rounded-lg border border-border bg-card p-5 transition hover:border-primary"
+            >
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-primary">
+                {page.type}
+              </span>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight">
+                {page.title}
+              </h3>
+              <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                {page.summary}
+              </p>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-border bg-card px-6 py-12 text-center text-sm text-muted-foreground">
+          暂无已发布 GEO 页面
+        </div>
+      )}
+    </section>
   );
 }
 

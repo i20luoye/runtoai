@@ -1,5 +1,6 @@
-import { getCategories, getTags, getTools } from "@/lib/api";
+import { getCategories, getGeoPages, getTags, getTools } from "@/lib/api";
 import type { ToolListItem } from "@/lib/api";
+import type { GeoPageListItem } from "@/lib/api";
 
 export function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
@@ -44,6 +45,19 @@ export async function getAllPublishedTools() {
   }
 
   return tools;
+}
+
+export async function getAllPublishedGeoPages() {
+  const limit = 48;
+  const firstPage = await getGeoPages({ page: 1, limit });
+  const pages: GeoPageListItem[] = [...firstPage.items];
+
+  for (let page = 2; page <= firstPage.totalPages; page += 1) {
+    const result = await getGeoPages({ page, limit });
+    pages.push(...result.items);
+  }
+
+  return pages;
 }
 
 export async function getAllCategories() {

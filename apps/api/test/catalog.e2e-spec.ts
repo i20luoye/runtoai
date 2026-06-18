@@ -93,6 +93,44 @@ const toolRecord = {
   },
 };
 
+const geoPageRecord = {
+  id: 'geo-page-1',
+  title: 'ChatGPT alternatives',
+  slug: 'chatgpt-alternatives',
+  type: 'alternatives',
+  summary: 'Find practical alternatives to ChatGPT.',
+  answerSnippet:
+    'Claude, Perplexity, and Run Writer are useful ChatGPT alternatives.',
+  content:
+    'Choose alternatives by writing quality, search ability, and workflow fit.',
+  status: 'published',
+  seoTitle: 'ChatGPT alternatives - RunToAI',
+  seoDescription:
+    'Compare useful ChatGPT alternatives for common AI workflows.',
+  canonicalUrl: null,
+  sortOrder: 10,
+  publishedAt: new Date('2026-06-17T00:00:00.000Z'),
+  createdAt: new Date('2026-06-16T00:00:00.000Z'),
+  updatedAt: new Date('2026-06-17T00:00:00.000Z'),
+  tools: [
+    {
+      id: 'geo-page-tool-1',
+      reason: 'Useful for long document writing.',
+      sortOrder: 0,
+      isRecommended: true,
+      tool: toolRecord,
+    },
+  ],
+  faqs: [
+    {
+      id: 'geo-page-faq-1',
+      question: 'Which alternative is easiest to start with?',
+      answer: 'Start with Claude or Perplexity depending on your use case.',
+      sortOrder: 0,
+    },
+  ],
+};
+
 const categoryFindManyMock = jest.fn().mockResolvedValue([categoryRecord]);
 const categoryCreateMock = jest.fn().mockResolvedValue({
   ...categoryRecord,
@@ -136,6 +174,21 @@ const toolCreateMock = jest
 const toolUpdateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'published' });
+const geoPageFindManyMock = jest.fn().mockResolvedValue([geoPageRecord]);
+const geoPageFindFirstMock = jest.fn().mockResolvedValue(geoPageRecord);
+const geoPageFindUniqueMock = jest.fn().mockResolvedValue(geoPageRecord);
+const geoPageCountMock = jest.fn().mockResolvedValue(1);
+const geoPageCreateMock = jest.fn().mockResolvedValue({
+  ...geoPageRecord,
+  id: 'geo-page-2',
+  slug: 'new-geo-page',
+  title: 'New GEO Page',
+  status: 'draft',
+});
+const geoPageUpdateMock = jest.fn().mockResolvedValue({
+  ...geoPageRecord,
+  status: 'archived',
+});
 const typesenseHealthMock = jest.fn().mockResolvedValue({ ok: true });
 const typesenseRetrieveCollectionMock = jest.fn().mockResolvedValue({
   name: 'tools',
@@ -181,6 +234,14 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       count: toolCountMock,
       create: toolCreateMock,
       update: toolUpdateMock,
+    },
+    geoPage: {
+      findMany: geoPageFindManyMock,
+      findFirst: geoPageFindFirstMock,
+      findUnique: geoPageFindUniqueMock,
+      count: geoPageCountMock,
+      create: geoPageCreateMock,
+      update: geoPageUpdateMock,
     },
     $transaction: jest.fn((callback: (tx: typeof prismaMock) => unknown) =>
       callback(prismaMock),
@@ -441,6 +502,104 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     );
     expect(body.data.page).toBe(1);
     expect(body.data.limit).toBe(5);
+  });
+
+  it('GET /api/geo-pages returns published GEO pages with pagination', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/geo-pages?type=alternatives&page=1&limit=6')
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      items: Array<{ slug: string; type: string }>;
+      total: number;
+      page: number;
+      limit: number;
+    }>;
+
+    expect(geoPageFindManyMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { status: 'published', type: 'alternatives' },
+      }),
+    );
+    expect(body.data.items).toEqual([
+      expect.objectContaining({
+        slug: 'chatgpt-alternatives',
+        type: 'alternatives',
+      }),
+    ]);
+    expect(body.data.page).toBe(1);
+    expect(body.data.limit).toBe(6);
+  });
+
+  it('GET /api/geo-pages/:slug returns one published GEO page with tools and FAQ', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/geo-pages/chatgpt-alternatives')
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      slug: string;
+      tools: unknown[];
+      faqs: unknown[];
+    }>;
+
+    expect(geoPageFindFirstMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { slug: 'chatgpt-alternatives', status: 'published' },
+      }),
+    );
+    expect(body.data.slug).toBe('chatgpt-alternatives');
+    expect(body.data.tools).toHaveLength(1);
+    expect(body.data.faqs).toHaveLength(1);
+  });
+
+  it('GET /api/geo-pages/:slug returns 404 for draft GEO pages', async () => {
+    geoPageFindFirstMock.mockResolvedValueOnce(null);
+
+    await request(app.getHttpServer())
+      .get('/api/geo-pages/draft-geo-page')
+      .expect(404);
+  });
+
+  it('GET /api/admin/geo-pages rejects requests without an admin token', async () => {
+    await request(app.getHttpServer()).get('/api/admin/geo-pages').expect(401);
+  });
+
+  it('POST /api/admin/geo-pages allows editor role to create a GEO page', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/geo-pages')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .send({
+        title: 'New GEO Page',
+        slug: 'new-geo-page',
+        type: 'guide',
+        status: 'draft',
+        summary: 'A concise guide.',
+        answerSnippet: 'Start with the tool category, then compare pricing.',
+        content: 'Guide body',
+        faqs: [
+          {
+            question: 'How do I choose?',
+            answer: 'Match the tool to the workflow first.',
+          },
+        ],
+        tools: [
+          {
+            toolId: 'tool-1',
+            reason: 'Good baseline tool.',
+            isRecommended: true,
+          },
+        ],
+      })
+      .expect(201);
+    const body = response.body as unknown as WrappedBody<{ slug: string }>;
+
+    expect(geoPageCreateMock).toHaveBeenCalled();
+    expect(body.data.slug).toBe('new-geo-page');
+  });
+
+  it('DELETE /api/admin/geo-pages/:id rejects editor role access', async () => {
+    await request(app.getHttpServer())
+      .delete('/api/admin/geo-pages/geo-page-1')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .expect(403);
   });
 
   it('GET /api/admin/search/status rejects requests without an admin token', async () => {

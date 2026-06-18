@@ -4,6 +4,13 @@ import type {
   Category,
   CategoryDetail,
   CategoryMutationPayload,
+  GeoPageDetail,
+  GeoPageListItem,
+  GeoPageMutationPayload,
+  GeoPageQuery,
+  GeoPageStatus,
+  GeoPageType,
+  PaginatedGeoPages,
   PaginatedTools,
   Tag,
   TagDetail,
@@ -20,6 +27,14 @@ const emptyTools: PaginatedTools = {
   total: 0,
   page: 1,
   pageSize: 12,
+  totalPages: 1,
+};
+
+const emptyGeoPages: PaginatedGeoPages = {
+  items: [],
+  total: 0,
+  page: 1,
+  limit: 12,
   totalPages: 1,
 };
 
@@ -63,6 +78,36 @@ function buildSearchQuery(query: ToolListQuery = {}) {
   }
   if (query.page) params.set("page", String(query.page));
   if (query.pageSize) params.set("limit", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+function buildGeoQuery(query: GeoPageQuery = {}) {
+  const params = new URLSearchParams();
+
+  if (query.type && query.type !== "all") params.set("type", query.type);
+  if (query.page) params.set("page", String(query.page));
+  if (query.limit) params.set("limit", String(query.limit));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+function buildAdminGeoQuery(
+  query: {
+    q?: string;
+    type?: GeoPageType | "all";
+    status?: GeoPageStatus | "all";
+  } = {},
+) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.type && query.type !== "all") params.set("type", query.type);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
 
   const value = params.toString();
   return value ? `?${value}` : "";
@@ -130,6 +175,21 @@ export async function getToolBySlug(slug: string) {
   return requestApi<ToolDetail>(`/tools/${slug}`);
 }
 
+export async function getGeoPages(query?: GeoPageQuery) {
+  return publicFallback(
+    requestApi<PaginatedGeoPages>(`/geo-pages${buildGeoQuery(query)}`),
+    {
+      ...emptyGeoPages,
+      page: query?.page ?? 1,
+      limit: query?.limit ?? 12,
+    },
+  );
+}
+
+export async function getGeoPageBySlug(slug: string) {
+  return requestApi<GeoPageDetail>(`/geo-pages/${slug}`);
+}
+
 export async function getAdminTools(status?: ToolStatus | "all") {
   const suffix = status && status !== "all" ? `?status=${status}` : "";
   return requestAdminApi<ToolListItem[]>(`/admin/tools${suffix}`);
@@ -170,6 +230,34 @@ export async function reindexAdminTools() {
   return requestAdminApi<{ syncedCount: number }>(
     "/admin/search/reindex-tools",
     jsonRequestInit("POST", {}),
+  );
+}
+
+export async function getAdminGeoPages(query?: {
+  q?: string;
+  type?: GeoPageType | "all";
+  status?: GeoPageStatus | "all";
+}) {
+  return requestAdminApi<GeoPageListItem[]>(
+    `/admin/geo-pages${buildAdminGeoQuery(query)}`,
+  );
+}
+
+export async function getAdminGeoPage(id: string) {
+  return requestAdminApi<GeoPageDetail>(`/admin/geo-pages/${id}`);
+}
+
+export async function createGeoPage(payload: GeoPageMutationPayload) {
+  return requestAdminApi<GeoPageDetail>(
+    "/admin/geo-pages",
+    jsonRequestInit("POST", payload),
+  );
+}
+
+export async function updateGeoPage(id: string, payload: GeoPageMutationPayload) {
+  return requestAdminApi<GeoPageDetail>(
+    `/admin/geo-pages/${id}`,
+    jsonRequestInit("PATCH", payload),
   );
 }
 

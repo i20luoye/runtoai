@@ -6,6 +6,11 @@ import type {
   AdminProfile,
   Category,
   CategoryMutationPayload,
+  GeoPageDetail,
+  GeoPageListItem,
+  GeoPageMutationPayload,
+  GeoPageStatus,
+  GeoPageType,
   Tag,
   TagMutationPayload,
   ToolDetail,
@@ -56,6 +61,56 @@ export async function createToolServer(payload: ToolMutationPayload) {
 export async function updateToolServer(id: string, payload: ToolMutationPayload) {
   return requestAdminApiServer<ToolDetail>(
     `/admin/tools/${id}`,
+    jsonRequestInit("PATCH", payload),
+  );
+}
+
+function buildAdminGeoQuery(
+  query: {
+    q?: string;
+    type?: GeoPageType | "all";
+    status?: GeoPageStatus | "all";
+  } = {},
+) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.type && query.type !== "all") params.set("type", query.type);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+export async function getAdminGeoPagesServer(query?: {
+  q?: string;
+  type?: GeoPageType | "all";
+  status?: GeoPageStatus | "all";
+}) {
+  return requestAdminApiServer<GeoPageListItem[]>(
+    `/admin/geo-pages${buildAdminGeoQuery(query)}`,
+  );
+}
+
+export async function getAdminGeoPageServer(id: string) {
+  return requestAdminApiServer<GeoPageDetail>(`/admin/geo-pages/${id}`);
+}
+
+export async function createGeoPageServer(payload: GeoPageMutationPayload) {
+  return requestAdminApiServer<GeoPageDetail>(
+    "/admin/geo-pages",
+    jsonRequestInit("POST", payload),
+  );
+}
+
+export async function updateGeoPageServer(
+  id: string,
+  payload: GeoPageMutationPayload,
+) {
+  return requestAdminApiServer<GeoPageDetail>(
+    `/admin/geo-pages/${id}`,
     jsonRequestInit("PATCH", payload),
   );
 }

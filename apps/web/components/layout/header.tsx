@@ -7,6 +7,7 @@ const navItems = [
   { href: "/tools", label: "工具" },
   { href: "/categories", label: "分类" },
   { href: "/tags", label: "标签" },
+  { href: "/geo", label: "指南" },
 ];
 
 export function Header() {
