@@ -1,84 +1,178 @@
 {
-  "realAiRun": false,
-  "dryRunOnly": true,
-  "aiCallSuccessCount": 0,
-  "tokenUsageAvailable": false,
-  "realConfidenceScoreAvailable": false,
-  "qualityValidationStatus": "pending_live_model_run",
+  "realAiRun": true,
+  "dryRunOnly": false,
+  "aiCallSuccessCount": 3,
+  "tokenUsageAvailable": true,
+  "realConfidenceScoreAvailable": true,
+  "qualityValidationStatus": "live_run_attempted",
   "total": 3,
-  "dryRunCount": 3,
-  "successCount": 0,
+  "dryRunCount": 0,
+  "successCount": 3,
   "failedCount": 0,
-  "avgDurationMs": 0,
-  "avgInputTokens": null,
-  "avgOutputTokens": null,
+  "avgDurationMs": 21533,
+  "avgInputTokens": 2267,
+  "avgOutputTokens": 1650,
   "mostCommonMissingFields": {
-    "uncertainFields": 3,
-    "riskFlags": 3
+    "features": 1,
+    "pros": 1,
+    "cons": 3,
+    "pricingSummary": 3,
+    "targetUsers": 1,
+    "useCases": 1,
+    "faqs": 2,
+    "geoSummary": 3
   },
   "results": [
     {
-      "toolName": "Chatgpt",
-      "websiteUrl": "https://chatgpt.com/",
-      "dryRun": true,
-      "success": true,
-      "durationMs": 0,
-      "pricingType": "freemium",
-      "evaluation": {
-        "missingFields": [
-          "uncertainFields",
-          "riskFlags"
-        ],
-        "uncertainFields": [],
-        "riskFlags": [],
-        "manualEditLevel": "low",
-        "confidenceScore": null
-      },
-      "notes": "Dry-run mocked output",
-      "realConfidenceScore": null,
-      "mockConfidenceScore": 95
-    },
-    {
       "toolName": "Claude",
       "websiteUrl": "https://claude.ai",
-      "dryRun": true,
+      "dryRun": false,
       "success": true,
-      "durationMs": 0,
-      "pricingType": "freemium",
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 9298,
+      "inputTokens": 2480,
+      "outputTokens": 581,
+      "pricingType": "unknown",
       "evaluation": {
         "missingFields": [
-          "uncertainFields",
-          "riskFlags"
+          "features",
+          "pros",
+          "cons",
+          "pricingSummary",
+          "targetUsers",
+          "useCases",
+          "faqs",
+          "geoSummary"
         ],
-        "uncertainFields": [],
-        "riskFlags": [],
-        "manualEditLevel": "low",
-        "confidenceScore": null
+        "uncertainFields": [
+          "shortDescription",
+          "whatIs",
+          "features",
+          "pros",
+          "cons",
+          "pricingType",
+          "pricingSummary",
+          "targetUsers",
+          "useCases",
+          "categorySuggestions",
+          "tagSuggestions",
+          "faqs",
+          "seoTitle",
+          "seoDescription",
+          "geoSummary",
+          "answerSnippet"
+        ],
+        "riskFlags": [
+          "low_info"
+        ],
+        "manualEditLevel": "high",
+        "confidenceScore": 30
       },
-      "notes": "Dry-run mocked output",
-      "realConfidenceScore": null,
-      "mockConfidenceScore": 95
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 30,
+      "tokenUsage": {
+        "inputTokens": 2480,
+        "outputTokens": 581,
+        "available": true
+      }
     },
     {
       "toolName": "Cursor",
       "websiteUrl": "https://cursor.com",
-      "dryRun": true,
+      "dryRun": false,
       "success": true,
-      "durationMs": 0,
-      "pricingType": "freemium",
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 28976,
+      "inputTokens": 2040,
+      "outputTokens": 1942,
+      "pricingType": "unknown",
       "evaluation": {
         "missingFields": [
-          "uncertainFields",
-          "riskFlags"
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
         ],
-        "uncertainFields": [],
-        "riskFlags": [],
-        "manualEditLevel": "low",
-        "confidenceScore": null
+        "uncertainFields": [
+          "pricingType",
+          "pricingSummary",
+          "pros",
+          "geoSummary",
+          "faqs",
+          "targetUsers",
+          "useCases",
+          "categorySuggestions",
+          "tagSuggestions"
+        ],
+        "riskFlags": [
+          "pricing_unclear",
+          "low_info"
+        ],
+        "manualEditLevel": "high",
+        "confidenceScore": 70
       },
-      "notes": "Dry-run mocked output",
-      "realConfidenceScore": null,
-      "mockConfidenceScore": 95
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 70,
+      "tokenUsage": {
+        "inputTokens": 2040,
+        "outputTokens": 1942,
+        "available": true
+      }
+    },
+    {
+      "toolName": "Elevenlabs",
+      "websiteUrl": "https://elevenlabs.io",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 26324,
+      "inputTokens": 2280,
+      "outputTokens": 2426,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "cons",
+          "pricingSummary",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "pricingType",
+          "pricingSummary",
+          "cons",
+          "geoSummary",
+          "faqs"
+        ],
+        "riskFlags": [
+          "pricing_unclear"
+        ],
+        "manualEditLevel": "high",
+        "confidenceScore": 85
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 85,
+      "tokenUsage": {
+        "inputTokens": 2280,
+        "outputTokens": 2426,
+        "available": true
+      }
     }
   ]
 }

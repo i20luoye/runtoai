@@ -1,0 +1,82 @@
+{
+  "isAiTool": true,
+  "name": "Elevenlabs",
+  "slug": "elevenlabs",
+  "website": "https://elevenlabs.io",
+  "shortDescription": "免费AI语音生成与语音代理平台",
+  "whatIs": "ElevenLabs是一个AI语音生成和语音代理平台，提供文本转语音（支持多种模型，如Eleven Flash、Eleven Multilingual、Eleven v3）、语音转文本（Scribe模型，98%准确率）、音乐生成（Eleven Music）、配音（Dubbing v2）等功能。平台分为ElevenCreative（用于营销内容等）和ElevenAgents（用于客户服务等），并提供API供开发者集成。支持29+种语言，拥有5000+种声音。",
+  "features": [
+    "文本转语音",
+    "语音转文本 (98%准确率)",
+    "音乐生成",
+    "配音",
+    "语音代理",
+    "可扩展的API和SDK",
+    "支持29+种语言",
+    "超过5000种声音"
+  ],
+  "pros": [
+    "高品质语音合成",
+    "低延迟适合实时应用",
+    "多语言支持",
+    "被领先企业和开发者信任"
+  ],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "开发者",
+    "企业",
+    "内容创作者",
+    "客服团队"
+  ],
+  "useCases": [
+    "多语言营销内容创作",
+    "产品更新与本地化",
+    "教育与学习配音",
+    "客服语音代理",
+    "语音合成API集成"
+  ],
+  "categorySuggestions": [
+    "AI语音合成",
+    "语音转文本",
+    "AI配音",
+    "语音代理"
+  ],
+  "tagSuggestions": [
+    "文本转语音",
+    "语音合成",
+    "语音识别",
+    "音乐生成",
+    "配音",
+    "语音代理",
+    "API",
+    "AI语音"
+  ],
+  "faqs": [
+    {
+      "question": "ElevenLabs支持多少种语言？",
+      "answer": "ElevenLabs支持29+种语言，并提供超过5000种声音。"
+    },
+    {
+      "question": "ElevenLabs有哪些主要产品？",
+      "answer": "ElevenLabs主要提供ElevenCreative（内容创作）、ElevenAgents（语音代理）和ElevenAPI（开发者API）三大平台。"
+    }
+  ],
+  "seoTitle": "ElevenLabs - 免费AI语音生成与语音代理平台 - RunToAI",
+  "seoDescription": "ElevenLabs 是一款免费AI语音生成与语音代理平台。提供文本转语音、语音转文本、音乐生成和配音功能，支持29+种语言和5000+种声音，被领先企业和开发者信任。立即访问官网了解ElevenLabs的详细功能。",
+  "geoSummary": null,
+  "answerSnippet": "ElevenLabs是领先的AI语音生成平台，提供文本转语音、语音转文本和语音代理服务，支持多种语言和模型。",
+  "confidenceScore": 85,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "cons",
+    "geoSummary",
+    "faqs"
+  ],
+  "riskFlags": [
+    "pricing_unclear"
+  ],
+  "sourceNotes": "信息来自网页标题、描述和正文内容。定价信息仅标题提及Free，无详细说明，故pricingType为unknown。"
+}

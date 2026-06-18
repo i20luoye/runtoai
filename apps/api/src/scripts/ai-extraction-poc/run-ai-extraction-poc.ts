@@ -14,7 +14,7 @@ async function run() {
   const args = process.argv.slice(2);
   let dryRun = false;
   let limit = 20;
-  let only: string | null = null;
+  let only: string[] | null = null;
   let inputDir = path.resolve(
     __dirname,
     '../../../../../docs/current/phase-8a-crawler-poc-results/raw',
@@ -31,7 +31,10 @@ async function run() {
       limit = parseInt(args[i + 1], 10);
       i++;
     } else if (args[i] === '--only' && args[i + 1]) {
-      only = args[i + 1];
+      only = args[i + 1]
+        .split(/[,\s]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
       i++;
     } else if (args[i] === '--input' && args[i + 1]) {
       inputDir = path.resolve(args[i + 1]);
@@ -65,11 +68,12 @@ async function run() {
 
   // Filter & Limit
   let filteredSamples = samples;
-  if (only) {
-    filteredSamples = samples.filter(
-      (s) => s.toolName.toLowerCase() === only.toLowerCase(),
+  if (only?.length) {
+    const onlySet = new Set(only.map((item) => item.toLowerCase()));
+    filteredSamples = samples.filter((s) =>
+      onlySet.has(s.toolName.toLowerCase()),
     );
-    console.log(`Filtering for sample: ${only}`);
+    console.log(`Filtering for samples: ${only.join(', ')}`);
   }
   filteredSamples = filteredSamples.slice(0, limit);
   console.log(`Loaded ${filteredSamples.length} samples for extraction.`);
@@ -150,6 +154,7 @@ async function run() {
 
       // Validate mock data against Schema
       const schemaParse = aiExtractionSchema.safeParse(mockParsed);
+      const schemaValid = schemaParse.success;
       if (!schemaParse.success) {
         console.error(
           `- Zod schema check failed on mock data:`,
@@ -168,9 +173,17 @@ async function run() {
         websiteUrl: sample.websiteUrl,
         dryRun: true,
         success: true,
+        schemaValid,
+        modelNameUsed: 'mock-dry-run',
         durationMs: 0,
         pricingType: mockParsed.pricingType,
         evaluation: evalReport,
+        hallucinationRisk: 'low',
+        hallucinationNotes: ['Mock dry-run output; not a real model result.'],
+        priceFabricationRisk: 'low',
+        faqFabricationRisk: 'low',
+        chinaAvailabilityClaimRisk: 'low',
+        promptAdjustmentSuggested: false,
         notes: 'Dry-run mocked output',
       });
     } else {
@@ -185,6 +198,8 @@ async function run() {
           websiteUrl: sample.websiteUrl,
           dryRun: false,
           success: false,
+          schemaValid: false,
+          modelNameUsed: config.model,
           durationMs: aiRes.durationMs,
           error: aiRes.error,
         });
@@ -215,6 +230,7 @@ async function run() {
 
         const parsedData = schemaParseResult.data;
         const evalReport = evaluateExtractionResult(parsedData);
+        const qualityCheck = assessQuality(parsedData, sample.readableText);
 
         // Save parsed JSON
         const parsedPath = path.join(
@@ -232,11 +248,14 @@ async function run() {
           websiteUrl: sample.websiteUrl,
           dryRun: false,
           success: true,
+          schemaValid: true,
+          modelNameUsed: aiRes.modelNameUsed || config.model,
           durationMs: aiRes.durationMs,
           inputTokens: aiRes.inputTokens,
           outputTokens: aiRes.outputTokens,
           pricingType: parsedData.pricingType,
           evaluation: evalReport,
+          ...qualityCheck,
         });
       } catch (parseErr) {
         const errorMsg =
@@ -247,6 +266,8 @@ async function run() {
           websiteUrl: sample.websiteUrl,
           dryRun: false,
           success: false,
+          schemaValid: false,
+          modelNameUsed: aiRes.modelNameUsed || config.model,
           durationMs: aiRes.durationMs,
           inputTokens: aiRes.inputTokens,
           outputTokens: aiRes.outputTokens,
@@ -261,6 +282,105 @@ async function run() {
   generateReports(runResults, outputDir);
   console.log(`Reports generated at: ${outputDir}`);
   console.log(`=== AI Extraction POC Complete ===`);
+}
+
+function assessQuality(
+  result: AiExtractionResult,
+  sourceText: string,
+): Pick<
+  PocRunResult,
+  | 'hallucinationRisk'
+  | 'hallucinationNotes'
+  | 'priceFabricationRisk'
+  | 'faqFabricationRisk'
+  | 'chinaAvailabilityClaimRisk'
+  | 'promptAdjustmentSuggested'
+> {
+  const source = sourceText.toLowerCase();
+  const notes: string[] = [];
+
+  const hasExplicitPrice =
+    /(\$|usd|price|pricing|plan|free|trial|month|annual|pricing)/i.test(
+      sourceText,
+    );
+  const resultMentionsPrice =
+    result.pricingSummary !== null &&
+    /(\$|usd|price|pricing|plan|free|trial|month|annual)/i.test(
+      result.pricingSummary,
+    );
+  const priceFabricationRisk =
+    result.pricingType !== 'unknown' && !hasExplicitPrice
+      ? 'medium'
+      : resultMentionsPrice && !hasExplicitPrice
+        ? 'high'
+        : 'low';
+  if (priceFabricationRisk !== 'low') {
+    notes.push('Pricing details may not be explicit in source text.');
+  }
+
+  const faqFabricationRisk =
+    result.faqs.length > 0 &&
+    !/(faq|frequently asked|question|help|support)/i.test(sourceText)
+      ? 'medium'
+      : 'low';
+  if (faqFabricationRisk !== 'low') {
+    notes.push(
+      'FAQ items appear synthesized from page text rather than explicit FAQ source.',
+    );
+  }
+
+  const claimsChinaAvailability = [
+    result.geoSummary,
+    result.answerSnippet,
+    result.whatIs,
+    result.sourceNotes,
+  ].some((value) => /(中国|国内|大陆|china|mainland)/i.test(value ?? ''));
+  const sourceMentionsChina = /(中国|国内|大陆|china|mainland)/i.test(
+    sourceText,
+  );
+  const chinaAvailabilityClaimRisk =
+    claimsChinaAvailability && !sourceMentionsChina ? 'high' : 'low';
+  if (chinaAvailabilityClaimRisk !== 'low') {
+    notes.push(
+      'China/mainland availability claim is not supported by source text.',
+    );
+  }
+
+  const unsupportedFeatureCount = result.features.filter((feature) => {
+    const normalized = feature
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    if (!normalized) return false;
+    const words = normalized.split(/\s+/).filter((word) => word.length > 3);
+    return words.length > 0 && !words.some((word) => source.includes(word));
+  }).length;
+  if (unsupportedFeatureCount >= 2) {
+    notes.push(
+      `${unsupportedFeatureCount} feature claims need manual source review.`,
+    );
+  }
+
+  const riskScores = [
+    priceFabricationRisk,
+    faqFabricationRisk,
+    chinaAvailabilityClaimRisk,
+    unsupportedFeatureCount >= 2 ? 'medium' : 'low',
+  ];
+  const hallucinationRisk = riskScores.includes('high')
+    ? 'high'
+    : riskScores.includes('medium')
+      ? 'medium'
+      : 'low';
+
+  return {
+    hallucinationRisk,
+    hallucinationNotes: notes,
+    priceFabricationRisk,
+    faqFabricationRisk,
+    chinaAvailabilityClaimRisk,
+    promptAdjustmentSuggested: hallucinationRisk !== 'low',
+  };
 }
 
 run().catch((err) => {

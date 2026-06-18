@@ -3,48 +3,49 @@
   "name": "Claude",
   "slug": "claude",
   "website": "https://claude.ai",
-  "shortDescription": "A premium AI tool for Claude.",
-  "whatIs": "Detailed overview of Claude based on mock web content.",
-  "features": [
-    "Smart Auto-Complete",
-    "Multi-Language Support"
-  ],
-  "pros": [
-    "Very fast response",
-    "High accuracy"
-  ],
-  "cons": [
-    "Requires internet connection"
-  ],
-  "pricingType": "freemium",
-  "pricingSummary": "Free tier available, premium plans start at $15/mo.",
-  "targetUsers": [
-    "Developers",
-    "Professionals"
-  ],
-  "useCases": [
-    "Code assistance",
-    "Text summarization"
-  ],
+  "shortDescription": "Anthropic的AI助手，解决问题、分析数据、编写代码。",
+  "whatIs": "Claude 是 Anthropic 开发的 AI 助手，旨在帮助用户解决复杂问题、分析数据、编写代码和进行深入思考。",
+  "features": [],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [],
+  "useCases": [],
   "categorySuggestions": [
-    "AI Assistants"
+    "AI聊天机器人",
+    "AI助手"
   ],
   "tagSuggestions": [
-    "Efficiency",
-    "Productivity"
+    "Anthropic",
+    "对话式AI"
   ],
-  "faqs": [
-    {
-      "question": "What is Claude?",
-      "answer": "Claude is a mock utility."
-    }
+  "faqs": [],
+  "seoTitle": "Claude - Anthropic的AI助手 - RunToAI",
+  "seoDescription": "Claude 是 Anthropic 开发的 AI 助手，可处理复杂任务、分析数据、编写代码。立即访问官网了解详情。",
+  "geoSummary": null,
+  "answerSnippet": "Claude 是 Anthropic 的 AI，旨在帮助用户解决复杂问题、分析数据和编写代码。",
+  "confidenceScore": 30,
+  "uncertainFields": [
+    "shortDescription",
+    "whatIs",
+    "features",
+    "pros",
+    "cons",
+    "pricingType",
+    "pricingSummary",
+    "targetUsers",
+    "useCases",
+    "categorySuggestions",
+    "tagSuggestions",
+    "faqs",
+    "seoTitle",
+    "seoDescription",
+    "geoSummary",
+    "answerSnippet"
   ],
-  "seoTitle": "Claude - AI Tool - RunToAI",
-  "seoDescription": "Claude is a mock AI tool. Discover features, pros, cons, and pricing on RunToAI.",
-  "geoSummary": "Global accessibility.",
-  "answerSnippet": "Claude helps users perform tasks efficiently.",
-  "confidenceScore": 95,
-  "uncertainFields": [],
-  "riskFlags": [],
-  "sourceNotes": "Mocked dry-run result."
+  "riskFlags": [
+    "low_info"
+  ],
+  "sourceNotes": "信息仅来自网页标题和Meta描述，缺乏详细功能、价格、用户等数据。"
 }
