@@ -5,14 +5,21 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 7 is complete; preparing for Phase 8 (AI extraction POC)
+- Current stage: Phase 8A is complete; preparing for Phase 8B (AI extraction POC)
 
 ## Active Roadmap
 
-1. Phase 8: AI extraction POC
+1. Phase 8B: AI extraction POC
 2. Phase 9: Worker + BullMQ + crawling system
 
 ## Completed Stages & Features
+
+### Phase 8A: Crawler Tool Evaluation & Scraping POC
+- **Tool Evaluation**: Evaluated mature crawlers. Recommended Apify Crawlee + Cheerio + Mozilla Readability + Playwright fallback.
+- **Licensing Compliance**: Confirmed MIT/Apache-2.0 direct dependencies (`crawlee`, `cheerio`, `@mozilla/readability`, `jsdom`, `@types/jsdom`). Firecrawl excluded from codebase due to AGPL-3.0 license.
+- **URL Safety & SSRF**: Implemented strict HTTP/HTTPS protocol validation, IP loopback/private range blocking, cloud metadata IP protection, fetch timeout, and response size limits.
+- **Local Scraping POC**: Successfully conducted a 20-site local crawl POC and saved summaries containing metrics, statuses, and quality assessments.
+- **Privacy & Compliance**: Cleared all scraped third-party website raw text and html files from Git tracking.
 
 ### Phase 7: User Submissions V0 (Frontend Submissions & Admin Review Workflows)
 - **Database Schema**: Introduced `ToolSubmissionStatus` and `ToolSubmission` model with proper index, categories, and tools relationships.
