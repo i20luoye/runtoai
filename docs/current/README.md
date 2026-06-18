@@ -5,11 +5,28 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B4 已完成：实现 Tool 草稿发布前只读 QC 检查，后台可查看 blockers / warnings / passed checks。该阶段不发布 Tool、不开发发布 API、不改变 Tool.status、不做 Worker/BullMQ、不自动采集。
+- Current stage: Phase 9B5 已完成设计：明确 Tool 草稿在 publish QC 无 blocker 后，仍需经人工二次确认与权限校验才可发布；所有发布动作必须审计。该阶段仅做设计，未开发发布 API，未改变 Tool.status，未自动发布。
 
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B5 Status
+
+Phase 9B5 已完成设计：明确 Tool 草稿在 publish QC 无 blocker 后，仍需经人工二次确认与权限校验才可发布；所有发布动作必须审计。该阶段仅做设计，未开发发布 API，未改变 Tool.status，未自动发布。
+
+Phase 9B5 only adds design documents. It does not implement `POST /api/admin/tools/:id/publish`, does not change any Tool to `published`, does not create AdminLog records, does not write migrations, does not modify `ToolStatus`, does not call AI, does not crawl pages, and does not implement Worker/BullMQ or automatic collection.
+
+Design documents:
+
+- `docs/current/phase-9b5-manual-tool-publish-design/README.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/manual-publish-flow.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/publish-gate-rules.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/api-design.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/permission-audit-spec.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/rollback-unpublish-design.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/frontend-ui-design.md`
+- `docs/current/phase-9b5-manual-tool-publish-design/phase-9b5-conclusion.md`
 
 ## Current Phase 9B4 Status
 
