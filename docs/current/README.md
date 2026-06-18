@@ -5,12 +5,31 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 8C 已完成人工审核成本 POC：基于 Phase 8B Round 3 的 5 个 AI 提取结果，完成人工审核模拟、字段质量评估、平均审核时间估算和草稿可用性判断。结论：AI 提取结果可作为 Tool 草稿来源，但不得自动发布，pricing / FAQ / category / tag 必须人工审核。尚未进入 Phase 9。
+- Current stage: Phase 9A 已完成设计：明确 AI 提取结果应先进入人工审核草稿队列，pricing / FAQ / category / tag 必须人工确认，不自动发布。建议后续进入 Phase 9B：AI Draft Review Minimal Implementation，而不是直接开发完整 Worker / BullMQ 自动采集系统。
 
 ## Active Roadmap
 
-1. Phase 9A: AI 提取结果草稿化与人工审核队列设计 (Not yet entered)
-2. Phase 9B: 分布式工作流异步化 (Worker + BullMQ + crawling system) (Not yet entered)
+1. Phase 9B: AI Draft Review Minimal Implementation (Not yet entered)
+2. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9A Status
+
+Phase 9A 已完成设计：明确 AI 提取结果应先进入人工审核草稿队列，pricing / FAQ / category / tag 必须人工确认，不自动发布。建议后续进入 Phase 9B：AI Draft Review Minimal Implementation，而不是直接开发完整 Worker / BullMQ 自动采集系统。
+
+Phase 9A 只完成设计文档，没有写数据库 migration、没有新增正式数据表、没有创建 Tool、没有开发后台页面、没有开发 Worker/BullMQ、没有自动采集、没有自动发布。
+
+Design documents:
+
+- `docs/current/phase-9a-ai-draft-review-design/README.md`
+- `docs/current/phase-9a-ai-draft-review-design/data-flow.md`
+- `docs/current/phase-9a-ai-draft-review-design/data-model-options.md`
+- `docs/current/phase-9a-ai-draft-review-design/field-mapping-spec.md`
+- `docs/current/phase-9a-ai-draft-review-design/review-state-machine.md`
+- `docs/current/phase-9a-ai-draft-review-design/admin-ui-spec.md`
+- `docs/current/phase-9a-ai-draft-review-design/api-design.md`
+- `docs/current/phase-9a-ai-draft-review-design/permission-audit-spec.md`
+- `docs/current/phase-9a-ai-draft-review-design/risk-control-spec.md`
+- `docs/current/phase-9a-ai-draft-review-design/phase-9a-conclusion.md`
 
 ## Current Phase 8C Status
 
