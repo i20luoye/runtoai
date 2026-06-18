@@ -1,6 +1,11 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { config as loadEnv } from 'dotenv';
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { resolve } from 'path';
+
+loadEnv({ path: '../../.env' });
+loadEnv();
 
 type ParsedInput = {
   fileName: string;
@@ -157,7 +162,12 @@ async function main() {
     return;
   }
 
-  const prisma = new PrismaClient();
+  const adapter = new PrismaPg({
+    connectionString:
+      process.env.DATABASE_URL ??
+      'postgresql://runtoai:runtoai_password@localhost:5433/runtoai',
+  });
+  const prisma = new PrismaClient({ adapter });
   const aiDrafts = (prisma as unknown as { aiExtractionDraft: AiDraftDelegate })
     .aiExtractionDraft;
 
