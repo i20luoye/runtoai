@@ -34,6 +34,32 @@ type TransitionAction = {
   from: AiDraftStatus[];
 };
 
+type AiFaqItem = {
+  question?: string;
+  answer?: string;
+};
+
+type AiResultData = {
+  name?: string;
+  slug?: string;
+  website?: string;
+  shortDescription?: string;
+  whatIs?: string;
+  features?: string[];
+  useCases?: string[];
+  pros?: string[];
+  cons?: string[];
+  pricingSummary?: string;
+  pricingType?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  categorySuggestions?: string[];
+  tagSuggestions?: string[];
+  faqs?: AiFaqItem[];
+};
+
+type PricingTypeValue = "free" | "freemium" | "paid" | "unknown";
+
 const transitionActions: TransitionAction[] = [
   { action: "start-review", label: "开始审核", from: ["pending_review", "needs_rewrite"] },
   { action: "needs-rewrite", label: "需要重写", from: ["in_review"] },
@@ -61,7 +87,7 @@ export function AiDraftDetailPanel({
   const [error, setError] = useState<string | null>(null);
 
   // Parse aiResult
-  const aiResult = (draft.aiResult || {}) as any;
+  const aiResult = (draft.aiResult || {}) as AiResultData;
 
   // Initialize matched category
   const initialMatchedCategory = categories.find((cat) =>
@@ -82,10 +108,10 @@ export function AiDraftDetailPanel({
     .map((t) => t.id);
 
   // Initialize pricing type
-  const matchedPricingType = ["free", "freemium", "paid", "unknown"].includes(
-    aiResult.pricingType,
+  const matchedPricingType: PricingTypeValue = ["free", "freemium", "paid", "unknown"].includes(
+    aiResult.pricingType ?? "",
   )
-    ? aiResult.pricingType
+    ? (aiResult.pricingType as PricingTypeValue)
     : "unknown";
 
   const [selectedCategoryId, setSelectedCategoryId] = useState(
@@ -95,8 +121,8 @@ export function AiDraftDetailPanel({
     initialMatchedTags,
   );
   const [confirmedPricingType, setConfirmedPricingType] = useState<
-    "free" | "freemium" | "paid" | "unknown"
-  >(matchedPricingType as any);
+    PricingTypeValue
+  >((matchedPricingType as PricingTypeValue) || "unknown");
   const [confirmedFaqIds, setConfirmedFaqIds] = useState<string[]>([]);
   const [isApproving, setIsApproving] = useState(false);
   const [approvedTool, setApprovedTool] = useState<{
@@ -233,7 +259,7 @@ export function AiDraftDetailPanel({
                 <label className="text-sm font-medium">定价模式确认</label>
                 <select
                   value={confirmedPricingType}
-                  onChange={(e) => setConfirmedPricingType(e.target.value as any)}
+                  onChange={(e) => setConfirmedPricingType(e.target.value as PricingTypeValue)}
                   className="h-10 rounded-lg border border-border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-ring/20"
                 >
                   <option value="unknown">未知 (unknown)</option>
@@ -252,7 +278,7 @@ export function AiDraftDetailPanel({
                 <label className="text-sm font-medium">常见问题 FAQ 勾选确认 (默认不写入)</label>
                 {aiResult.faqs && aiResult.faqs.length > 0 ? (
                   <div className="grid gap-2 rounded-lg border border-border bg-muted/30 p-3 max-h-48 overflow-y-auto">
-                    {aiResult.faqs.map((faq: any, idx: number) => {
+                    {aiResult.faqs.map((faq: AiFaqItem, idx: number) => {
                       const faqId = String(idx);
                       const isChecked = confirmedFaqIds.includes(faqId);
                       return (
