@@ -1,11 +1,19 @@
 import { notFound } from "next/navigation";
 
+import { ManualPublishPanel } from "@/components/catalog/manual-publish-panel";
 import { PublishQcPanel } from "@/components/catalog/publish-qc-panel";
 import { ToolForm } from "@/components/catalog/tool-form";
 import { ApiError } from "@/lib/api/client";
 import { getCategories, getTags } from "@/lib/api";
-import type { Category, PublishQcReport, Tag, ToolDetail } from "@/lib/api";
+import type {
+  AdminProfile,
+  Category,
+  PublishQcReport,
+  Tag,
+  ToolDetail,
+} from "@/lib/api";
 import {
+  getAdminMeServer,
   getAdminToolPublishQcServer,
   getAdminToolServer,
 } from "@/lib/api/server";
@@ -18,7 +26,7 @@ export default async function EditToolPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  let data: [ToolDetail, PublishQcReport, Category[], Tag[]];
+  let data: [ToolDetail, PublishQcReport, Category[], Tag[], AdminProfile];
 
   try {
     data = await Promise.all([
@@ -26,6 +34,7 @@ export default async function EditToolPage({
       getAdminToolPublishQcServer(id),
       getCategories(),
       getTags(),
+      getAdminMeServer(),
     ]);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -34,7 +43,7 @@ export default async function EditToolPage({
     throw error;
   }
 
-  const [tool, publishQcReport, categories, tags] = data;
+  const [tool, publishQcReport, categories, tags, currentAdmin] = data;
 
   return (
     <div className="grid gap-5">
@@ -45,6 +54,11 @@ export default async function EditToolPage({
         </h2>
       </div>
       <PublishQcPanel report={publishQcReport} />
+      <ManualPublishPanel
+        tool={tool}
+        report={publishQcReport}
+        currentAdminRole={currentAdmin.role}
+      />
       <ToolForm mode="edit" tool={tool} categories={categories} tags={tags} />
     </div>
   );

@@ -5,11 +5,36 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B5 已完成设计：明确 Tool 草稿在 publish QC 无 blocker 后，仍需经人工二次确认与权限校验才可发布；所有发布动作必须审计。该阶段仅做设计，未开发发布 API，未改变 Tool.status，未自动发布。
+- Current stage: Phase 9B6 已完成：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
 
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B6 Status
+
+Phase 9B6 已完成：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
+
+Phase 9B6 includes:
+
+- `POST /api/admin/tools/:id/publish` for manual publish only.
+- Server-side `super_admin` role enforcement.
+- Required `{ confirm: true }` secondary confirmation.
+- Reuse of Phase 9B4 publish QC before any write.
+- Blockers prevent publishing.
+- Warnings require `reviewNotes`.
+- A transaction that only updates `Tool.status`, `Tool.publishedAt`, and writes `AdminLog`.
+- Minimal admin edit page publish panel gated by role, status, blockers, and warnings.
+- Unit and e2e tests for auth, role, QC gate, repeat publish, AdminLog, and no relation writes.
+
+Phase 9B6 explicitly does not implement automatic publish, bulk publish, scheduled publish, Worker/BullMQ/QueueModule, automatic crawling, AI calls, recrawling, new tables, migrations, new Tool draft creation, ToolContent/ToolFaq/SeoMeta mutation during publish, or automatic Category/Tag creation.
+
+Implementation documents:
+
+- `docs/current/phase-9b6-manual-tool-publish/README.md`
+- `docs/current/phase-9b6-manual-tool-publish/implementation-notes.md`
+- `docs/current/phase-9b6-manual-tool-publish/manual-publish-guide.md`
+- `docs/current/phase-9b6-manual-tool-publish/test-report.md`
 
 ## Current Phase 9B5 Status
 

@@ -82,6 +82,18 @@ export type PublishQcReport = {
   passed: PublishQcItem[];
 };
 
+export type PublishToolPayload = {
+  confirm: boolean;
+  reviewNotes?: string;
+};
+
+export type PublishToolResponse = {
+  toolId: string;
+  oldStatus: 'draft';
+  newStatus: 'published';
+  publishedAt: string;
+};
+
 export type PaginatedTools = PaginatedResponse<ToolListItem>;
 
 export type ToolListQuery = {
