@@ -1,0 +1,162 @@
+[
+  {
+    "toolName": "ChatGPT",
+    "websiteUrl": "https://chatgpt.com",
+    "expectedCategory": "AI 聊天助手",
+    "expectedTags": ["文本生成", "多模态", "AI 助手"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Simple landing page, might have geo-blocking or redirects"
+  },
+  {
+    "toolName": "Claude",
+    "websiteUrl": "https://claude.ai",
+    "expectedCategory": "AI 聊天助手",
+    "expectedTags": ["写作辅助", "代码生成", "长文本"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Minimalist landing page"
+  },
+  {
+    "toolName": "Gemini",
+    "websiteUrl": "https://gemini.google.com",
+    "expectedCategory": "AI 聊天助手",
+    "expectedTags": ["谷歌生态", "多模态", "效率工具"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Highly dynamic, redirects to auth/about page"
+  },
+  {
+    "toolName": "Perplexity",
+    "websiteUrl": "https://perplexity.ai",
+    "expectedCategory": "AI 搜索",
+    "expectedTags": ["AI 搜索", "学术研究", "信息检索"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Active search engine, dynamic elements"
+  },
+  {
+    "toolName": "Poe",
+    "websiteUrl": "https://poe.com",
+    "expectedCategory": "AI 聊天助手",
+    "expectedTags": ["聚合平台", "机器人创建", "效率工具"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Aggregator of bots"
+  },
+  {
+    "toolName": "Midjourney",
+    "websiteUrl": "https://midjourney.com",
+    "expectedCategory": "AI 绘画",
+    "expectedTags": ["图像生成", "艺术设计", "提示词"],
+    "expectedExtractionDifficulty": "high",
+    "notes": "Extremely retro terminal page"
+  },
+  {
+    "toolName": "Canva",
+    "websiteUrl": "https://canva.com",
+    "expectedCategory": "图形设计",
+    "expectedTags": ["设计助手", "演示文稿", "团队协作"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Big enterprise portal"
+  },
+  {
+    "toolName": "Notion AI",
+    "websiteUrl": "https://notion.so/product/ai",
+    "expectedCategory": "效率工具",
+    "expectedTags": ["笔记整理", "写作辅助", "知识库"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Subproduct page"
+  },
+  {
+    "toolName": "Gamma",
+    "websiteUrl": "https://gamma.app",
+    "expectedCategory": "演示文稿",
+    "expectedTags": ["PPT 生成", "网页设计", "演示模板"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Straightforward landing page"
+  },
+  {
+    "toolName": "Cursor",
+    "websiteUrl": "https://cursor.com",
+    "expectedCategory": "AI 编程助手",
+    "expectedTags": ["代码编辑", "自动补全", "智能重构"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Excellent documentation and landing structure"
+  },
+  {
+    "toolName": "Windsurf",
+    "websiteUrl": "https://codeium.com/windsurf",
+    "expectedCategory": "AI 编程助手",
+    "expectedTags": ["代码编辑", "协同编程", "自动代理"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Subproduct of Codeium"
+  },
+  {
+    "toolName": "Replit",
+    "websiteUrl": "https://replit.com",
+    "expectedCategory": "云端开发",
+    "expectedTags": ["云端 IDE", "代码部署", "协作开发"],
+    "expectedExtractionDifficulty": "high",
+    "notes": "Highly interactive cloud editor landing"
+  },
+  {
+    "toolName": "Zapier",
+    "websiteUrl": "https://zapier.com",
+    "expectedCategory": "工作流自动化",
+    "expectedTags": ["自动工作流", "接口集成", "效率工具"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Lots of third party application integrations listed"
+  },
+  {
+    "toolName": "Make",
+    "websiteUrl": "https://make.com",
+    "expectedCategory": "工作流自动化",
+    "expectedTags": ["自动工作流", "可视化配置", "效率工具"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Visual automation editor landing"
+  },
+  {
+    "toolName": "ElevenLabs",
+    "websiteUrl": "https://elevenlabs.io",
+    "expectedCategory": "语音合成",
+    "expectedTags": ["配音生成", "声音克隆", "文本转语音"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Straightforward sound demo widgets"
+  },
+  {
+    "toolName": "Runway",
+    "websiteUrl": "https://runwayml.com",
+    "expectedCategory": "AI 视频",
+    "expectedTags": ["视频生成", "艺术创作", "视频编辑"],
+    "expectedExtractionDifficulty": "high",
+    "notes": "Highly media-rich site with multiple generations of models"
+  },
+  {
+    "toolName": "Kling AI",
+    "websiteUrl": "https://klingai.com",
+    "expectedCategory": "AI 视频",
+    "expectedTags": ["视频生成", "3D 动画", "提示词"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Bilingual Chinese/English video generator portal"
+  },
+  {
+    "toolName": "Hugging Face",
+    "websiteUrl": "https://huggingface.co",
+    "expectedCategory": "开发工具",
+    "expectedTags": ["开源社区", "模型托管", "数据集"],
+    "expectedExtractionDifficulty": "high",
+    "notes": "Massive community hub, not a single tool"
+  },
+  {
+    "toolName": "Fireflies",
+    "websiteUrl": "https://fireflies.ai",
+    "expectedCategory": "会议记录",
+    "expectedTags": ["会议转录", "智能摘要", "笔记整理"],
+    "expectedExtractionDifficulty": "low",
+    "notes": "Clean corporate landing page"
+  },
+  {
+    "toolName": "Grammarly",
+    "websiteUrl": "https://grammarly.com",
+    "expectedCategory": "写作辅助",
+    "expectedTags": ["语法纠错", "语气调整", "文本优化"],
+    "expectedExtractionDifficulty": "medium",
+    "notes": "Traditional writing app landing page with AI additions"
+  }
+]

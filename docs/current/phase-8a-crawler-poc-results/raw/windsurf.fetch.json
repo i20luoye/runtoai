@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "title": "Devin Desktop | Devin",
+    "metaDescription": "Manage fleets of local and cloud agents from one surface. Plan, delegate, review, and ship without leaving your editor.",
+    "canonicalUrl": "https://devin.ai/desktop/",
+    "ogImage": "https://devin.ai/assets/images/desktop/og-desktop.png",
+    "faviconUrl": "https://devin.ai/apple-icon.png",
+    "jsonLdCount": 1
+  },
+  "excerpt": "Agent Command CenterA team of agents forevery engineer.Devin Desktop is the home for coding agents to do your best work.You decide what to build, then your agents write the code, chase the edge cases, and test every detail.A world-class IDEThe power of an IDE,exactly when you need it.Read, trace, and debug every change your agents ship.Devin Desktop includes a full IDE with syntax highlighting, autocomplete, and debugging tools built in for you to stay in flow.Agent Client ProtocolAll the models,All the agents.Work across models and agents, powered by the Agent Client Protocol (ACP).SpacesOne Space for every agentUse Spaces to share context and Git worktrees across all your agents.SupercompleteTab, Tab, ShipSupercomplete predicts your next thought, not just your next edit.Fast ContextWhere is reconciliation scheduled?Instant codebase contextFast Context finds the exact files and lines your agent needs—in milliseconds.Never miss a detailRapidly (or deeply) review every agent diff—before"
+}

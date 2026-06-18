@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "title": "Cursor: AI coding agent",
+    "metaDescription": "专为让您实现超高生产力而打造，Cursor 是最佳 AI 编程智能体。",
+    "canonicalUrl": "https://cursor.com",
+    "ogImage": "https://cursor.com/marketing-static/og/opengraph-default.png",
+    "faviconUrl": "https://cursor.com/marketing-static/apple-touch-icon.png",
+    "jsonLdCount": 2
+  },
+  "excerpt": "自主工作，并行运行智能体使用各自的计算机端到端完成功能构建、测试和演示，供您审查。覆盖所有工具，贯穿每一步Cursor 可在您的终端中运行、在 Slack 中协作，并在 GitHub 中审查 PR。curl https://cursor.com/install -fsS | bash构建软件的全新方式。“不同批次之间的差异简直天壤之别，采用率从个位数一路提升到 80% 以上。它像野火般迅速蔓延，所有最优秀的开发者都在使用 Cursor。”Diana Hu General Partner, Y Combinator“我最喜欢的企业 AI 产品是 Cursor。我们约 40,000 名工程师现在都在 AI 的辅助下工作，生产力得到了惊人的提升。”Jensen Huang President & CEO, NVIDIA“最佳的 LLM 应用都有一个自主性滑杆：由您来控制赋予 AI 多大的自主权。在 Cursor 中，您可以使用 Tab 补全，或用 Cmd+K 进行定向编辑，也可以直接启用具备完全自主性的智能体模式。”Andrej Karpathy CEO, Eureka Labs始终保持前沿为每项任务使用最佳模型可在 OpenAI、Anthropic、Gemini、xAI 和 Cursor 提供的各类前沿模型之间进行选择。了解模型 ↗对整个代码库的完整理解无论代码库规模多大、复杂度多高，Cursor 都能理解它是如何运作的。了解代码库索引 ↗打造经久不衰的软件深受超过半数《财富》500 强企业信赖，以安全且可规模化的方式加速开发。探索企业版 →Cursor 是一支致力于构建软件开发未来的应用研究团队。"
+}
