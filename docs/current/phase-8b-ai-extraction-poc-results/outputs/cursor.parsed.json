@@ -1,0 +1,50 @@
+{
+  "isAiTool": true,
+  "name": "Cursor",
+  "slug": "cursor",
+  "website": "https://cursor.com",
+  "shortDescription": "A premium AI tool for Cursor.",
+  "whatIs": "Detailed overview of Cursor based on mock web content.",
+  "features": [
+    "Smart Auto-Complete",
+    "Multi-Language Support"
+  ],
+  "pros": [
+    "Very fast response",
+    "High accuracy"
+  ],
+  "cons": [
+    "Requires internet connection"
+  ],
+  "pricingType": "freemium",
+  "pricingSummary": "Free tier available, premium plans start at $15/mo.",
+  "targetUsers": [
+    "Developers",
+    "Professionals"
+  ],
+  "useCases": [
+    "Code assistance",
+    "Text summarization"
+  ],
+  "categorySuggestions": [
+    "AI Assistants"
+  ],
+  "tagSuggestions": [
+    "Efficiency",
+    "Productivity"
+  ],
+  "faqs": [
+    {
+      "question": "What is Cursor?",
+      "answer": "Cursor is a mock utility."
+    }
+  ],
+  "seoTitle": "Cursor - AI Tool - RunToAI",
+  "seoDescription": "Cursor is a mock AI tool. Discover features, pros, cons, and pricing on RunToAI.",
+  "geoSummary": "Global accessibility.",
+  "answerSnippet": "Cursor helps users perform tasks efficiently.",
+  "confidenceScore": 95,
+  "uncertainFields": [],
+  "riskFlags": [],
+  "sourceNotes": "Mocked dry-run result."
+}

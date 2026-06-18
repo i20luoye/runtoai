@@ -1,0 +1,50 @@
+{
+  "isAiTool": true,
+  "name": "Claude",
+  "slug": "claude",
+  "website": "https://claude.ai",
+  "shortDescription": "A premium AI tool for Claude.",
+  "whatIs": "Detailed overview of Claude based on mock web content.",
+  "features": [
+    "Smart Auto-Complete",
+    "Multi-Language Support"
+  ],
+  "pros": [
+    "Very fast response",
+    "High accuracy"
+  ],
+  "cons": [
+    "Requires internet connection"
+  ],
+  "pricingType": "freemium",
+  "pricingSummary": "Free tier available, premium plans start at $15/mo.",
+  "targetUsers": [
+    "Developers",
+    "Professionals"
+  ],
+  "useCases": [
+    "Code assistance",
+    "Text summarization"
+  ],
+  "categorySuggestions": [
+    "AI Assistants"
+  ],
+  "tagSuggestions": [
+    "Efficiency",
+    "Productivity"
+  ],
+  "faqs": [
+    {
+      "question": "What is Claude?",
+      "answer": "Claude is a mock utility."
+    }
+  ],
+  "seoTitle": "Claude - AI Tool - RunToAI",
+  "seoDescription": "Claude is a mock AI tool. Discover features, pros, cons, and pricing on RunToAI.",
+  "geoSummary": "Global accessibility.",
+  "answerSnippet": "Claude helps users perform tasks efficiently.",
+  "confidenceScore": 95,
+  "uncertainFields": [],
+  "riskFlags": [],
+  "sourceNotes": "Mocked dry-run result."
+}

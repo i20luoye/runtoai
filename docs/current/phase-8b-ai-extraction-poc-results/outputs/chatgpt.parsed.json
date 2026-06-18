@@ -1,0 +1,50 @@
+{
+  "isAiTool": true,
+  "name": "Chatgpt",
+  "slug": "chatgpt",
+  "website": "https://chatgpt.com/",
+  "shortDescription": "A premium AI tool for Chatgpt.",
+  "whatIs": "Detailed overview of Chatgpt based on mock web content.",
+  "features": [
+    "Smart Auto-Complete",
+    "Multi-Language Support"
+  ],
+  "pros": [
+    "Very fast response",
+    "High accuracy"
+  ],
+  "cons": [
+    "Requires internet connection"
+  ],
+  "pricingType": "freemium",
+  "pricingSummary": "Free tier available, premium plans start at $15/mo.",
+  "targetUsers": [
+    "Developers",
+    "Professionals"
+  ],
+  "useCases": [
+    "Code assistance",
+    "Text summarization"
+  ],
+  "categorySuggestions": [
+    "AI Assistants"
+  ],
+  "tagSuggestions": [
+    "Efficiency",
+    "Productivity"
+  ],
+  "faqs": [
+    {
+      "question": "What is Chatgpt?",
+      "answer": "Chatgpt is a mock utility."
+    }
+  ],
+  "seoTitle": "Chatgpt - AI Tool - RunToAI",
+  "seoDescription": "Chatgpt is a mock AI tool. Discover features, pros, cons, and pricing on RunToAI.",
+  "geoSummary": "Global accessibility.",
+  "answerSnippet": "Chatgpt helps users perform tasks efficiently.",
+  "confidenceScore": 95,
+  "uncertainFields": [],
+  "riskFlags": [],
+  "sourceNotes": "Mocked dry-run result."
+}

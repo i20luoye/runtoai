@@ -16,3 +16,7 @@ docs/current/phase-8a-crawler-poc-results/raw/*
 docs/current/phase-8a-crawler-poc-results/**/*.readable.txt
 docs/current/phase-8a-crawler-poc-results/**/*.html
 
+# AI Extraction POC outputs
+docs/current/phase-8b-ai-extraction-poc-results/outputs/*.prompt.txt
+docs/current/phase-8b-ai-extraction-poc-results/outputs/*.raw.json
+

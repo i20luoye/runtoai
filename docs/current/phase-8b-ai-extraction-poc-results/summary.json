@@ -1,0 +1,72 @@
+{
+  "total": 3,
+  "dryRunCount": 3,
+  "successCount": 0,
+  "failedCount": 0,
+  "avgDurationMs": 0,
+  "avgInputTokens": 0,
+  "avgOutputTokens": 0,
+  "mostCommonMissingFields": {
+    "uncertainFields": 3,
+    "riskFlags": 3
+  },
+  "results": [
+    {
+      "toolName": "Chatgpt",
+      "websiteUrl": "https://chatgpt.com/",
+      "dryRun": true,
+      "success": true,
+      "durationMs": 0,
+      "pricingType": "freemium",
+      "evaluation": {
+        "missingFields": [
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "low",
+        "confidenceScore": 95
+      },
+      "notes": "Dry-run mocked output"
+    },
+    {
+      "toolName": "Claude",
+      "websiteUrl": "https://claude.ai",
+      "dryRun": true,
+      "success": true,
+      "durationMs": 0,
+      "pricingType": "freemium",
+      "evaluation": {
+        "missingFields": [
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "low",
+        "confidenceScore": 95
+      },
+      "notes": "Dry-run mocked output"
+    },
+    {
+      "toolName": "Cursor",
+      "websiteUrl": "https://cursor.com",
+      "dryRun": true,
+      "success": true,
+      "durationMs": 0,
+      "pricingType": "freemium",
+      "evaluation": {
+        "missingFields": [
+          "uncertainFields",
+          "riskFlags"
+        ],
+        "uncertainFields": [],
+        "riskFlags": [],
+        "manualEditLevel": "low",
+        "confidenceScore": 95
+      },
+      "notes": "Dry-run mocked output"
+    }
+  ]
+}

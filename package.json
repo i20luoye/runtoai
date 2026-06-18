@@ -16,7 +16,9 @@
     "db:studio": "pnpm --filter api prisma studio",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
-    "crawler:poc": "pnpm --filter api crawler:poc"
+    "crawler:poc": "pnpm --filter api crawler:poc",
+    "ai:poc:dry-run": "pnpm --filter api ai:poc:dry-run",
+    "ai:poc:run": "pnpm --filter api ai:poc:run"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

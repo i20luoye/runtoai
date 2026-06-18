@@ -20,7 +20,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "crawler:poc": "ts-node src/scripts/crawler-poc/run-crawler-poc.ts"
+    "crawler:poc": "ts-node src/scripts/crawler-poc/run-crawler-poc.ts",
+    "ai:poc:dry-run": "ts-node src/scripts/ai-extraction-poc/run-ai-extraction-poc.ts --dry-run",
+    "ai:poc:run": "ts-node src/scripts/ai-extraction-poc/run-ai-extraction-poc.ts"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
@@ -42,7 +44,8 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "swagger-ui-express": "^5.0.1",
-    "typesense": "^2.1.0"
+    "typesense": "^2.1.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
