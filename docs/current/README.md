@@ -5,14 +5,20 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 8A is complete; preparing for Phase 8B (AI extraction POC)
+- Current stage: Phase 8B (AI extraction POC) complete, pending review.
 
 ## Active Roadmap
 
-1. Phase 8B: AI extraction POC
+1. Phase 8C: Data Ingestion and Admin Review Panel
 2. Phase 9: Worker + BullMQ + crawling system
 
 ## Completed Stages & Features
+
+### Phase 8B: AI Extraction POC
+- **Schema Validation**: Created Zod Schema defining target output fields matching DB model, pricing types, confidence scores, risk flags, and FAQs.
+- **Strict Prompts**: Engineered prompts with safety rules to prevent price fabrication, English/Chinese-support hallucination, and marketing exaggerations.
+- **Client & Loader**: Developed lightweight Native Fetch Client calling OpenAI-compatible completions API, loading denoised txt results from Phase 8A.
+- **Evaluation & Reporting**: Evaluated results by missing fields and uncertainty to grade manual edits (`low`/`medium`/`high`), generating complete MD/JSON summaries.
 
 ### Phase 8A: Crawler Tool Evaluation & Scraping POC
 - **Tool Evaluation**: Evaluated mature crawlers. Recommended Apify Crawlee + Cheerio + Mozilla Readability + Playwright fallback.
