@@ -1,0 +1,422 @@
+{
+  "realAiRun": true,
+  "dryRunOnly": false,
+  "runMode": "live-run",
+  "round": 3,
+  "roundLabel": "live-run-round-3",
+  "aiCallSuccessCount": 5,
+  "tokenUsageAvailable": true,
+  "realConfidenceScoreAvailable": true,
+  "qualityValidationStatus": "live_run_attempted",
+  "total": 5,
+  "dryRunCount": 0,
+  "successCount": 5,
+  "failedCount": 0,
+  "avgDurationMs": 21051,
+  "avgInputTokens": 2970,
+  "avgOutputTokens": 1537,
+  "models": [
+    "deepseek-v4-flash"
+  ],
+  "mostCommonMissingFields": {
+    "pros": 5,
+    "cons": 5,
+    "pricingSummary": 5,
+    "faqs": 5,
+    "geoSummary": 5,
+    "riskFlags": 3
+  },
+  "roundComparison": [
+    {
+      "toolName": "Claude",
+      "previousRound": 2,
+      "currentRound": 3,
+      "previousConfidence": 15,
+      "currentConfidence": 70,
+      "confidenceDelta": 55,
+      "previousManualEditLevel": "high",
+      "currentManualEditLevel": "medium"
+    },
+    {
+      "toolName": "Cursor",
+      "previousRound": 2,
+      "currentRound": 3,
+      "previousConfidence": 70,
+      "currentConfidence": 80,
+      "confidenceDelta": 10,
+      "previousManualEditLevel": "medium",
+      "currentManualEditLevel": "medium"
+    },
+    {
+      "toolName": "ElevenLabs",
+      "previousRound": 2,
+      "currentRound": 3,
+      "previousConfidence": 75,
+      "currentConfidence": 75,
+      "confidenceDelta": 0,
+      "previousManualEditLevel": "medium",
+      "currentManualEditLevel": "medium"
+    },
+    {
+      "toolName": "Notion AI",
+      "previousRound": 2,
+      "currentRound": 3,
+      "previousConfidence": 85,
+      "currentConfidence": 65,
+      "confidenceDelta": -20,
+      "previousManualEditLevel": "medium",
+      "currentManualEditLevel": "medium"
+    },
+    {
+      "toolName": "Zapier",
+      "previousRound": 2,
+      "currentRound": 3,
+      "previousConfidence": 80,
+      "currentConfidence": 85,
+      "confidenceDelta": 5,
+      "previousManualEditLevel": "medium",
+      "currentManualEditLevel": "medium"
+    }
+  ],
+  "promptImprovedClaude": true,
+  "cursorElevenLabsManualEditLevelImproved": false,
+  "cursorElevenLabsStableAtMediumOrBetter": true,
+  "inputBuilderEffective": true,
+  "recommendPr4FinalSelfCheck": true,
+  "recommendNextLiveRun": false,
+  "recommendMergePr4": false,
+  "recommendEnterPhase8cOr9": false,
+  "results": [
+    {
+      "toolName": "Claude",
+      "websiteUrl": "https://claude.ai",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 26529,
+      "inputTokens": 3094,
+      "outputTokens": 1771,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "features",
+          "pros",
+          "cons",
+          "pricingType",
+          "pricingSummary",
+          "targetUsers",
+          "useCases",
+          "faqs",
+          "geoSummary"
+        ],
+        "riskFlags": [
+          "low_info",
+          "pricing_unclear"
+        ],
+        "manualEditLevel": "medium",
+        "confidenceScore": 70
+      },
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 2314,
+        "fallbackVisibleTextLength": 999
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 70,
+      "tokenUsage": {
+        "inputTokens": 3094,
+        "outputTokens": 1771,
+        "available": true
+      }
+    },
+    {
+      "toolName": "Cursor",
+      "websiteUrl": "https://cursor.com",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 26510,
+      "inputTokens": 2699,
+      "outputTokens": 1678,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "pricingType",
+          "pricingSummary",
+          "pros",
+          "cons",
+          "faqs",
+          "geoSummary"
+        ],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 80
+      },
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 709,
+        "fallbackVisibleTextLength": 709
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 80,
+      "tokenUsage": {
+        "inputTokens": 2699,
+        "outputTokens": 1678,
+        "available": true
+      }
+    },
+    {
+      "toolName": "ElevenLabs",
+      "websiteUrl": "https://elevenlabs.io",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 16432,
+      "inputTokens": 2803,
+      "outputTokens": 1366,
+      "pricingType": "freemium",
+      "evaluation": {
+        "missingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "pricingType",
+          "pricingSummary",
+          "pros",
+          "cons",
+          "faqs",
+          "geoSummary",
+          "targetUsers",
+          "useCases",
+          "categorySuggestions",
+          "tagSuggestions"
+        ],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 75
+      },
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 2585,
+        "fallbackVisibleTextLength": 1000
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 75,
+      "tokenUsage": {
+        "inputTokens": 2803,
+        "outputTokens": 1366,
+        "available": true
+      }
+    },
+    {
+      "toolName": "Notion AI",
+      "websiteUrl": "https://www.notion.com/",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 27851,
+      "inputTokens": 3072,
+      "outputTokens": 2237,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "pros",
+          "cons",
+          "pricingType",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "riskFlags": [
+          "pricing_unclear",
+          "low_info"
+        ],
+        "manualEditLevel": "medium",
+        "confidenceScore": 65
+      },
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": false,
+        "readableTextLength": 5910,
+        "fallbackVisibleTextLength": 999
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 65,
+      "tokenUsage": {
+        "inputTokens": 3072,
+        "outputTokens": 2237,
+        "available": true
+      }
+    },
+    {
+      "toolName": "Zapier",
+      "websiteUrl": "https://zapier.com",
+      "dryRun": false,
+      "success": true,
+      "schemaValid": true,
+      "modelNameUsed": "deepseek-v4-flash",
+      "durationMs": 7933,
+      "inputTokens": 3182,
+      "outputTokens": 632,
+      "pricingType": "unknown",
+      "evaluation": {
+        "missingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary",
+          "riskFlags"
+        ],
+        "requiredMissingFields": [],
+        "importantMissingFields": [],
+        "optionalMissingFields": [
+          "pros",
+          "cons",
+          "pricingSummary",
+          "faqs",
+          "geoSummary"
+        ],
+        "uncertainFields": [
+          "pricingType",
+          "pricingSummary",
+          "pros",
+          "cons",
+          "faqs",
+          "geoSummary"
+        ],
+        "riskFlags": [],
+        "manualEditLevel": "medium",
+        "confidenceScore": 85
+      },
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 6462,
+        "fallbackVisibleTextLength": 1000
+      },
+      "hallucinationRisk": "low",
+      "hallucinationNotes": [],
+      "priceFabricationRisk": "low",
+      "faqFabricationRisk": "low",
+      "chinaAvailabilityClaimRisk": "low",
+      "promptAdjustmentSuggested": false,
+      "realConfidenceScore": 85,
+      "tokenUsage": {
+        "inputTokens": 3182,
+        "outputTokens": 632,
+        "available": true
+      }
+    }
+  ]
+}

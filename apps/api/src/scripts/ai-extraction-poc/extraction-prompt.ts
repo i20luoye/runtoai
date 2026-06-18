@@ -26,6 +26,13 @@ ${RUNTOAI_CATEGORY_CANDIDATES.map((category) => `- ${category}`).join('\n')}
 如果网页文本较少，但仍能确认这是一个 AI 工具，至少尝试输出 isAiTool、name、slug、website、shortDescription、whatIs、pricingType、targetUsers、useCases、categorySuggestions、tagSuggestions、confidenceScore、uncertainFields、sourceNotes。
 同时仍需遵守：不确定价格为 unknown，不确定功能不要编造，FAQ 没依据可以为空，pros / cons 没依据可以为空，confidenceScore 要体现信息不足。
 
+输入包使用规则：
+- 如果输入包含 [metadata]、[crawler summary]、[headings summary]、[readability text]、[fallback visible text]，请综合使用这些信息，但仍然只能基于输入内容。
+- metadata、headings、JSON-LD count 和 fallback visible text 可以帮助确认工具身份、官网地址和一句话定位。
+- 如果正文信息不足，但 title、meta、URL 已能确认工具身份，请生成最小可用字段。
+- 低信息页面不要强行生成 FAQ、pros、cons。
+- categorySuggestions 和 tagSuggestions 要优先从 RunToAI 候选分类与常见 AI 工具标签中选择，避免奇怪分类。
+
 输出长度限制：
 - features 最多 6 条。
 - pros 最多 4 条。
@@ -109,7 +116,7 @@ export function buildUserPrompt(
 标题：${metadata.title || 'N/A'}
 网页 Meta 描述：${metadata.metaDescription || 'N/A'}
 
-### 网页正文文本（已去噪）
+### AI 输入包（包含 metadata / crawler summary / headings / readable text / fallback visible text）
 =========================================
 ${readableText}
 =========================================

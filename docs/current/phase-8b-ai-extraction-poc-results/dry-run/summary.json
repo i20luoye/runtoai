@@ -29,6 +29,9 @@
   "roundComparison": [],
   "promptImprovedClaude": null,
   "cursorElevenLabsManualEditLevelImproved": null,
+  "cursorElevenLabsStableAtMediumOrBetter": true,
+  "inputBuilderEffective": null,
+  "recommendPr4FinalSelfCheck": false,
   "recommendNextLiveRun": false,
   "recommendMergePr4": false,
   "recommendEnterPhase8cOr9": false,
@@ -72,6 +75,16 @@
       "faqFabricationRisk": "low",
       "chinaAvailabilityClaimRisk": "low",
       "promptAdjustmentSuggested": false,
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": true,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 62,
+        "fallbackVisibleTextLength": 62
+      },
       "notes": "Dry-run mocked output",
       "realConfidenceScore": null,
       "mockConfidenceScore": 95
@@ -115,6 +128,16 @@
       "faqFabricationRisk": "low",
       "chinaAvailabilityClaimRisk": "low",
       "promptAdjustmentSuggested": false,
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 2314,
+        "fallbackVisibleTextLength": 999
+      },
       "notes": "Dry-run mocked output",
       "realConfidenceScore": null,
       "mockConfidenceScore": 95
@@ -158,6 +181,16 @@
       "faqFabricationRisk": "low",
       "chinaAvailabilityClaimRisk": "low",
       "promptAdjustmentSuggested": false,
+      "inputSummary": {
+        "lowInfoMode": true,
+        "metadataUsed": true,
+        "headingsUsed": false,
+        "readabilityTextUsed": true,
+        "fallbackVisibleTextUsed": true,
+        "jsonLdUsed": true,
+        "readableTextLength": 709,
+        "fallbackVisibleTextLength": 709
+      },
       "notes": "Dry-run mocked output",
       "realConfidenceScore": null,
       "mockConfidenceScore": 95

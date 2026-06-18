@@ -1,0 +1,65 @@
+{
+  "isAiTool": true,
+  "name": "Cursor",
+  "slug": "cursor",
+  "website": "https://cursor.com",
+  "shortDescription": "AI 编程智能体，专为开发者实现超高生产力而打造。",
+  "whatIs": "Cursor 是一款 AI 编程工具，提供代码补全、定向编辑和完全自主的智能体模式，可在终端、Slack 和 GitHub 中协作。",
+  "features": [
+    "并行运行智能体，端到端完成功能构建、测试和演示",
+    "可在终端、Slack 和 GitHub 中协作",
+    "支持 OpenAI、Anthropic、Gemini、xAI 等前沿模型",
+    "对整个代码库的完整理解",
+    "提供 Tab 补全、Cmd+K 定向编辑和智能体模式",
+    "超过半数《财富》500 强企业信赖"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "软件开发者",
+    "工程师",
+    "企业开发团队",
+    "独立开发者",
+    "技术团队"
+  ],
+  "useCases": [
+    "代码自动补全",
+    "定向编辑",
+    "智能体自主完成任务",
+    "代码审查",
+    "与团队协作",
+    "跨工具集成（终端、Slack、GitHub）"
+  ],
+  "categorySuggestions": [
+    "AI 编程开发",
+    "AI 自动化 Agent"
+  ],
+  "tagSuggestions": [
+    "AI编程",
+    "代码助手",
+    "智能体",
+    "代码补全",
+    "开发者工具",
+    "自动化",
+    "多模型支持",
+    "企业级"
+  ],
+  "faqs": [],
+  "seoTitle": "Cursor - AI 编程智能体 - RunToAI",
+  "seoDescription": "Cursor 是一款 AI 编程工具，提供代码补全、定向编辑和智能体模式，支持多种前沿模型，深受企业信赖。",
+  "geoSummary": null,
+  "answerSnippet": "Cursor 是一款 AI 编程智能体，提供代码补全、定向编辑和智能体模式。",
+  "confidenceScore": 80,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "pros",
+    "cons",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "基于官网页面元数据及正文提取。"
+}

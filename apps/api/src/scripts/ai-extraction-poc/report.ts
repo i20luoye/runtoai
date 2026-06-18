@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { AiInputComposition } from './build-ai-input';
 import { EvaluationReport } from './evaluate-result';
 
 export interface PocRunResult {
@@ -21,6 +22,7 @@ export interface PocRunResult {
   faqFabricationRisk?: 'low' | 'medium' | 'high';
   chinaAvailabilityClaimRisk?: 'low' | 'medium' | 'high';
   promptAdjustmentSuggested?: boolean;
+  inputSummary?: AiInputComposition;
   notes?: string;
 }
 
@@ -37,11 +39,13 @@ type RunMode = 'dry-run' | 'live-run';
 
 interface RoundComparisonItem {
   toolName: string;
-  round1Confidence: number | null;
-  round2Confidence: number | null;
+  previousRound: number;
+  currentRound: number;
+  previousConfidence: number | null;
+  currentConfidence: number | null;
   confidenceDelta: number | null;
-  round1ManualEditLevel: EvaluationReport['manualEditLevel'] | null;
-  round2ManualEditLevel: EvaluationReport['manualEditLevel'] | null;
+  previousManualEditLevel: EvaluationReport['manualEditLevel'] | null;
+  currentManualEditLevel: EvaluationReport['manualEditLevel'] | null;
 }
 
 interface SummaryResult extends PocRunResult {
@@ -79,6 +83,9 @@ interface SummaryJson {
   roundComparison: RoundComparisonItem[];
   promptImprovedClaude: boolean | null;
   cursorElevenLabsManualEditLevelImproved: boolean | null;
+  cursorElevenLabsStableAtMediumOrBetter: boolean | null;
+  inputBuilderEffective: boolean | null;
+  recommendPr4FinalSelfCheck: boolean;
   recommendNextLiveRun: boolean;
   recommendMergePr4: boolean;
   recommendEnterPhase8cOr9: boolean;
@@ -104,8 +111,16 @@ export function generateReports(
     : 'live-run';
   const round = inferRound(outputDir);
   const roundLabel = round ? `live-run-round-${round}` : runMode;
-  const round1Summary = readRound1Summary(outputDir, options.rootDir);
-  const roundComparison = buildRoundComparison(runResults, round1Summary);
+  const previousRoundSummary = readPreviousRoundSummary(
+    outputDir,
+    options.rootDir,
+  );
+  const roundComparison = buildRoundComparison(
+    runResults,
+    previousRoundSummary,
+    round,
+  );
+  const passCriteria = evaluatePassCriteria(runResults);
 
   const total = runResults.length;
   const dryRunCount = runResults.filter((r) => r.dryRun).length;
@@ -160,7 +175,11 @@ export function generateReports(
     promptImprovedClaude: inferPromptImprovedClaude(roundComparison),
     cursorElevenLabsManualEditLevelImproved:
       inferCursorElevenLabsImproved(roundComparison),
-    recommendNextLiveRun: !dryRunOnly,
+    cursorElevenLabsStableAtMediumOrBetter:
+      inferCursorElevenLabsStableAtMediumOrBetter(runResults),
+    inputBuilderEffective: inferInputBuilderEffective(roundComparison),
+    recommendPr4FinalSelfCheck: passCriteria,
+    recommendNextLiveRun: !dryRunOnly && !passCriteria,
     recommendMergePr4: false,
     recommendEnterPhase8cOr9: false,
     results: summaryResults,
@@ -207,14 +226,14 @@ function inferRound(outputDir: string) {
   return match ? Number(match[1]) : null;
 }
 
-function readRound1Summary(outputDir: string, rootDir?: string) {
+function readPreviousRoundSummary(outputDir: string, rootDir?: string) {
   const currentRound = inferRound(outputDir);
   if (!currentRound || currentRound <= 1) return null;
 
   const resolvedRoot = rootDir ?? path.dirname(outputDir);
   const summaryPath = path.join(
     resolvedRoot,
-    'live-run-round-1',
+    `live-run-round-${currentRound - 1}`,
     'summary.json',
   );
   if (!fs.existsSync(summaryPath)) return null;
@@ -228,13 +247,16 @@ function readRound1Summary(outputDir: string, rootDir?: string) {
 
 function buildRoundComparison(
   runResults: PocRunResult[],
-  round1Summary: ReturnType<typeof readRound1Summary>,
+  previousRoundSummary: ReturnType<typeof readPreviousRoundSummary>,
+  currentRound: number | null,
 ): RoundComparisonItem[] {
-  if (!round1Summary?.results) return [];
+  if (!previousRoundSummary?.results || !currentRound || currentRound <= 1) {
+    return [];
+  }
 
   return runResults
     .map((current) => {
-      const previous = round1Summary.results?.find(
+      const previous = previousRoundSummary.results?.find(
         (item) =>
           item.toolName.toLowerCase() === current.toolName.toLowerCase(),
       );
@@ -248,14 +270,16 @@ function buildRoundComparison(
 
       return {
         toolName: current.toolName,
-        round1Confidence: previousConfidence ?? null,
-        round2Confidence: currentConfidence ?? null,
+        previousRound: currentRound - 1,
+        currentRound,
+        previousConfidence: previousConfidence ?? null,
+        currentConfidence: currentConfidence ?? null,
         confidenceDelta:
           previousConfidence !== undefined && currentConfidence !== undefined
             ? currentConfidence - previousConfidence
             : null,
-        round1ManualEditLevel: previousLevel ?? null,
-        round2ManualEditLevel: currentLevel ?? null,
+        previousManualEditLevel: previousLevel ?? null,
+        currentManualEditLevel: currentLevel ?? null,
       };
     })
     .filter((item): item is RoundComparisonItem => item !== null);
@@ -268,7 +292,10 @@ function inferPromptImprovedClaude(
   if (!claude) return null;
   return Boolean(
     (claude.confidenceDelta ?? 0) > 0 ||
-    isLevelImproved(claude.round1ManualEditLevel, claude.round2ManualEditLevel),
+    isLevelImproved(
+      claude.previousManualEditLevel,
+      claude.currentManualEditLevel,
+    ),
   );
 }
 
@@ -280,7 +307,57 @@ function inferCursorElevenLabsImproved(
   );
   if (!targets.length) return null;
   return targets.every((item) =>
-    isLevelImproved(item?.round1ManualEditLevel, item?.round2ManualEditLevel),
+    isLevelImproved(
+      item?.previousManualEditLevel,
+      item?.currentManualEditLevel,
+    ),
+  );
+}
+
+function inferCursorElevenLabsStableAtMediumOrBetter(
+  runResults: PocRunResult[],
+) {
+  const targets = runResults.filter((item) =>
+    ['Cursor', 'Elevenlabs', 'ElevenLabs'].includes(item.toolName),
+  );
+  if (!targets.length) return null;
+  return targets.every((item) =>
+    ['low', 'medium'].includes(item.evaluation?.manualEditLevel ?? 'high'),
+  );
+}
+
+function inferInputBuilderEffective(comparison: RoundComparisonItem[]) {
+  const claude = comparison.find((item) => item.toolName === 'Claude');
+  if (!claude) return null;
+  return Boolean(
+    (claude.confidenceDelta ?? 0) > 0 ||
+    isLevelImproved(
+      claude.previousManualEditLevel,
+      claude.currentManualEditLevel,
+    ),
+  );
+}
+
+function evaluatePassCriteria(runResults: PocRunResult[]) {
+  const schemaValidCount = runResults.filter((item) => item.schemaValid).length;
+  const mediumOrBetterCount = runResults.filter((item) =>
+    ['low', 'medium'].includes(item.evaluation?.manualEditLevel ?? 'high'),
+  ).length;
+  const hasHighHallucination = runResults.some(
+    (item) => item.hallucinationRisk === 'high',
+  );
+  const hasFabricationRisk = runResults.some(
+    (item) =>
+      item.priceFabricationRisk === 'high' ||
+      item.faqFabricationRisk === 'high' ||
+      item.chinaAvailabilityClaimRisk === 'high',
+  );
+
+  return (
+    schemaValidCount >= 4 &&
+    mediumOrBetterCount >= 3 &&
+    !hasHighHallucination &&
+    !hasFabricationRisk
   );
 }
 
@@ -358,7 +435,13 @@ function summaryMarkdown(summary: SummaryJson) {
         .filter(Boolean)
         .join('; ');
 
-      return `| ${result.toolName} | ${result.schemaValid ?? false} | ${
+      const inputNotes = result.inputSummary
+        ? `lowInfoMode=${result.inputSummary.lowInfoMode}; metadataUsed=${result.inputSummary.metadataUsed}; headingsUsed=${result.inputSummary.headingsUsed}; readabilityTextUsed=${result.inputSummary.readabilityTextUsed}; fallbackVisibleTextUsed=${result.inputSummary.fallbackVisibleTextUsed}`
+        : '';
+
+      return `| ${result.toolName} | ${
+        result.inputSummary?.lowInfoMode ?? false
+      } | ${result.schemaValid ?? false} | ${
         result.realConfidenceScore ?? 'N/A'
       } | ${evaluation?.requiredMissingFields.join(', ') || 'none'} | ${
         evaluation?.importantMissingFields.join(', ') || 'none'
@@ -367,7 +450,7 @@ function summaryMarkdown(summary: SummaryJson) {
       } | ${result.pricingType || '-'} | ${tokenValue(
         result.inputTokens,
       )}/${tokenValue(result.outputTokens)} | ${result.durationMs} | ${
-        notes || '-'
+        [notes, inputNotes].filter(Boolean).join('; ') || '-'
       } |`;
     })
     .join('\n');
@@ -375,11 +458,11 @@ function summaryMarkdown(summary: SummaryJson) {
   const comparisonRows = summary.roundComparison.length
     ? summary.roundComparison
         .map((item) => {
-          return `| ${item.toolName} | ${item.round1Confidence ?? 'N/A'} | ${
-            item.round2Confidence ?? 'N/A'
+          return `| ${item.toolName} | ${item.previousConfidence ?? 'N/A'} | ${
+            item.currentConfidence ?? 'N/A'
           } | ${item.confidenceDelta ?? 'N/A'} | ${
-            item.round1ManualEditLevel ?? 'N/A'
-          } | ${item.round2ManualEditLevel ?? 'N/A'} |`;
+            item.previousManualEditLevel ?? 'N/A'
+          } | ${item.currentManualEditLevel ?? 'N/A'} |`;
         })
         .join('\n')
     : '| - | - | - | - | - | - |';
@@ -408,25 +491,31 @@ function summaryMarkdown(summary: SummaryJson) {
 
 ## Round 质量表
 
-| toolName | schemaValid | confidence | requiredMissing | importantMissing | manualEditLevel | hallucinationRisk | pricingType | token | elapsedMs | notes |
-|---|---|---:|---|---|---|---|---|---|---:|---|
+| toolName | lowInfoMode | schemaValid | confidence | requiredMissing | importantMissing | manualEditLevel | hallucinationRisk | pricingType | token | elapsedMs | notes |
+|---|---|---|---:|---|---|---|---|---|---|---:|---|
 ${qualityRows}
 
 ## 缺失字段统计
 
 ${missingFields || '无字段缺失记录。'}
 
-## Round 1 vs Round 2 对比
+## Round ${summary.round ? summary.round - 1 : 'N/A'} vs Round ${
+    summary.round ?? 'N/A'
+  } 对比
 
-| toolName | round1Confidence | round2Confidence | confidenceDelta | round1ManualEditLevel | round2ManualEditLevel |
+| toolName | previousConfidence | currentConfidence | confidenceDelta | previousManualEditLevel | currentManualEditLevel |
 |---|---:|---:|---:|---|---|
 ${comparisonRows}
 
 ## 结论
 
 - **Prompt 是否改善 Claude**: ${summary.promptImprovedClaude}
-- **Cursor / ElevenLabs 是否从 high 降到 medium 或 low**: ${
+- **输入构建器是否有效**: ${summary.inputBuilderEffective}
+- **Cursor / ElevenLabs 是否从上一轮改善**: ${
     summary.cursorElevenLabsManualEditLevelImproved
+  }
+- **Cursor / ElevenLabs 是否保持 medium 或 low**: ${
+    summary.cursorElevenLabsStableAtMediumOrBetter
   }
 - **是否发现价格编造**: ${hasRisk(summary.results, 'priceFabricationRisk')}
 - **是否发现 FAQ 编造**: ${hasRisk(summary.results, 'faqFabricationRisk')}
@@ -435,6 +524,7 @@ ${comparisonRows}
     'chinaAvailabilityClaimRisk',
   )}
 - **是否建议继续下一轮 live run**: ${summary.recommendNextLiveRun}
+- **是否建议 PR #4 进入合并前最终自检**: ${summary.recommendPr4FinalSelfCheck}
 - **是否建议合并 PR #4**: ${summary.recommendMergePr4}
 - **是否仍不建议进入 Phase 8C / Phase 9**: ${!summary.recommendEnterPhase8cOr9}
 

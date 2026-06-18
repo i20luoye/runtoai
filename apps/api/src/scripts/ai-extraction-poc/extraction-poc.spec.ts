@@ -1,7 +1,12 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { buildAiInput } from './build-ai-input';
 import { aiExtractionSchema } from './extraction-schema';
 import { buildSystemPrompt } from './extraction-prompt';
 import { evaluateExtractionResult } from './evaluate-result';
 import { assessQuality, resolveOutputDir } from './run-ai-extraction-poc';
+import { generateReports } from './report';
 
 describe('AI Extraction POC Unit Tests', () => {
   const validSample = {
@@ -186,6 +191,16 @@ describe('AI Extraction POC Unit Tests', () => {
       expect(report.manualEditLevel).toBe('high');
     });
 
+    it('should accept category suggestions with minor spacing differences', () => {
+      const report = evaluateExtractionResult({
+        ...validSample,
+        categorySuggestions: ['AI音频语音'],
+        confidenceScore: 80,
+      });
+
+      expect(report.manualEditLevel).toBe('low');
+    });
+
     it('should assess high manualEditLevel for critical missing fields or risk flags', () => {
       const poorSample = {
         ...validSample,
@@ -237,6 +252,118 @@ describe('AI Extraction POC Unit Tests', () => {
         'docs/current/phase-8b-ai-extraction-poc-results/live-run-round-2';
 
       expect(resolveOutputDir(root, false, explicit)).toBe(explicit);
+    });
+  });
+
+  describe('AI input builder', () => {
+    it('should build a lowInfoMode package using metadata and fallback text', () => {
+      const aiInput = buildAiInput({
+        sample: {
+          toolName: 'Claude',
+          websiteUrl: 'https://claude.ai',
+          readableText: 'Short body',
+          fallbackVisibleText:
+            'Claude is Anthropic AI for problem solvers. It can analyze data and write code.',
+          metadata: {
+            title: 'Claude',
+            metaDescription:
+              "Claude is Anthropic's AI, built for problem solvers.",
+            canonicalUrl: 'https://claude.ai',
+            jsonLdCount: 1,
+          },
+        },
+        crawlerSummary: {
+          aiInputQuality: 'poor',
+          difficulty: 'low',
+          notes: 'Minimalist landing page',
+        },
+        maxInputChars: 1200,
+      });
+
+      expect(aiInput.lowInfoMode).toBe(true);
+      expect(aiInput.text).toContain('[metadata]');
+      expect(aiInput.text).toContain('[fallback visible text]');
+      expect(aiInput.composition.metadataUsed).toBe(true);
+      expect(aiInput.composition.fallbackVisibleTextUsed).toBe(true);
+      expect(aiInput.composition.readabilityTextUsed).toBe(true);
+      expect(aiInput.text.length).toBeLessThanOrEqual(1200);
+    });
+
+    it('should preserve normal mode when readable text is sufficient', () => {
+      const readableText = 'Useful content. '.repeat(200);
+      const aiInput = buildAiInput({
+        sample: {
+          toolName: 'Cursor',
+          websiteUrl: 'https://cursor.com',
+          readableText,
+          fallbackVisibleText: 'fallback text. '.repeat(150),
+          metadata: {
+            title: 'Cursor',
+            metaDescription: 'AI coding agent',
+          },
+        },
+        crawlerSummary: {
+          aiInputQuality: 'good',
+          difficulty: 'low',
+        },
+        maxInputChars: 5000,
+      });
+
+      expect(aiInput.lowInfoMode).toBe(false);
+      expect(aiInput.composition.fallbackVisibleTextUsed).toBe(false);
+    });
+  });
+
+  describe('Round report metadata', () => {
+    it('should write lowInfoMode and input composition into summary json', () => {
+      const outputDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), 'runtoai-poc-report-'),
+      );
+
+      generateReports(
+        [
+          {
+            toolName: 'Claude',
+            websiteUrl: 'https://claude.ai',
+            dryRun: false,
+            success: true,
+            schemaValid: true,
+            durationMs: 10,
+            inputTokens: 100,
+            outputTokens: 50,
+            pricingType: 'unknown',
+            evaluation: evaluateExtractionResult({
+              ...validSample,
+              name: 'Claude',
+              slug: 'claude',
+              website: 'https://claude.ai',
+              pricingType: 'unknown',
+              categorySuggestions: ['AI 聊天助手'],
+            }),
+            hallucinationRisk: 'low',
+            priceFabricationRisk: 'low',
+            faqFabricationRisk: 'low',
+            chinaAvailabilityClaimRisk: 'low',
+            inputSummary: {
+              lowInfoMode: true,
+              metadataUsed: true,
+              headingsUsed: false,
+              readabilityTextUsed: true,
+              fallbackVisibleTextUsed: true,
+              jsonLdUsed: true,
+              readableTextLength: 100,
+              fallbackVisibleTextLength: 500,
+            },
+          },
+        ],
+        outputDir,
+      );
+
+      const summary = JSON.parse(
+        fs.readFileSync(path.join(outputDir, 'summary.json'), 'utf8'),
+      ) as { results: Array<{ inputSummary?: { lowInfoMode: boolean } }> };
+
+      expect(summary.results[0].inputSummary?.lowInfoMode).toBe(true);
     });
   });
 });

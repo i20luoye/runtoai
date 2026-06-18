@@ -1,0 +1,68 @@
+{
+  "isAiTool": true,
+  "name": "Notion AI",
+  "slug": "notion-ai",
+  "website": "https://www.notion.com/",
+  "shortDescription": "Notion 内置的AI助手，可搜索、生成、分析和聊天。",
+  "whatIs": "Notion AI 是 Notion 工作空间内的内置AI功能集合，包括 Notion Agent、Custom Agents、AI Meeting Notes、Enterprise Search等，帮助用户在页面、文档、任务和数据库中直接完成搜索、生成、分析、聊天等任务。",
+  "features": [
+    "Notion Agent 可以理解整个工作空间上下文并执行创建编辑页面/数据库等任务",
+    "Custom Agents 可自动执行重复性团队工作（如回答Slack问题、路由任务、分享更新）",
+    "AI Meeting Notes 自动转录会议、总结要点并提取洞察",
+    "Enterprise Search 可跨工作空间及Slack/Google Drive等连接应用搜索",
+    "Research Mode 深挖主题生成详细报告和摘要",
+    "Autofill 自动填充数据库属性、编写公式"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "需要提升团队协作效率的企业团队",
+    "需要自动化重复工作的运营/项目经理",
+    "需要跨应用搜索和AI辅助的知识工作者",
+    "已经使用Notion作为主要工作空间的团队"
+  ],
+  "useCases": [
+    "自动执行重复性团队任务",
+    "跨工作空间和连接应用搜索信息",
+    "自动转录并总结会议",
+    "生成详细报告和研究摘要",
+    "辅助写作和文档生成",
+    "自动填充数据库和编写公式"
+  ],
+  "categorySuggestions": [
+    "AI 办公效率",
+    "AI 自动化 Agent",
+    "AI 写作文本"
+  ],
+  "tagSuggestions": [
+    "Notion",
+    "工作空间AI",
+    "团队协作",
+    "自动化Agent",
+    "企业搜索",
+    "会议纪要",
+    "文档生成",
+    "数据库"
+  ],
+  "faqs": [],
+  "seoTitle": "Notion AI - 内置AI团队助手，搜索生成分析聊天 - RunToAI",
+  "seoDescription": "Notion AI将AI能力融入Notion工作空间，提供Agent自动化、会议笔记、企业搜索等功能，帮助团队更快完成任务。",
+  "geoSummary": null,
+  "answerSnippet": "Notion AI是Notion内置的AI功能，可搜索、生成、分析和聊天。",
+  "confidenceScore": 65,
+  "uncertainFields": [
+    "pros",
+    "cons",
+    "pricingType",
+    "pricingSummary",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [
+    "pricing_unclear",
+    "low_info"
+  ],
+  "sourceNotes": "网页信息主要来自产品页面元描述和可见文本，内容聚焦于功能描述，缺少定价、明确的优点缺点、FAQ及区域可用性信息。"
+}

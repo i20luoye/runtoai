@@ -1,0 +1,67 @@
+{
+  "isAiTool": true,
+  "name": "ElevenLabs",
+  "slug": "elevenlabs",
+  "website": "https://elevenlabs.io",
+  "shortDescription": "Create lifelike speech with our AI voice generator and voice agents platform. Access 5,000+ voices in 70+ languages with secure APIs and SDKs.",
+  "whatIs": "ElevenLabs是一个AI语音生成器和语音代理平台，提供文本转语音、语音转文本、音乐生成等API，支持多语言和多声音，适用于开发者和企业。",
+  "features": [
+    "Text to Speech API：独立评级的领先TTS模型，支持29+语言，提供多种模型（Eleven Flash、Multilingual、v3）以优化一致性、延迟或情感控制。",
+    "Speech to Text API：最准确的ASR模型，低延迟，支持说话人分离和字符级时间戳，准确率98%。",
+    "Music API：通过自然语言提示生成工作室级音乐，支持任何风格，基于许可数据，适合商业用途。",
+    "Voice Agents平台：构建语音代理，用于实时多语言客户支持等场景。",
+    "低延迟：Eleven Flash模型提供75ms延迟，适用于对话场景。",
+    "安全API和SDK：提供安全的API和SDK集成。"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "freemium",
+  "pricingSummary": null,
+  "targetUsers": [
+    "开发者",
+    "企业",
+    "内容创作者",
+    "本地化团队"
+  ],
+  "useCases": [
+    "多语言营销内容创作",
+    "产品更新和本地化",
+    "语音代理客户支持",
+    "实时多语言客服",
+    "语音驱动汽车零售",
+    "语音合成研究"
+  ],
+  "categorySuggestions": [
+    "AI音频语音"
+  ],
+  "tagSuggestions": [
+    "语音生成",
+    "文本转语音",
+    "语音转文本",
+    "语音代理",
+    "音乐生成",
+    "多语言",
+    "API",
+    "AI音频"
+  ],
+  "faqs": [],
+  "seoTitle": "ElevenLabs - AI语音生成器与语音代理平台 - RunToAI",
+  "seoDescription": "ElevenLabs提供逼真的AI语音生成和语音代理服务，支持5000+种声音、70+种语言，适合开发者和企业用于内容创作、本地化和客户支持。",
+  "geoSummary": null,
+  "answerSnippet": "ElevenLabs是一款AI语音生成器，可创建逼真语音并支持语音代理。",
+  "confidenceScore": 75,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "pros",
+    "cons",
+    "faqs",
+    "geoSummary",
+    "targetUsers",
+    "useCases",
+    "categorySuggestions",
+    "tagSuggestions"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "基于ElevenLabs官网首页标题、meta描述、可读文本和fallback visible text提取。"
+}

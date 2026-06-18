@@ -65,8 +65,11 @@ export function evaluateExtractionResult(
   const requiredMissingFields = filterByGroup(missingFields, REQUIRED_FIELDS);
   const importantMissingFields = filterByGroup(missingFields, IMPORTANT_FIELDS);
   const optionalMissingFields = filterByGroup(missingFields, OPTIONAL_FIELDS);
+  const categorySet = new Set(
+    RUNTOAI_CATEGORY_CANDIDATES.map(normalizeCategory),
+  );
   const categoriesUsable = result.categorySuggestions.some((category) =>
-    RUNTOAI_CATEGORY_CANDIDATES.includes(category),
+    categorySet.has(normalizeCategory(category)),
   );
 
   const hasHardRisk =
@@ -112,4 +115,8 @@ function filterByGroup(
 ) {
   const fieldSet = new Set(group.map(String));
   return missingFields.filter((field) => fieldSet.has(field));
+}
+
+function normalizeCategory(category: string) {
+  return category.replace(/\s+/g, '').toLowerCase();
 }

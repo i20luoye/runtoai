@@ -18,11 +18,11 @@
 
 ## Round 质量表
 
-| toolName | schemaValid | confidence | requiredMissing | importantMissing | manualEditLevel | hallucinationRisk | pricingType | token | elapsedMs | notes |
-|---|---|---:|---|---|---|---|---|---|---:|---|
-| ChatGPT | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low |
-| Claude | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low |
-| Cursor | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low |
+| toolName | lowInfoMode | schemaValid | confidence | requiredMissing | importantMissing | manualEditLevel | hallucinationRisk | pricingType | token | elapsedMs | notes |
+|---|---|---|---:|---|---|---|---|---|---|---:|---|
+| ChatGPT | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=true; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
+| Claude | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
+| Cursor | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
 
 ## 缺失字段统计
 
@@ -33,20 +33,23 @@
 5. uncertainFields (3 次)
 6. riskFlags (3 次)
 
-## Round 1 vs Round 2 对比
+## Round N/A vs Round N/A 对比
 
-| toolName | round1Confidence | round2Confidence | confidenceDelta | round1ManualEditLevel | round2ManualEditLevel |
+| toolName | previousConfidence | currentConfidence | confidenceDelta | previousManualEditLevel | currentManualEditLevel |
 |---|---:|---:|---:|---|---|
 | - | - | - | - | - | - |
 
 ## 结论
 
 - **Prompt 是否改善 Claude**: null
-- **Cursor / ElevenLabs 是否从 high 降到 medium 或 low**: null
+- **输入构建器是否有效**: null
+- **Cursor / ElevenLabs 是否从上一轮改善**: null
+- **Cursor / ElevenLabs 是否保持 medium 或 low**: true
 - **是否发现价格编造**: false
 - **是否发现 FAQ 编造**: false
 - **是否发现国内可用性乱断言**: false
 - **是否建议继续下一轮 live run**: false
+- **是否建议 PR #4 进入合并前最终自检**: false
 - **是否建议合并 PR #4**: false
 - **是否仍不建议进入 Phase 8C / Phase 9**: true
 

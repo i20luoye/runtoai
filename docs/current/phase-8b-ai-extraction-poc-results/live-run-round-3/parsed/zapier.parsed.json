@@ -1,0 +1,65 @@
+{
+  "isAiTool": true,
+  "name": "Zapier",
+  "slug": "zapier",
+  "website": "https://zapier.com",
+  "shortDescription": "最互联的AI编排平台，可在9000多个应用中构建和扩展AI工作流与代理。",
+  "whatIs": "Zapier是一个AI自动化编排平台，提供AI工作流、AI代理和MCP/SDK集成，支持连接9000多个应用，具备治理、审计和安全管理功能。",
+  "features": [
+    "AI工作流自动化",
+    "AI代理自主执行任务",
+    "MCP集成（Claude、ChatGPT等）",
+    "Zapier SDK供开发者和编码代理使用",
+    "9,000+应用集成",
+    "统一的安全治理与审计日志"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "企业IT团队",
+    "开发者",
+    "业务运营人员",
+    "自动化工程师"
+  ],
+  "useCases": [
+    "AI营销追踪与跨渠道报告",
+    "续费风险预警",
+    "交易审批流程自动化",
+    "AI FAQ助手",
+    "入站消息路由与分类",
+    "IT帮助台自动化"
+  ],
+  "categorySuggestions": [
+    "AI 自动化 Agent",
+    "AI 办公效率",
+    "AI 数据分析"
+  ],
+  "tagSuggestions": [
+    "AI工作流",
+    "AI代理",
+    "应用集成",
+    "MCP",
+    "SDK",
+    "自动化",
+    "企业安全",
+    "低代码"
+  ],
+  "faqs": [],
+  "seoTitle": "Zapier - AI工作流与代理自动化平台 - RunToAI",
+  "seoDescription": "Zapier是连接9000+应用的AI编排平台，支持构建AI工作流、AI代理，并提供安全治理与审计功能，适合企业团队使用。",
+  "geoSummary": null,
+  "answerSnippet": "Zapier是AI自动化编排平台，连接9000+应用，构建AI工作流和代理。",
+  "confidenceScore": 85,
+  "uncertainFields": [
+    "pricingType",
+    "pricingSummary",
+    "pros",
+    "cons",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [],
+  "sourceNotes": "信息来自元数据和网页可见文本，定价未提及，功能描述基于页面内容。"
+}

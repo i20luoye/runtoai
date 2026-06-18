@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { getAiConfig, callAiCompletion } from './ai-client';
+import { buildAiInput, CrawlerSummaryInfo } from './build-ai-input';
 import { buildSystemPrompt, buildUserPrompt } from './extraction-prompt';
 import { aiExtractionSchema, AiExtractionResult } from './extraction-schema';
 import { loadPocInputs, PocInputSample } from './load-inputs';
@@ -65,6 +66,9 @@ export async function run() {
     parsedArgs.onlyRaw,
     parsedArgs.limit,
   );
+  const crawlerSummaryMap = loadCrawlerSummaryMap(
+    path.resolve(inputDir, '../summary.json'),
+  );
   console.log(`Loaded ${filteredSamples.length} samples for extraction.`);
   console.log(`Output directory: ${outputDir}`);
 
@@ -77,21 +81,18 @@ export async function run() {
     const fileSafeName = sample.toolName.toLowerCase().replace(/\s+/g, '_');
     console.log(`\nProcessing: [${sample.toolName}]`);
 
-    const textToUse =
-      sample.readableText.length > config.maxInputChars
-        ? `${sample.readableText.slice(0, config.maxInputChars)}\n[...Text Truncated...]`
-        : sample.readableText;
-    if (textToUse.length < sample.readableText.length) {
-      console.log(
-        `- Input text length (${sample.readableText.length}) exceeds limit. Truncated to ${config.maxInputChars} chars.`,
-      );
-    }
+    const aiInput = buildAiInput({
+      sample,
+      crawlerSummary: crawlerSummaryMap.get(sample.toolName.toLowerCase()),
+      maxInputChars: config.maxInputChars,
+    });
+    console.log(`- lowInfoMode: ${aiInput.lowInfoMode}`);
 
     const systemPrompt = buildSystemPrompt();
     const userPrompt = buildUserPrompt(
       sample.toolName,
       sample.websiteUrl,
-      textToUse,
+      aiInput.text,
       sample.metadata,
     );
 
@@ -136,6 +137,7 @@ export async function run() {
         faqFabricationRisk: 'low',
         chinaAvailabilityClaimRisk: 'low',
         promptAdjustmentSuggested: false,
+        inputSummary: aiInput.composition,
         notes: 'Dry-run mocked output',
       });
       console.log('- [Dry-Run] Skipped AI call.');
@@ -154,6 +156,7 @@ export async function run() {
         schemaValid: false,
         modelNameUsed: config.model,
         durationMs: aiRes.durationMs,
+        inputSummary: aiInput.composition,
         error: aiRes.error,
       });
       continue;
@@ -201,7 +204,8 @@ export async function run() {
         outputTokens: aiRes.outputTokens,
         pricingType: parsedData.pricingType,
         evaluation: evaluateExtractionResult(parsedData),
-        ...assessQuality(parsedData, sample.readableText),
+        inputSummary: aiInput.composition,
+        ...assessQuality(parsedData, aiInput.text),
       });
     } catch (parseErr) {
       const errorMsg =
@@ -217,6 +221,7 @@ export async function run() {
         durationMs: aiRes.durationMs,
         inputTokens: aiRes.inputTokens,
         outputTokens: aiRes.outputTokens,
+        inputSummary: aiInput.composition,
         error: `Parse error: ${errorMsg}`,
       });
     }
@@ -229,6 +234,26 @@ export async function run() {
   });
   console.log(`Reports generated at: ${outputDir}`);
   console.log('=== AI Extraction POC Complete ===');
+}
+
+function loadCrawlerSummaryMap(summaryPath: string) {
+  const map = new Map<string, CrawlerSummaryInfo>();
+  if (!fs.existsSync(summaryPath)) return map;
+
+  try {
+    const parsed = JSON.parse(fs.readFileSync(summaryPath, 'utf8')) as {
+      results?: Array<CrawlerSummaryInfo & { toolName?: string }>;
+    };
+    for (const item of parsed.results ?? []) {
+      if (item.toolName) {
+        map.set(item.toolName.toLowerCase(), item);
+      }
+    }
+  } catch (err) {
+    console.warn(`Failed to parse crawler summary at ${summaryPath}:`, err);
+  }
+
+  return map;
 }
 
 function parseArgs(args: string[]): ParsedArgs {

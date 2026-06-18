@@ -5,9 +5,14 @@ export interface PocInputSample {
   toolName: string;
   websiteUrl: string;
   readableText: string;
+  fallbackVisibleText?: string;
   metadata: {
     title?: string;
     metaDescription?: string;
+    canonicalUrl?: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    jsonLdCount?: number;
   };
 }
 
@@ -37,6 +42,11 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
     let title = '';
     let metaDescription = '';
     let websiteUrl = '';
+    let canonicalUrl = '';
+    let ogTitle = '';
+    let ogDescription = '';
+    let jsonLdCount = 0;
+    let fallbackVisibleText = '';
 
     if (fs.existsSync(jsonPath)) {
       try {
@@ -45,7 +55,11 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
             title?: string;
             metaDescription?: string;
             canonicalUrl?: string;
+            ogTitle?: string;
+            ogDescription?: string;
+            jsonLdCount?: number;
           };
+          excerpt?: string;
         }
         const jsonData = JSON.parse(
           fs.readFileSync(jsonPath, 'utf8'),
@@ -53,7 +67,12 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
         const metadata = jsonData?.metadata || {};
         title = metadata.title || '';
         metaDescription = metadata.metaDescription || '';
-        websiteUrl = metadata.canonicalUrl || '';
+        canonicalUrl = metadata.canonicalUrl || '';
+        websiteUrl = canonicalUrl;
+        ogTitle = metadata.ogTitle || '';
+        ogDescription = metadata.ogDescription || '';
+        jsonLdCount = metadata.jsonLdCount || 0;
+        fallbackVisibleText = jsonData.excerpt || '';
       } catch (err) {
         console.warn(`Failed to parse metadata JSON at ${jsonPath}:`, err);
       }
@@ -69,9 +88,14 @@ export function loadPocInputs(rawDir: string): PocInputSample[] {
       toolName,
       websiteUrl,
       readableText,
+      fallbackVisibleText,
       metadata: {
         title,
         metaDescription,
+        canonicalUrl,
+        ogTitle,
+        ogDescription,
+        jsonLdCount,
       },
     });
   }

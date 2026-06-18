@@ -1,0 +1,60 @@
+{
+  "isAiTool": true,
+  "name": "Claude",
+  "slug": "claude",
+  "website": "https://claude.ai",
+  "shortDescription": "Claude is Anthropic's AI, built for problem solvers.",
+  "whatIs": "Claude is an AI assistant created by Anthropic, designed to help with complex challenges, data analysis, coding, and thinking through difficult work.",
+  "features": [
+    "Tackle complex challenges",
+    "Analyze data",
+    "Write code",
+    "Think through your hardest work"
+  ],
+  "pros": [],
+  "cons": [],
+  "pricingType": "unknown",
+  "pricingSummary": null,
+  "targetUsers": [
+    "Problem solvers"
+  ],
+  "useCases": [
+    "Analyze data",
+    "Write code",
+    "Tackle complex challenges"
+  ],
+  "categorySuggestions": [
+    "AI 聊天助手",
+    "AI 编程开发",
+    "AI 数据分析"
+  ],
+  "tagSuggestions": [
+    "AI assistant",
+    "Anthropic",
+    "code writing",
+    "data analysis",
+    "problem solving"
+  ],
+  "faqs": [],
+  "seoTitle": "Claude - Anthropic's AI Assistant for Problem Solvers - RunToAI",
+  "seoDescription": "Claude is an AI assistant by Anthropic that helps tackle complex challenges, analyze data, write code, and think through difficult work.",
+  "geoSummary": null,
+  "answerSnippet": "Claude is Anthropic's AI assistant for problem solvers.",
+  "confidenceScore": 70,
+  "uncertainFields": [
+    "features",
+    "pros",
+    "cons",
+    "pricingType",
+    "pricingSummary",
+    "targetUsers",
+    "useCases",
+    "faqs",
+    "geoSummary"
+  ],
+  "riskFlags": [
+    "low_info",
+    "pricing_unclear"
+  ],
+  "sourceNotes": "Minimalist landing page with login redirect. Only metadata and JSON-LD provided meaningful content; no pricing, feature details, or user info available."
+}
