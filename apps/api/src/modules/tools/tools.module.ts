@@ -9,5 +9,6 @@ import { ToolsService } from './tools.service';
   imports: [SearchModule],
   controllers: [ToolsController, AdminToolsController],
   providers: [ToolsService],
+  exports: [ToolsService],
 })
 export class ToolsModule {}

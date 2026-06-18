@@ -36,6 +36,15 @@ enum GeoPageStatus {
   archived
 }
 
+enum ToolSubmissionStatus {
+  pending
+  reviewing
+  approved
+  rejected
+  converted
+  archived
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -83,6 +92,7 @@ model Tool {
   tags       ToolTag[]
   seoMeta    SeoMeta?
   geoPages   GeoPageTool[]
+  submission ToolSubmission?
 
   @@index([status, sortOrder])
   @@index([publishedAt])
@@ -195,6 +205,7 @@ model Category {
   children Category[]     @relation("CategoryTree")
   tools    ToolCategory[]
   seoMeta  SeoMeta?
+  submissions ToolSubmission[]
 
   @@index([parentId, sortOrder])
   @@map("categories")
@@ -282,4 +293,33 @@ model AdminLog {
   @@index([adminId, createdAt])
   @@index([entityType, entityId])
   @@map("admin_logs")
+}
+
+model ToolSubmission {
+  id              String               @id @default(uuid())
+  name            String
+  slug            String?
+  websiteUrl      String
+  logoUrl         String?
+  tagline         String?
+  description     String?              @db.Text
+  pricingType     PricingType?         @default(unknown)
+  categoryId      String?
+  tagIds          String[]             @default([])
+  submitterName   String?
+  submitterEmail  String?
+  submitterNote   String?              @db.Text
+  adminNote       String?              @db.Text
+  status          ToolSubmissionStatus @default(pending)
+  convertedToolId String?              @unique
+  convertedAt     DateTime?
+  reviewedAt      DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  convertedTool Tool?     @relation(fields: [convertedToolId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@map("tool_submissions")
 }

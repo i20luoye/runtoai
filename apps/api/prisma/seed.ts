@@ -6,6 +6,7 @@ import {
   PrismaClient,
   PricingType,
   ToolStatus,
+  ToolSubmissionStatus,
 } from '@prisma/client';
 
 loadEnv({ path: '../../.env' });
@@ -567,6 +568,57 @@ async function main() {
       await prisma.geoPageTool.createMany({
         data: geoToolRows,
         skipDuplicates: true,
+      });
+    }
+  }
+
+  // Seed ToolSubmissions
+  const submissionsData = [
+    {
+      name: 'SuperImage AI',
+      websiteUrl: 'https://superimage.ai',
+      tagline: '智能无损画质提升工具',
+      description:
+        'SuperImage AI 是一款利用深度学习模型将低分辨率图片重建为高分辨率图片的在线工具，适合设计师和摄影爱好者。',
+      pricingType: PricingType.freemium,
+      status: ToolSubmissionStatus.pending,
+      submitterEmail: 'submitter1@example.com',
+      submitterName: 'Alice',
+      submitterNote: '希望收录，非常感谢！',
+    },
+    {
+      name: 'VideoFlow',
+      websiteUrl: 'https://videoflow.io',
+      tagline: '一键生成分镜脚本与分段短视频',
+      description:
+        '输入文字即可快速生成包含旁白、分镜和画面素材的完整短视频流，适合自媒体创作者。',
+      pricingType: PricingType.paid,
+      status: ToolSubmissionStatus.reviewing,
+      submitterEmail: 'submitter2@example.com',
+      submitterName: 'Bob',
+      submitterNote: '我们是该产品的官方开发团队。',
+      adminNote: '产品功能新颖，进入复核环节。',
+    },
+  ];
+
+  for (const sub of submissionsData) {
+    const existing = await prisma.toolSubmission.findFirst({
+      where: { websiteUrl: sub.websiteUrl },
+    });
+    if (!existing) {
+      await prisma.toolSubmission.create({
+        data: {
+          name: sub.name,
+          websiteUrl: sub.websiteUrl,
+          tagline: sub.tagline,
+          description: sub.description,
+          pricingType: sub.pricingType,
+          status: sub.status,
+          submitterEmail: sub.submitterEmail,
+          submitterName: sub.submitterName,
+          submitterNote: sub.submitterNote,
+          adminNote: sub.adminNote || null,
+        },
       });
     }
   }
