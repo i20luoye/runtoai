@@ -1,6 +1,9 @@
 import { jsonRequestInit, requestAdminApi, requestApi } from "./client";
 import type {
   AdminProfile,
+  AiDraftDetail,
+  AiDraftListItem,
+  AiDraftListQuery,
   Category,
   CategoryDetail,
   CategoryMutationPayload,
@@ -23,7 +26,9 @@ import type {
   ToolSubmissionDetail,
   ToolSubmissionListItem,
   CreateToolSubmissionInput,
+  TransitionAiDraftInput,
   UpdateToolSubmissionInput,
+  UpdateAiDraftInput,
 } from "./types";
 
 const emptyTools: PaginatedTools = {
@@ -329,6 +334,61 @@ export async function archiveSubmission(id: string) {
   return requestAdminApi<ToolSubmissionDetail>(
     `/admin/submissions/${id}`,
     { method: "DELETE" },
+  );
+}
+
+function buildAdminAiDraftQuery(query: AiDraftListQuery = {}) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+export async function getAdminAiDrafts(query?: AiDraftListQuery) {
+  return requestAdminApi<{
+    items: AiDraftListItem[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }>(`/admin/ai-drafts${buildAdminAiDraftQuery(query)}`);
+}
+
+export async function getAdminAiDraft(id: string) {
+  return requestAdminApi<AiDraftDetail>(`/admin/ai-drafts/${id}`);
+}
+
+export async function updateAdminAiDraft(
+  id: string,
+  payload: UpdateAiDraftInput,
+) {
+  return requestAdminApi<AiDraftDetail>(
+    `/admin/ai-drafts/${id}`,
+    jsonRequestInit("PATCH", payload),
+  );
+}
+
+export async function transitionAdminAiDraft(
+  id: string,
+  action:
+    | "start-review"
+    | "needs-rewrite"
+    | "reject"
+    | "mark-duplicate"
+    | "block-risk"
+    | "return-to-pending",
+  payload: TransitionAiDraftInput = {},
+) {
+  return requestAdminApi<AiDraftDetail>(
+    `/admin/ai-drafts/${id}/${action}`,
+    jsonRequestInit("POST", payload),
   );
 }
 

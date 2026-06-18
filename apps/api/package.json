@@ -22,7 +22,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "crawler:poc": "ts-node src/scripts/crawler-poc/run-crawler-poc.ts",
     "ai:poc:dry-run": "ts-node src/scripts/ai-extraction-poc/run-ai-extraction-poc.ts --dry-run",
-    "ai:poc:run": "ts-node src/scripts/ai-extraction-poc/run-ai-extraction-poc.ts"
+    "ai:poc:run": "ts-node src/scripts/ai-extraction-poc/run-ai-extraction-poc.ts",
+    "ai-drafts:import-poc": "ts-node src/scripts/ai-drafts/import-phase-8b-poc.ts"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",

@@ -10,6 +10,10 @@ import type {
 
 export type {
   ApiResponse,
+  AiDraftDetail,
+  AiDraftListItem,
+  AiDraftListQuery,
+  AiDraftStatus,
   CategoryDetail,
   CategoryItem,
   GeoPageDetail,
@@ -40,6 +44,9 @@ export type {
   CreateToolSubmissionInput,
   UpdateToolSubmissionInput,
   ToolSubmissionStatus,
+  PaginatedAiDrafts,
+  TransitionAiDraftInput,
+  UpdateAiDraftInput,
 } from "@runtoai/types";
 
 export type Category = CategoryItem;
