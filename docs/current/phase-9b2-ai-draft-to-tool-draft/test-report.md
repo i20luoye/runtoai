@@ -362,22 +362,26 @@ pnpm --filter api ai-drafts:import-poc -- --dry-run  # ✅ 5 parsed, 5 importabl
 
 ## 五、遗留验证项
 
-| # | 遗留项 | 原因 | 建议 |
+| # | 遗留项 | 状态 | 说明 |
 |---|--------|------|------|
-| 1 | FAQ 选择写入（confirmedFaqIds=["0"]）| 5 条样本 AI Draft 全部 faqs.length=0 | 后续导入含 FAQ 的样本时补验；单元测试已覆盖过滤逻辑 |
-| 2 | 后台 UI 浏览器人工验证 | AI 无法在浏览器中交互 | 部署后由人工在浏览器中验证 12 项 UI 检查点 |
+| 1 | FAQ 选择写入（confirmedFaqIds=["0"]）| ✅ **已完成** | 使用本地临时 AI Draft（FAQ Verification Tool）完成验证，ToolFaq count=1，只写入第 0 条 |
+| 2 | 后台 UI 浏览器人工验证 | ✅ **已完成** | 使用 agent-browser 完成 12 项检查点验证，全部通过 |
+
+**无遗留验证项。**
 
 ---
 
 ## 六、测试结论
 
-Phase 9B2 的核心业务逻辑已通过**自动化测试 + 真实数据库落库验证**双重覆盖：
+Phase 9B2 的核心业务逻辑已通过**自动化测试 + 真实数据库落库验证 + 浏览器 UI 验证**三重覆盖：
 
-1. **approve 成功创建 Tool draft** — 真实创建 Tool ID=`afbc8ab6-7e20-4b6c-b7b1-95d30f3428fa`，status=draft
-2. **幂等保护** — 重复 approve 返回 409 Conflict
-3. **非法状态拒绝** — rejected / duplicate / blocked_risk 全部返回 400
-4. **FAQ 默认不写入** — ToolFaq count=0
-5. **不自动创建 Category / Tag** — count 不变
-6. **不创建 published Tool** — Published count 不变
+1. **approve 成功创建 Tool draft** — 真实创建 Tool ID=`afbc8ab6-7e20-4b6c-b7b1-95d30f3428fa`（Zapier），status=draft
+2. **FAQ 选择写入** — 真实创建 Tool ID=`3314b717-203a-44ef-a939-4295a4aa4309`（FAQ Verification Tool），confirmedFaqIds=["0"] 时 ToolFaq count=1，只写入第 0 条
+3. **幂等保护** — 重复 approve 返回 409 Conflict
+4. **非法状态拒绝** — rejected / duplicate / blocked_risk 全部返回 400
+5. **FAQ 默认不写入** — confirmedFaqIds=[] 时 ToolFaq count=0
+6. **不自动创建 Category / Tag** — count 不变（Category=19, Tag=52）
+7. **不创建 published Tool** — Published count 不变（=10）
+8. **后台 UI 12 项检查点** — 全部通过（列表页、详情页、分类/标签选择器、定价下拉、FAQ 勾选、保存后显示 Tool ID、按钮禁用、跳转链接、无 prompt/raw 内容）
 
-所有 13 项要求覆盖点均已满足。2 项遗留验证项（FAQ 选择写入、UI 人工验证）已记录，不影响 PR 合并决策。
+所有 13 项要求覆盖点均已满足，无遗留验证项。
