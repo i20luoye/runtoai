@@ -5,12 +5,27 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9A 已完成设计：明确 AI 提取结果应先进入人工审核草稿队列，pricing / FAQ / category / tag 必须人工确认，不自动发布。建议后续进入 Phase 9B：AI Draft Review Minimal Implementation，而不是直接开发完整 Worker / BullMQ 自动采集系统。
+- Current stage: Phase 9B1 已完成：实现 AiExtractionDraft 最小数据承接、Phase 8B parsed JSON 手动导入、后台 AI Draft 列表/详情和审核状态流转。该阶段不创建 Tool 草稿、不自动发布、不做 Worker/BullMQ。
 
 ## Active Roadmap
 
-1. Phase 9B: AI Draft Review Minimal Implementation (Not yet entered)
+1. Phase 9B2: Approve reviewed AI Draft as Tool draft (Not yet entered)
 2. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B1 Status
+
+Phase 9B1 已完成：实现 AiExtractionDraft 最小数据承接、Phase 8B parsed JSON 手动导入、后台 AI Draft 列表/详情和审核状态流转。该阶段不创建 Tool 草稿、不自动发布、不做 Worker/BullMQ。
+
+Phase 9B1 includes:
+
+- `AiExtractionDraftStatus` enum and `AiExtractionDraft` model.
+- Manual import script for Phase 8B Round 3 parsed JSON.
+- Admin APIs for listing, detail, review notes, and status transitions.
+- Admin pages `/admin/ai-drafts` and `/admin/ai-drafts/[id]`.
+- AdminLog writes for status transitions.
+- Tests for state transitions, import mapping, e2e route protection, list shape, and invalid transitions.
+
+Phase 9B1 explicitly does not create Tool records, does not create Tool drafts, does not write ToolContent/ToolFaq/SeoMeta, does not implement approve-as-tool-draft, does not call AI, does not crawl pages, does not run Worker/BullMQ, and does not automatically publish.
 
 ## Current Phase 9A Status
 

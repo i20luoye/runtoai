@@ -45,6 +45,15 @@ enum ToolSubmissionStatus {
   archived
 }
 
+enum AiExtractionDraftStatus {
+  pending_review
+  in_review
+  needs_rewrite
+  rejected
+  duplicate
+  blocked_risk
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
@@ -293,6 +302,37 @@ model AdminLog {
   @@index([adminId, createdAt])
   @@index([entityType, entityId])
   @@map("admin_logs")
+}
+
+model AiExtractionDraft {
+  id                   String                  @id @default(cuid())
+  sourceType           String                  @default("phase_8b_poc")
+  sourceName           String?
+  sourceUrl            String?
+  aiProvider           String?
+  aiModel              String?
+  promptVersion        String?
+  aiConfidenceScore    Int?
+  aiManualEditLevel    String?
+  humanManualEditLevel String?
+  draftReadiness       String?
+  status               AiExtractionDraftStatus @default(pending_review)
+  aiResult             Json
+  fieldReviews         Json?
+  riskFlags            Json?
+  uncertainFields      Json?
+  lowInfoMode          Boolean                 @default(false)
+  lowInfoReasons       Json?
+  reviewNotes          String?                 @db.Text
+  reviewedById         String?
+  reviewedAt           DateTime?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@index([status])
+  @@index([sourceUrl])
+  @@index([createdAt])
+  @@map("ai_extraction_drafts")
 }
 
 model ToolSubmission {

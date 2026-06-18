@@ -4,6 +4,8 @@ import { API_BASE_URL, jsonRequestInit, requestJson } from "./client";
 import type { ApiRequestInit } from "./client";
 import type {
   AdminProfile,
+  AiDraftDetail,
+  AiDraftListQuery,
   Category,
   CategoryMutationPayload,
   GeoPageDetail,
@@ -192,5 +194,33 @@ export async function getAdminSubmissionsServer(query?: {
 
 export async function getAdminSubmissionServer(id: string) {
   return requestAdminApiServer<ToolSubmissionDetail>(`/admin/submissions/${id}`);
+}
+
+function buildAdminAiDraftQuery(query: AiDraftListQuery = {}) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+export async function getAdminAiDraftsServer(query?: AiDraftListQuery) {
+  return requestAdminApiServer<{
+    items: import("./types").AiDraftListItem[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }>(`/admin/ai-drafts${buildAdminAiDraftQuery(query)}`);
+}
+
+export async function getAdminAiDraftServer(id: string) {
+  return requestAdminApiServer<AiDraftDetail>(`/admin/ai-drafts/${id}`);
 }
 
