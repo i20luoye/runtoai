@@ -20,9 +20,9 @@
 
 | toolName | lowInfoMode | schemaValid | confidence | requiredMissing | importantMissing | manualEditLevel | hallucinationRisk | pricingType | token | elapsedMs | notes |
 |---|---|---|---:|---|---|---|---|---|---|---:|---|
-| ChatGPT | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=true; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
-| Claude | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
-| Cursor | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=true |
+| ChatGPT | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=true; readabilityTextUsed=true; fallbackVisibleTextUsed=true; lowInfoReasons=[crawler_quality_is_poor] |
+| Claude | false | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=false; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=false |
+| Cursor | true | true | N/A | none | none | medium | low | unknown | unavailable/unavailable | 0 | Dry-run mocked output; priceFabricationRisk=low; faqFabricationRisk=low; chinaAvailabilityClaimRisk=low; lowInfoMode=true; metadataUsed=true; headingsUsed=false; readabilityTextUsed=true; fallbackVisibleTextUsed=true; lowInfoReasons=[readableTextLength (709) < 800,fallbackVisibleTextLength (709) < 1500] |
 
 ## 缺失字段统计
 

@@ -5,13 +5,12 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 8B is in progress. Dry-run, the first live run, the second prompt-calibration live run, and the third AI input-builder live run are complete. RunToAI has not entered Phase 8C or Phase 9.
+- Current stage: Phase 8B 已完成 AI 提取 POC：完成 dry-run、两轮 live run、Prompt 校准、评估器校准和 AI 输入构建器验证。结果显示 5 个样本均通过 schema，manualEditLevel 达到 medium，未发现明显价格编造、FAQ 编造或国内可用性乱断言。Phase 8B 仅作为 POC，不写入数据库，不自动创建 Tool，后续仍需人工审核流程。尚未进入 Phase 8C / Phase 9。
 
 ## Active Roadmap
 
-1. Phase 8B: AI Extraction POC live-run validation, prompt calibration, token/cost review, field quality review, confidence score review, and manual edit effort review.
-2. Phase 8C: Data ingestion and admin review panel, only after live AI extraction quality is stable enough.
-3. Phase 9: Worker + BullMQ + crawling system, only after ingestion/review workflows are validated.
+1. Phase 8C: Data Ingestion and Admin Review Panel (Not yet entered)
+2. Phase 9: Worker + BullMQ + crawling system (Not yet entered)
 
 ## Current Phase 8B Status
 

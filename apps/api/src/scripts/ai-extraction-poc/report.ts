@@ -436,7 +436,12 @@ function summaryMarkdown(summary: SummaryJson) {
         .join('; ');
 
       const inputNotes = result.inputSummary
-        ? `lowInfoMode=${result.inputSummary.lowInfoMode}; metadataUsed=${result.inputSummary.metadataUsed}; headingsUsed=${result.inputSummary.headingsUsed}; readabilityTextUsed=${result.inputSummary.readabilityTextUsed}; fallbackVisibleTextUsed=${result.inputSummary.fallbackVisibleTextUsed}`
+        ? `lowInfoMode=${result.inputSummary.lowInfoMode}; metadataUsed=${result.inputSummary.metadataUsed}; headingsUsed=${result.inputSummary.headingsUsed}; readabilityTextUsed=${result.inputSummary.readabilityTextUsed}; fallbackVisibleTextUsed=${result.inputSummary.fallbackVisibleTextUsed}${
+            result.inputSummary.lowInfoReasons &&
+            result.inputSummary.lowInfoReasons.length > 0
+              ? `; lowInfoReasons=[${result.inputSummary.lowInfoReasons.join(',')}]`
+              : ''
+          }`
         : '';
 
       return `| ${result.toolName} | ${

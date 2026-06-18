@@ -312,6 +312,30 @@ describe('AI Extraction POC Unit Tests', () => {
       expect(aiInput.lowInfoMode).toBe(false);
       expect(aiInput.composition.fallbackVisibleTextUsed).toBe(false);
     });
+
+    it('should preserve normal mode when readable text is sufficient even if fallback is short', () => {
+      const readableText = 'Useful content. '.repeat(100); // 1600 chars (>= 800)
+      const aiInput = buildAiInput({
+        sample: {
+          toolName: 'Cursor',
+          websiteUrl: 'https://cursor.com',
+          readableText,
+          fallbackVisibleText: 'Short fallback', // 14 chars (< 1500)
+          metadata: {
+            title: 'Cursor',
+            metaDescription: 'AI coding agent',
+          },
+        },
+        crawlerSummary: {
+          aiInputQuality: 'good',
+          difficulty: 'low',
+        },
+        maxInputChars: 5000,
+      });
+
+      expect(aiInput.lowInfoMode).toBe(false);
+      expect(aiInput.composition.fallbackVisibleTextUsed).toBe(false);
+    });
   });
 
   describe('Round report metadata', () => {

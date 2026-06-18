@@ -45,6 +45,19 @@
 | Notion AI | 85 | 65 | -20 | medium | medium |
 | Zapier | 80 | 85 | 5 | medium | medium |
 
+## Mapping Readiness
+
+*   **接近可直接转换为 Tool 草稿的字段**：
+    *   `Tool.name` / `Tool.slug` / `Tool.website` / `Tool.shortDescription`: 提取精准，格式标准，可以直接转化为草稿的基础信息。
+    *   `ToolContent.whatIs` / `ToolContent.features` / `ToolContent.useCases`: 提炼出的一句话总结、核心特性与应用场景非常契合产品实际情况，语义完整。
+    *   `SeoMeta.title` / `SeoMeta.description`: 自动套用了 `[工具名称] - [一句话定位] - RunToAI` 的规范格式，且无堆砌关键词，高度可用。
+*   **必须人工校对的字段**：
+    *   `Category Suggestions` / `Tag Suggestions`: 模型给出的分类和标签名称常常由于词义细微差别无法与数据库现有 `Category` / `Tag` 表做 100% 精确映射，需要人工进行二次校验和归类。
+    *   `ToolContent.pros` / `ToolContent.cons`: 在官网文字太短或有偏向性时，提取的优缺点可能不够客观，需要人工适当修正。
+*   **暂不建议自动入库的字段**：
+    *   `ToolFaq.question` / `ToolFaq.answer`: 常见问题涉及使用细则，虽当前未编造，但因存在幻觉风险，不建议未审直接入库。
+    *   `ToolContent.pricingSummary` / `pricingType`: 定价计划（如 Pro 月付金额、企业询价等）变动频繁，且官网展示形式多样易错提，建议仅作参考，不自动填充发布。
+
 ## 结论
 
 - **Prompt 是否改善 Claude**: true

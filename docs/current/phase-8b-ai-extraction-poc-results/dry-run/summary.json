@@ -77,6 +77,9 @@
       "promptAdjustmentSuggested": false,
       "inputSummary": {
         "lowInfoMode": true,
+        "lowInfoReasons": [
+          "crawler_quality_is_poor"
+        ],
         "metadataUsed": true,
         "headingsUsed": true,
         "readabilityTextUsed": true,
@@ -129,11 +132,12 @@
       "chinaAvailabilityClaimRisk": "low",
       "promptAdjustmentSuggested": false,
       "inputSummary": {
-        "lowInfoMode": true,
+        "lowInfoMode": false,
+        "lowInfoReasons": [],
         "metadataUsed": true,
         "headingsUsed": false,
         "readabilityTextUsed": true,
-        "fallbackVisibleTextUsed": true,
+        "fallbackVisibleTextUsed": false,
         "jsonLdUsed": true,
         "readableTextLength": 2314,
         "fallbackVisibleTextLength": 999
@@ -183,6 +187,10 @@
       "promptAdjustmentSuggested": false,
       "inputSummary": {
         "lowInfoMode": true,
+        "lowInfoReasons": [
+          "readableTextLength (709) < 800",
+          "fallbackVisibleTextLength (709) < 1500"
+        ],
         "metadataUsed": true,
         "headingsUsed": false,
         "readabilityTextUsed": true,

@@ -14,6 +14,7 @@ export interface CrawlerSummaryInfo {
 
 export interface AiInputComposition {
   lowInfoMode: boolean;
+  lowInfoReasons?: string[];
   metadataUsed: boolean;
   headingsUsed: boolean;
   readabilityTextUsed: boolean;
@@ -26,6 +27,7 @@ export interface AiInputComposition {
 export interface BuiltAiInput {
   text: string;
   lowInfoMode: boolean;
+  lowInfoReasons: string[];
   composition: AiInputComposition;
 }
 
@@ -48,7 +50,8 @@ export function buildAiInput({
   const fallbackVisibleText = sample.fallbackVisibleText?.trim() || '';
   const readableText = sample.readableText.trim();
   const headings = extractHeadingCandidates(readableText, fallbackVisibleText);
-  const lowInfoMode = shouldUseLowInfoMode(
+
+  const { lowInfoMode, reasons } = determineLowInfoMode(
     readableText,
     fallbackVisibleText,
     crawlerSummary,
@@ -123,8 +126,10 @@ export function buildAiInput({
   return {
     text,
     lowInfoMode,
+    lowInfoReasons: reasons,
     composition: {
       lowInfoMode,
+      lowInfoReasons: reasons,
       metadataUsed: true,
       headingsUsed: headings.length > 0,
       readabilityTextUsed: Boolean(readableText),
@@ -136,18 +141,44 @@ export function buildAiInput({
   };
 }
 
-function shouldUseLowInfoMode(
+function determineLowInfoMode(
   readableText: string,
   fallbackVisibleText: string,
   crawlerSummary?: CrawlerSummaryInfo,
-) {
+): { lowInfoMode: boolean; reasons: string[] } {
+  const reasons: string[] = [];
   const quality = crawlerSummary?.aiInputQuality?.toLowerCase();
-  return (
-    readableText.length < LOW_INFO_READABLE_THRESHOLD ||
-    fallbackVisibleText.length < LOW_INFO_FALLBACK_THRESHOLD ||
-    quality === 'poor' ||
-    quality === 'failed'
-  );
+
+  // 1. Check if crawler quality explicitly poor or failed
+  if (quality === 'poor' || quality === 'failed') {
+    reasons.push(`crawler_quality_is_${quality}`);
+    return { lowInfoMode: true, reasons };
+  }
+
+  const isReadableShort = readableText.length < LOW_INFO_READABLE_THRESHOLD;
+  const isFallbackShort =
+    fallbackVisibleText.length < LOW_INFO_FALLBACK_THRESHOLD;
+
+  if (isReadableShort) {
+    reasons.push(
+      `readableTextLength (${readableText.length}) < ${LOW_INFO_READABLE_THRESHOLD}`,
+    );
+  }
+
+  // If readable text is short and fallback text is also short
+  if (isReadableShort && isFallbackShort) {
+    reasons.push(
+      `fallbackVisibleTextLength (${fallbackVisibleText.length}) < ${LOW_INFO_FALLBACK_THRESHOLD}`,
+    );
+  }
+
+  // lowInfoMode is true if crawler quality is poor/failed OR both readable and fallback text are short
+  const lowInfoMode = isReadableShort && isFallbackShort;
+
+  return {
+    lowInfoMode,
+    reasons: lowInfoMode ? reasons : [],
+  };
 }
 
 function extractHeadingCandidates(
