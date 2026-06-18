@@ -9,3 +9,10 @@ coverage
 .DS_Store
 .tmp
 .turbo
+
+# Crawler POC raw results
+docs/current/phase-8a-crawler-poc-results/raw/*
+!docs/current/phase-8a-crawler-poc-results/raw/.gitkeep
+docs/current/phase-8a-crawler-poc-results/**/*.readable.txt
+docs/current/phase-8a-crawler-poc-results/**/*.html
+
