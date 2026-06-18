@@ -1,0 +1,655 @@
+{
+  "phase": "8C",
+  "sampleCount": 5,
+  "tools": [
+    {
+      "toolName": "Claude",
+      "aiConfidenceScore": 70,
+      "aiManualEditLevel": "medium",
+      "humanManualEditLevel": "medium",
+      "draftReadiness": "needs_medium_edit",
+      "estimatedReviewMinutes": 10,
+      "fieldReviews": [
+        {
+          "field": "name",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "拼写正确。"
+        },
+        {
+          "field": "slug",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "规范。"
+        },
+        {
+          "field": "website",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "有效。"
+        },
+        {
+          "field": "shortDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需翻译汉化。"
+        },
+        {
+          "field": "pricingType",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "未识别，需人工修改为 freemium。"
+        },
+        {
+          "field": "pricingSummary",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "空缺，需手动添加价格描述。"
+        },
+        {
+          "field": "whatIs",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需翻译汉化并微调空格。"
+        },
+        {
+          "field": "features",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需翻译汉化。"
+        },
+        {
+          "field": "useCases",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需翻译汉化。"
+        },
+        {
+          "field": "targetUsers",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需翻译汉化。"
+        },
+        {
+          "field": "pros",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "空缺，需人工补充优点。"
+        },
+        {
+          "field": "cons",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "空缺，需人工补充缺点。"
+        },
+        {
+          "field": "categorySuggestions",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "对应系统分类，完全吻合。"
+        },
+        {
+          "field": "tagSuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需手动映射翻译为中文标签。"
+        },
+        {
+          "field": "faqs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空，无幻觉。"
+        },
+        {
+          "field": "seoTitle",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需汉化为标准格式。"
+        },
+        {
+          "field": "seoDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需汉化为标准格式。"
+        },
+        {
+          "field": "geoSummary",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "安全防错，保持空值。"
+        },
+        {
+          "field": "answerSnippet",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "英文，需汉化。"
+        }
+      ],
+      "blockingIssues": [
+        "核心描述、定位及场景为纯英文，不适合直接在中文站展示",
+        "优缺点 (pros/cons) 字段为空",
+        "价格类型未识别 (pricingType = unknown)，价格总结为空"
+      ],
+      "recommendedAction": "翻译基础和内容描述字段，手动添加优缺点和定价信息，并进行标签翻译映射。"
+    },
+    {
+      "toolName": "Cursor",
+      "aiConfidenceScore": 80,
+      "aiManualEditLevel": "medium",
+      "humanManualEditLevel": "low",
+      "draftReadiness": "ready_with_minor_edits",
+      "estimatedReviewMinutes": 5,
+      "fieldReviews": [
+        {
+          "field": "name",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "拼写正确。"
+        },
+        {
+          "field": "slug",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "规范。"
+        },
+        {
+          "field": "website",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "有效。"
+        },
+        {
+          "field": "shortDescription",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "中英文排版标准，直接可用。"
+        },
+        {
+          "field": "pricingType",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "需修改为 freemium。"
+        },
+        {
+          "field": "pricingSummary",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "需人工填入价格总结。"
+        },
+        {
+          "field": "whatIs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "流畅准确。"
+        },
+        {
+          "field": "features",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "符合要求，直接可用。"
+        },
+        {
+          "field": "useCases",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "贴切。"
+        },
+        {
+          "field": "targetUsers",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "合理。"
+        },
+        {
+          "field": "pros",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "补充优点。"
+        },
+        {
+          "field": "cons",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "补充缺点。"
+        },
+        {
+          "field": "categorySuggestions",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "完美映射现有分类。"
+        },
+        {
+          "field": "tagSuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "需要手动将标签名映射/转换至系统中已有的 tag ID。"
+        },
+        {
+          "field": "faqs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空，无幻觉。"
+        },
+        {
+          "field": "seoTitle",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "符合标准。"
+        },
+        {
+          "field": "seoDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调格式以符合指南尾部说明。"
+        },
+        {
+          "field": "geoSummary",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空合理。"
+        },
+        {
+          "field": "answerSnippet",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "直接可用。"
+        }
+      ],
+      "blockingIssues": [
+        "价格类型为 unknown，缺少价格总结",
+        "优缺点为空"
+      ],
+      "recommendedAction": "手动确认定价并配置优缺点，映射推荐标签为数据库已有标签后即可发布。"
+    },
+    {
+      "toolName": "ElevenLabs",
+      "aiConfidenceScore": 75,
+      "aiManualEditLevel": "medium",
+      "humanManualEditLevel": "low",
+      "draftReadiness": "ready_with_minor_edits",
+      "estimatedReviewMinutes": 5,
+      "fieldReviews": [
+        {
+          "field": "name",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "拼写正确。"
+        },
+        {
+          "field": "slug",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "规范。"
+        },
+        {
+          "field": "website",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "有效。"
+        },
+        {
+          "field": "shortDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "纯英文，需要人工汉化。"
+        },
+        {
+          "field": "pricingType",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "识别正确 (freemium)。"
+        },
+        {
+          "field": "pricingSummary",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "需添加免费和付费起步价格描述。"
+        },
+        {
+          "field": "whatIs",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调中英文排版空格。"
+        },
+        {
+          "field": "features",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "提取内容极其详细且翻译准确。"
+        },
+        {
+          "field": "useCases",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "合理。"
+        },
+        {
+          "field": "targetUsers",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "合理。"
+        },
+        {
+          "field": "pros",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充优点。"
+        },
+        {
+          "field": "cons",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充缺点。"
+        },
+        {
+          "field": "categorySuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "无空格，映射为 'AI 音频语音'。"
+        },
+        {
+          "field": "tagSuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "需映射系统标签。"
+        },
+        {
+          "field": "faqs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "seoTitle",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "seoDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "geoSummary",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "answerSnippet",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        }
+      ],
+      "blockingIssues": [
+        "一句话描述 (shortDescription) 为英文",
+        "优缺点为空",
+        "分类名字漏了空格，影响系统自动匹配"
+      ],
+      "recommendedAction": "翻译短描述，微调部分中英文排版空格，增加优缺点及价格细节，并映射分类与标签。"
+    },
+    {
+      "toolName": "Notion AI",
+      "aiConfidenceScore": 65,
+      "aiManualEditLevel": "medium",
+      "humanManualEditLevel": "low",
+      "draftReadiness": "ready_with_minor_edits",
+      "estimatedReviewMinutes": 5,
+      "fieldReviews": [
+        {
+          "field": "name",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "拼写正确。"
+        },
+        {
+          "field": "slug",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "规范。"
+        },
+        {
+          "field": "website",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "建议修改为 AI 落地页 /product/ai。"
+        },
+        {
+          "field": "shortDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调中英文空格。"
+        },
+        {
+          "field": "pricingType",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "未识别，需人工修改为 paid。"
+        },
+        {
+          "field": "pricingSummary",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "需人工填入附加付费信息。"
+        },
+        {
+          "field": "whatIs",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调中英文空格。"
+        },
+        {
+          "field": "features",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调中英文空格。"
+        },
+        {
+          "field": "useCases",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "提炼极佳。"
+        },
+        {
+          "field": "targetUsers",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "精准。"
+        },
+        {
+          "field": "pros",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充优点。"
+        },
+        {
+          "field": "cons",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充缺点。"
+        },
+        {
+          "field": "categorySuggestions",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "精准映射分类。"
+        },
+        {
+          "field": "tagSuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "需人工映射数据库 tag。"
+        },
+        {
+          "field": "faqs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "seoTitle",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "seoDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "geoSummary",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "answerSnippet",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        }
+      ],
+      "blockingIssues": [
+        "定价类型为 unknown，实际应为 paid",
+        "缺价格摘要与优缺点",
+        "局部少许中英文空格遗漏"
+      ],
+      "recommendedAction": "修正定价为 paid 并填入价格，增加优缺点，微调空格并匹配标签。"
+    },
+    {
+      "toolName": "Zapier",
+      "aiConfidenceScore": 85,
+      "aiManualEditLevel": "medium",
+      "humanManualEditLevel": "low",
+      "draftReadiness": "ready_with_minor_edits",
+      "estimatedReviewMinutes": 5,
+      "fieldReviews": [
+        {
+          "field": "name",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "拼写正确。"
+        },
+        {
+          "field": "slug",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "规范。"
+        },
+        {
+          "field": "website",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "有效。"
+        },
+        {
+          "field": "shortDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调中英文空格。"
+        },
+        {
+          "field": "pricingType",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "未识别，需手动变更为 freemium。"
+        },
+        {
+          "field": "pricingSummary",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "需要补充价格计划。"
+        },
+        {
+          "field": "whatIs",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "features",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "useCases",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "targetUsers",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "pros",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充优点。"
+        },
+        {
+          "field": "cons",
+          "decision": "verify_required",
+          "editLevel": "low",
+          "notes": "人工补充缺点。"
+        },
+        {
+          "field": "categorySuggestions",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "精准映射分类。"
+        },
+        {
+          "field": "tagSuggestions",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "需要手动映射 tag。"
+        },
+        {
+          "field": "faqs",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "seoTitle",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "seoDescription",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        },
+        {
+          "field": "geoSummary",
+          "decision": "accept",
+          "editLevel": "none",
+          "notes": "保持为空。"
+        },
+        {
+          "field": "answerSnippet",
+          "decision": "edit",
+          "editLevel": "low",
+          "notes": "微调空格。"
+        }
+      ],
+      "blockingIssues": [
+        "定价为 unknown，实际是 freemium",
+        "缺价格计划和优缺点",
+        "部分文本中英文空格微调"
+      ],
+      "recommendedAction": "更正定价为 freemium，补充优缺点和价格详情，微调部分中英文空格并配置标签。"
+    }
+  ]
+}

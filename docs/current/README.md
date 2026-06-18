@@ -5,16 +5,17 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 8B 已完成 AI 提取 POC：完成 dry-run、两轮 live run、Prompt 校准、评估器校准和 AI 输入构建器验证。结果显示 5 个样本均通过 schema，manualEditLevel 达到 medium，未发现明显价格编造、FAQ 编造或国内可用性乱断言。Phase 8B 仅作为 POC，不写入数据库，不自动创建 Tool，后续仍需人工审核流程。尚未进入 Phase 8C / Phase 9。
+- Current stage: Phase 8C 已完成人工审核成本 POC：基于 Phase 8B Round 3 的 5 个 AI 提取结果，完成人工审核模拟、字段质量评估、平均审核时间估算和草稿可用性判断。结论：AI 提取结果可作为 Tool 草稿来源，但不得自动发布，pricing / FAQ / category / tag 必须人工审核。尚未进入 Phase 9。
 
 ## Active Roadmap
 
-1. Phase 8C: Data Ingestion and Admin Review Panel (Not yet entered)
-2. Phase 9: Worker + BullMQ + crawling system (Not yet entered)
+1. Phase 9A: AI 提取结果草稿化与人工审核队列设计 (Not yet entered)
+2. Phase 9B: 分布式工作流异步化 (Worker + BullMQ + crawling system) (Not yet entered)
 
-## Current Phase 8B Status
+## Current Phase 8C Status
 
-Phase 8B 正在进行中：已完成 dry-run、第一轮 live run、第二轮 Prompt 校准 live run，并新增 AI 输入构建器进行第三轮验证。尚未进入 Phase 8C / Phase 9。
+Phase 8C 已完成人工审核成本 POC。所有评估结果表明，通过构建智能 AI 预填草稿，能够将工具的单次录入时间从 20-30 分钟大幅缩短至平均 6 分钟左右，提升效率达 70%-80%。通过了所有通过标准门槛，建议下一步进入 Phase 9A 进行草稿转化与审核队列设计。
+
 
 Current completed Phase 8B work:
 
