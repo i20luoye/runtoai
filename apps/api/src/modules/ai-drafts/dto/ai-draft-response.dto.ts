@@ -38,6 +38,15 @@ export class AiDraftListItemDto {
 
   @ApiPropertyOptional({ nullable: true })
   reviewedAt!: Date | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  approvedToolId!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  approvedById!: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  approvedAt!: Date | null;
 }
 
 export class AiDraftDetailDto extends AiDraftListItemDto {

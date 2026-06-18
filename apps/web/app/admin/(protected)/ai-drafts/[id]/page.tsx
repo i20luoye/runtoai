@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { getAdminAiDraftServer } from "@/lib/api/server";
+import { getCategories, getTags } from "@/lib/api";
 import { AiDraftDetailPanel } from "./ai-draft-detail-panel";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,8 @@ export default async function AdminAiDraftDetailPage({
     notFound();
   }
 
+  const [categories, tags] = await Promise.all([getCategories(), getTags()]);
+
   return (
     <div className="grid gap-5">
       <div>
@@ -29,7 +32,7 @@ export default async function AdminAiDraftDetailPage({
           {draft.sourceName || "AI Draft 详情"}
         </h2>
       </div>
-      <AiDraftDetailPanel draft={draft} />
+      <AiDraftDetailPanel draft={draft} categories={categories} tags={tags} />
     </div>
   );
 }

@@ -392,5 +392,25 @@ export async function transitionAdminAiDraft(
   );
 }
 
+export async function approveAdminAiDraftAsTool(
+  id: string,
+  payload: {
+    categoryId?: string;
+    tagIds?: string[];
+    confirmedPricingType?: "free" | "freemium" | "paid" | "unknown";
+    confirmedFaqIds?: string[];
+    reviewNotes?: string;
+  },
+) {
+  return requestAdminApi<{
+    toolId: string;
+    name: string;
+    slug: string;
+  }>(
+    `/admin/ai-drafts/${id}/approve-as-tool-draft`,
+    jsonRequestInit("POST", payload),
+  );
+}
+
 export type * from "./types";
 

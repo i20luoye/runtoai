@@ -5,27 +5,37 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B1 已完成：实现 AiExtractionDraft 最小数据承接、Phase 8B parsed JSON 手动导入、后台 AI Draft 列表/详情和审核状态流转。该阶段不创建 Tool 草稿、不自动发布、不做 Worker/BullMQ。
+- Current stage: Phase 9B2 已完成：实现 AI Draft 人工确认后保存为 Tool 草稿，包含字段映射、分类/标签人工确认、pricing 人工确认、FAQ 默认不自动写入、幂等保护和后台操作入口。该阶段不自动发布、不做 Worker/BullMQ、不自动采集。
 
 ## Active Roadmap
 
-1. Phase 9B2: Approve reviewed AI Draft as Tool draft (Not yet entered)
-2. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
 
-## Current Phase 9B1 Status
+## Current Phase 9B2 Status
 
-Phase 9B1 已完成：实现 AiExtractionDraft 最小数据承接、Phase 8B parsed JSON 手动导入、后台 AI Draft 列表/详情和审核状态流转。该阶段不创建 Tool 草稿、不自动发布、不做 Worker/BullMQ。
+Phase 9B2 已完成：实现 AI Draft 人工确认后保存为 Tool 草稿，包含字段映射、分类/标签人工确认、pricing 人工确认、FAQ 默认不自动写入、幂等保护和后台操作入口。该阶段不自动发布、不做 Worker/BullMQ、不自动采集。
 
-Phase 9B1 includes:
+Phase 9B2 includes:
 
-- `AiExtractionDraftStatus` enum and `AiExtractionDraft` model.
-- Manual import script for Phase 8B Round 3 parsed JSON.
-- Admin APIs for listing, detail, review notes, and status transitions.
-- Admin pages `/admin/ai-drafts` and `/admin/ai-drafts/[id]`.
-- AdminLog writes for status transitions.
-- Tests for state transitions, import mapping, e2e route protection, list shape, and invalid transitions.
+- `AiExtractionDraftStatus` enum adds `approved_as_tool_draft`.
+- `AiExtractionDraft` model adds `approvedToolId`, `approvedById`, `approvedAt`.
+- Migration `20260618152732_add_approved_fields_to_ai_drafts`.
+- `POST /api/admin/ai-drafts/:id/approve-as-tool-draft` API with transaction, idempotency, and role guard.
+- Field mapping from `aiResult` to `Tool` (status=draft) / `ToolContent` / `SeoMeta` / `ToolFaq`.
+- Category and tag must be confirmed manually from existing records.
+- Pricing must be confirmed manually, defaults to `unknown`.
+- FAQ defaults to not written, only confirmed FAQs are written.
+- Admin detail page UI with category selector, tag multi-select, pricing confirmation, FAQ checkboxes.
+- Unit tests and e2e tests covering success, conflict, invalid status, invalid categoryId/tagIds, and auth.
 
-Phase 9B1 explicitly does not create Tool records, does not create Tool drafts, does not write ToolContent/ToolFaq/SeoMeta, does not implement approve-as-tool-draft, does not call AI, does not crawl pages, does not run Worker/BullMQ, and does not automatically publish.
+Phase 9B2 explicitly does not create published Tools, does not auto-publish, does not create Categories, does not create Tags, does not write all FAQs, does not implement Worker/BullMQ, does not call AI, does not crawl pages, and does not run automatic collection.
+
+Design documents:
+
+- `docs/current/phase-9b2-ai-draft-to-tool-draft/README.md`
+- `docs/current/phase-9b2-ai-draft-to-tool-draft/implementation-notes.md`
+- `docs/current/phase-9b2-ai-draft-to-tool-draft/manual-approval-guide.md`
+- `docs/current/phase-9b2-ai-draft-to-tool-draft/test-report.md`
 
 ## Current Phase 9A Status
 
