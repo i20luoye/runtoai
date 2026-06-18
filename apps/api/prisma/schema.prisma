@@ -52,6 +52,7 @@ enum AiExtractionDraftStatus {
   rejected
   duplicate
   blocked_risk
+  approved_as_tool_draft
 }
 
 model User {
@@ -326,6 +327,9 @@ model AiExtractionDraft {
   reviewNotes          String?                 @db.Text
   reviewedById         String?
   reviewedAt           DateTime?
+  approvedToolId       String?
+  approvedById         String?
+  approvedAt           DateTime?
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 

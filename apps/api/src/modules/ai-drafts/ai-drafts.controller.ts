@@ -30,6 +30,10 @@ import {
 import { AdminAiDraftQueryDto } from './dto/list-ai-drafts.dto';
 import { TransitionAiDraftDto } from './dto/transition-ai-draft.dto';
 import { UpdateAiDraftDto } from './dto/update-ai-draft.dto';
+import {
+  ApproveAiDraftDto,
+  ApproveAiDraftResponseDto,
+} from './dto/approve-ai-draft.dto';
 
 @ApiTags('admin-ai-drafts')
 @ApiBearerAuth()
@@ -138,6 +142,18 @@ export class AiDraftsController {
     @CurrentAdmin() admin: CurrentAdminPayload,
   ): Promise<AiDraftDetailDto> {
     return this.transition(id, 'pending_review', dto, admin);
+  }
+
+  @Post(':id/approve-as-tool-draft')
+  @Roles('admin', 'super_admin')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: ApproveAiDraftResponseDto })
+  approveAsToolDraft(
+    @Param('id') id: string,
+    @Body() dto: ApproveAiDraftDto,
+    @CurrentAdmin() admin: CurrentAdminPayload,
+  ): Promise<ApproveAiDraftResponseDto> {
+    return this.aiDraftsService.approveAsToolDraft(id, dto, admin.id);
   }
 
   private transition(

@@ -59,11 +59,25 @@ const aiDraftUpdateMock = jest.fn().mockResolvedValue({
   reviewedById: 'admin-1',
 });
 const adminLogCreateMock = jest.fn().mockResolvedValue({});
+const categoryFindUniqueMock = jest
+  .fn()
+  .mockResolvedValue({ id: 'cat-1', name: 'Coding' });
+const tagFindManyMock = jest
+  .fn()
+  .mockResolvedValue([{ id: 'tag-1', name: 'AI' }]);
+const toolFindUniqueMock = jest.fn().mockResolvedValue(null);
+const toolCreateMock = jest
+  .fn()
+  .mockResolvedValue({ id: 'tool-1', name: 'Cursor', slug: 'cursor' });
 
 describe('Admin AI Draft review workflow (e2e)', () => {
   let app: INestApplication<App>;
 
   const prismaMock = {
+    $transaction: jest.fn(
+      <T>(callback: (tx: typeof prismaMock) => Promise<T>) =>
+        callback(prismaMock),
+    ),
     admin: {
       findUnique: adminFindUniqueMock,
     },
@@ -75,6 +89,16 @@ describe('Admin AI Draft review workflow (e2e)', () => {
     },
     adminLog: {
       create: adminLogCreateMock,
+    },
+    category: {
+      findUnique: categoryFindUniqueMock,
+    },
+    tag: {
+      findMany: tagFindManyMock,
+    },
+    tool: {
+      findUnique: toolFindUniqueMock,
+      create: toolCreateMock,
     },
   };
 
@@ -183,5 +207,53 @@ describe('Admin AI Draft review workflow (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ reviewNotes: 'Invalid reopen' })
       .expect(400);
+  });
+
+  it('returns 401 for unauthorized approve-as-tool-draft route', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/ai-drafts/draft-1/approve-as-tool-draft')
+      .expect(401);
+  });
+
+  it('approves a draft and converts it into a tool draft', async () => {
+    const token = await loginAdmin();
+    const draftWithResult = {
+      ...mockDraft,
+      aiResult: {
+        name: 'Cursor',
+        slug: 'cursor',
+        website: 'https://cursor.com',
+        shortDescription: 'AI code editor',
+        whatIs: 'An AI code editor',
+        features: ['autocompletion'],
+        useCases: ['coding'],
+        faqs: [],
+      },
+    };
+
+    aiDraftFindUniqueMock.mockResolvedValueOnce(draftWithResult);
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/ai-drafts/draft-1/approve-as-tool-draft')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        categoryId: 'cat-1',
+        tagIds: ['tag-1'],
+        confirmedPricingType: 'freemium',
+        confirmedFaqIds: [],
+      })
+      .expect(201);
+
+    const body = response.body as unknown as WrappedBody<{
+      toolId: string;
+      name: string;
+      slug: string;
+    }>;
+
+    expect(body.data).toEqual({
+      toolId: 'tool-1',
+      name: 'Cursor',
+      slug: 'cursor',
+    });
   });
 });

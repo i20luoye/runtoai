@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { AiDraftsService } from './ai-drafts.service';
 
@@ -29,13 +33,21 @@ const baseDraft = {
 };
 
 describe('AiDraftsService', () => {
-  const findUnique = jest.fn<Promise<typeof baseDraft | null>, [unknown]>();
-  const findMany = jest.fn<Promise<(typeof baseDraft)[]>, [unknown]>();
+  type DraftRecord = Record<string, unknown>;
+  const findUnique = jest.fn<Promise<DraftRecord | null>, [unknown]>();
+  const findMany = jest.fn<Promise<DraftRecord[]>, [unknown]>();
   const count = jest.fn<Promise<number>, [unknown]>();
-  const update = jest.fn<Promise<typeof baseDraft>, [unknown]>();
+  const update = jest.fn<Promise<DraftRecord>, [unknown]>();
   const adminLogCreate = jest.fn<Promise<Record<string, unknown>>, [unknown]>();
+  const categoryFindUnique = jest.fn<Promise<DraftRecord | null>, [unknown]>();
+  const tagFindMany = jest.fn<Promise<DraftRecord[]>, [unknown]>();
+  const toolFindUnique = jest.fn<Promise<DraftRecord | null>, [unknown]>();
+  const toolCreate = jest.fn<Promise<DraftRecord>, [unknown]>();
 
   const prisma = {
+    $transaction: jest.fn(<T>(callback: (tx: typeof prisma) => Promise<T>) =>
+      callback(prisma),
+    ),
     aiExtractionDraft: {
       findUnique,
       findMany,
@@ -44,6 +56,16 @@ describe('AiDraftsService', () => {
     },
     adminLog: {
       create: adminLogCreate,
+    },
+    category: {
+      findUnique: categoryFindUnique,
+    },
+    tag: {
+      findMany: tagFindMany,
+    },
+    tool: {
+      findUnique: toolFindUnique,
+      create: toolCreate,
     },
   };
 
@@ -164,5 +186,106 @@ describe('AiDraftsService', () => {
     await expect(service.findAdminDraftById('missing')).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  describe('approveAsToolDraft', () => {
+    it('successfully approves a draft and creates a tool draft', async () => {
+      const draftWithResult = {
+        ...baseDraft,
+        aiResult: {
+          name: 'Cursor',
+          slug: 'cursor',
+          website: 'https://cursor.com',
+          shortDescription: 'AI code editor',
+          whatIs: 'An AI code editor',
+          features: ['autocompletion'],
+          useCases: ['coding'],
+          faqs: [{ question: 'Is it free?', answer: 'It is freemium.' }],
+        },
+      };
+
+      findUnique.mockResolvedValueOnce(draftWithResult);
+      categoryFindUnique.mockResolvedValueOnce({ id: 'cat-1', name: 'Coding' });
+      tagFindMany.mockResolvedValueOnce([{ id: 'tag-1', name: 'AI' }]);
+      toolFindUnique.mockResolvedValueOnce(null); // slug unique
+      toolCreate.mockResolvedValueOnce({
+        id: 'tool-1',
+        name: 'Cursor',
+        slug: 'cursor',
+      });
+
+      const result = await service.approveAsToolDraft(
+        'draft-1',
+        {
+          categoryId: 'cat-1',
+          tagIds: ['tag-1'],
+          confirmedPricingType: 'freemium',
+          confirmedFaqIds: ['0'],
+        },
+        'admin-1',
+      );
+
+      expect(result).toEqual({
+        toolId: 'tool-1',
+        name: 'Cursor',
+        slug: 'cursor',
+      });
+
+      expect(toolCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+          data: expect.objectContaining({
+            name: 'Cursor',
+            slug: 'cursor',
+            status: 'draft',
+            pricingType: 'freemium',
+          }),
+        }),
+      );
+    });
+
+    it('throws ConflictException if already approved', async () => {
+      findUnique.mockResolvedValueOnce({
+        ...baseDraft,
+        approvedToolId: 'tool-1',
+      });
+
+      await expect(
+        service.approveAsToolDraft('draft-1', { categoryId: 'cat-1' }),
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('throws BadRequestException for disallowed statuses', async () => {
+      findUnique.mockResolvedValueOnce({
+        ...baseDraft,
+        status: 'rejected',
+      });
+
+      await expect(
+        service.approveAsToolDraft('draft-1', { categoryId: 'cat-1' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws BadRequestException if categoryId does not exist', async () => {
+      findUnique.mockResolvedValueOnce(baseDraft);
+      categoryFindUnique.mockResolvedValueOnce(null);
+
+      await expect(
+        service.approveAsToolDraft('draft-1', { categoryId: 'invalid-cat' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws BadRequestException if some tagIds do not exist', async () => {
+      findUnique.mockResolvedValueOnce(baseDraft);
+      categoryFindUnique.mockResolvedValueOnce({ id: 'cat-1' });
+      tagFindMany.mockResolvedValueOnce([]); // none matched
+
+      await expect(
+        service.approveAsToolDraft('draft-1', {
+          categoryId: 'cat-1',
+          tagIds: ['invalid-tag'],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
   });
 });

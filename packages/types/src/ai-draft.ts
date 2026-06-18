@@ -6,7 +6,8 @@ export type AiDraftStatus =
   | 'needs_rewrite'
   | 'rejected'
   | 'duplicate'
-  | 'blocked_risk';
+  | 'blocked_risk'
+  | 'approved_as_tool_draft';
 
 export type AiDraftListItem = {
   id: string;
@@ -18,6 +19,9 @@ export type AiDraftListItem = {
   draftReadiness: string | null;
   riskFlags: unknown;
   uncertainFields: unknown;
+  approvedToolId: string | null;
+  approvedById: string | null;
+  approvedAt: string | null;
   createdAt: string;
   updatedAt: string;
   reviewedAt: string | null;
