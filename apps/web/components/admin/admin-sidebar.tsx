@@ -6,6 +6,7 @@ import {
   FileText,
   FolderTree,
   Gauge,
+  Inbox,
   Search,
   Settings,
   Tags,
@@ -17,12 +18,14 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Dashboard", icon: Gauge },
   { href: "/admin/tools", label: "工具管理", icon: Wrench },
+  { href: "/admin/submissions", label: "工具投稿", icon: Inbox },
   { href: "/admin/categories", label: "分类管理", icon: FolderTree },
   { href: "/admin/tags", label: "标签管理", icon: Tags },
   { href: "/admin/geo-pages", label: "GEO 页面", icon: FileText },
   { href: "/admin/search", label: "搜索索引", icon: Search },
   { href: "/admin/settings", label: "系统设置", icon: Settings },
 ];
+
 
 export function AdminSidebar() {
   const pathname = usePathname();

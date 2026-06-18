@@ -17,6 +17,8 @@ import type {
   ToolListItem,
   ToolMutationPayload,
   ToolStatus,
+  ToolSubmissionListItem,
+  ToolSubmissionDetail,
 } from "./types";
 
 async function adminToken() {
@@ -151,3 +153,44 @@ export async function getAdminSearchStatusServer() {
     error: string | null;
   }>("/admin/search/status");
 }
+
+function buildAdminSubmissionQuery(
+  query: {
+    q?: string;
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+export async function getAdminSubmissionsServer(query?: {
+  q?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  return requestAdminApiServer<{
+    items: ToolSubmissionListItem[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }>(`/admin/submissions${buildAdminSubmissionQuery(query)}`);
+}
+
+export async function getAdminSubmissionServer(id: string) {
+  return requestAdminApiServer<ToolSubmissionDetail>(`/admin/submissions/${id}`);
+}
+

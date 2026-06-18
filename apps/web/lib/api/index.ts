@@ -20,6 +20,10 @@ import type {
   ToolListItem,
   ToolMutationPayload,
   ToolStatus,
+  ToolSubmissionDetail,
+  ToolSubmissionListItem,
+  CreateToolSubmissionInput,
+  UpdateToolSubmissionInput,
 } from "./types";
 
 const emptyTools: PaginatedTools = {
@@ -261,4 +265,72 @@ export async function updateGeoPage(id: string, payload: GeoPageMutationPayload)
   );
 }
 
+// Submissions Methods
+export async function submitToolPublic(payload: CreateToolSubmissionInput) {
+  return requestApi<ToolSubmissionDetail>("/submissions", jsonRequestInit("POST", payload));
+}
+
+function buildAdminSubmissionQuery(
+  query: {
+    q?: string;
+    status?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
+) {
+  const params = new URLSearchParams();
+
+  if (query.q) params.set("q", query.q);
+  if (query.status && query.status !== "all") {
+    params.set("status", query.status);
+  }
+  if (query.page) params.set("page", String(query.page));
+  if (query.pageSize) params.set("pageSize", String(query.pageSize));
+
+  const value = params.toString();
+  return value ? `?${value}` : "";
+}
+
+export async function getAdminSubmissions(query?: {
+  q?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  return requestAdminApi<{
+    items: ToolSubmissionListItem[];
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  }>(`/admin/submissions${buildAdminSubmissionQuery(query)}`);
+}
+
+export async function getAdminSubmission(id: string) {
+  return requestAdminApi<ToolSubmissionDetail>(`/admin/submissions/${id}`);
+}
+
+export async function updateAdminSubmission(id: string, payload: UpdateToolSubmissionInput) {
+  return requestAdminApi<ToolSubmissionDetail>(
+    `/admin/submissions/${id}`,
+    jsonRequestInit("PATCH", payload),
+  );
+}
+
+export async function convertSubmissionToTool(id: string) {
+  return requestAdminApi<ToolDetail>(
+    `/admin/submissions/${id}/convert-to-tool`,
+    jsonRequestInit("POST", {}),
+  );
+}
+
+
+export async function archiveSubmission(id: string) {
+  return requestAdminApi<ToolSubmissionDetail>(
+    `/admin/submissions/${id}`,
+    { method: "DELETE" },
+  );
+}
+
 export type * from "./types";
+

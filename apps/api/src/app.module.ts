@@ -11,6 +11,7 @@ import { GeoModule } from './modules/geo/geo.module';
 import { SearchModule } from './modules/search/search.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { ToolsModule } from './modules/tools/tools.module';
+import { SubmissionsModule } from './modules/submissions/submissions.module';
 import { RedisModule } from './redis/redis.module';
 import { TypesenseModule } from './typesense/typesense.module';
 
@@ -32,6 +33,7 @@ import { TypesenseModule } from './typesense/typesense.module';
     TagsModule,
     SearchModule,
     ToolsModule,
+    SubmissionsModule,
   ],
 })
 export class AppModule {}
