@@ -5,11 +5,11 @@
 ## 整体指标统计
 
 *   **测试样本总数**: 20
-*   **成功抓取数量**: 14
-*   **抓取失败数量**: 6
-*   **平均抓取耗时**: 1550 ms
-*   **平均原始文本长度 (Raw)**: 286510 字符
-*   **平均去噪后可读文本长度 (Readable)**: 2131 字符
+*   **成功抓取数量**: 12
+*   **抓取失败数量**: 8
+*   **平均抓取耗时**: 2312 ms
+*   **平均原始文本长度 (Raw)**: 300725 字符
+*   **平均去噪后可读文本长度 (Readable)**: 1455 字符
 
 ---
 
@@ -17,26 +17,26 @@
 
 | Tool Name | URL | Fetch Status | Status Code | Title | Raw Length | Readable Length | Extraction Method | Difficulty | AI Input Quality | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ChatGPT | `https://chatgpt.com` | ✅ Success | 200 | ChatGPT | 393438 | 62 | fetch-cheerio | low | **poor** | Simple landing page, might have geo-blocking or redirects |
+| ChatGPT | `https://chatgpt.com` | ✅ Success | 200 | ChatGPT | 392716 | 62 | fetch-cheerio | low | **poor** | Simple landing page, might have geo-blocking or redirects |
 | Claude | `https://claude.ai` | ✅ Success | 200 | Claude | 2542 | 2314 | fetch-cheerio | low | **good** | Minimalist landing page |
-| Gemini | `https://gemini.google.com` | ✅ Success | 200 | ‎Google Gemini | 729436 | 2 | fetch-cheerio | low | **poor** | Highly dynamic, redirects to auth/about page |
+| Gemini | `https://gemini.google.com` | ✅ Success | 200 | ‎Google Gemini | 729370 | 2 | fetch-cheerio | low | **poor** | Highly dynamic, redirects to auth/about page |
 | Perplexity | `https://perplexity.ai` | ❌ Failed | 403 | - | 0 | 0 | failed | medium | **failed** | HTTP 403 |
 | Poe | `https://poe.com` | ❌ Failed | 403 | - | 0 | 0 | failed | medium | **failed** | HTTP 403 |
 | Midjourney | `https://midjourney.com` | ❌ Failed | 403 | - | 0 | 0 | failed | high | **failed** | HTTP 403 |
 | Canva | `https://canva.com` | ❌ Failed | 403 | - | 0 | 0 | failed | medium | **failed** | HTTP 403 |
-| Notion AI | `https://notion.so/product/ai` | ✅ Success | 200 | Meet your AI team \| Notion | 49713 | 5910 | fetch-cheerio | medium | **good** | Subproduct page |
+| Notion AI | `https://notion.so/product/ai` | ❌ Failed | - | - | 0 | 0 | failed | medium | **failed** | fetch failed |
 | Gamma | `https://gamma.app` | ❌ Failed | 403 | - | 0 | 0 | failed | low | **failed** | HTTP 403 |
-| Cursor | `https://cursor.com` | ✅ Success | 200 | Cursor: AI coding agent | 338852 | 709 | fetch-cheerio | low | **usable** | Excellent documentation and landing structure |
+| Cursor | `https://cursor.com` | ✅ Success | 200 | Cursor: AI coding agent | 338883 | 709 | fetch-cheerio | low | **usable** | Excellent documentation and landing structure |
 | Windsurf | `https://codeium.com/windsurf` | ✅ Success | 200 | Devin Desktop \| Devin | 23135 | 3336 | fetch-cheerio | medium | **good** | Subproduct of Codeium |
-| Replit | `https://replit.com` | ✅ Success | 200 | Replit – Build apps and sites with AI - Replit | 89978 | 1049 | fetch-cheerio | high | **usable** | Highly interactive cloud editor landing |
-| Zapier | `https://zapier.com` | ✅ Success | 200 | Zapier: Automate AI Workflows, Agents, and AppsGoogle Logo | 351516 | 6462 | fetch-cheerio | medium | **good** | Lots of third party application integrations listed |
+| Replit | `https://replit.com` | ✅ Success | 200 | Replit – Build apps and sites with AI - Replit | 89954 | 1049 | fetch-cheerio | high | **usable** | Highly interactive cloud editor landing |
+| Zapier | `https://zapier.com` | ❌ Failed | - | - | 0 | 0 | failed | medium | **failed** | fetch failed |
 | Make | `https://make.com` | ❌ Failed | 403 | - | 0 | 0 | failed | medium | **failed** | HTTP 403 |
 | ElevenLabs | `https://elevenlabs.io` | ✅ Success | 200 | Free AI Voice Generator & Voice Agents Platform \| ElevenLabs | 974538 | 2585 | fetch-cheerio | low | **good** | Straightforward sound demo widgets |
 | Runway | `https://runwayml.com` | ✅ Success | 200 | Runway \| Building AI to Simulate the World | 112182 | 378 | fetch-cheerio | high | **poor** | Highly media-rich site with multiple generations of models |
 | Kling AI | `https://klingai.com` | ✅ Success | 200 | Kling AI可灵 AI - 新一代 AI 创意生产力平台 | 366539 | 41 | fetch-cheerio | medium | **poor** | Bilingual Chinese/English video generator portal |
 | Hugging Face | `https://huggingface.co` | ✅ Success | 200 | Hugging Face – The AI community building the future. | 6575 | 337 | fetch-cheerio | high | **poor** | Massive community hub, not a single tool |
-| Fireflies | `https://fireflies.ai` | ✅ Success | 200 | Fireflies.ai \| #1 AI Assistant for Meetings, Email, Chat & CRM | 235720 | 3139 | fetch-cheerio | low | **good** | Clean corporate landing page |
-| Grammarly | `https://grammarly.com` | ✅ Success | 200 | Grammarly: Free AI Writing AssistanceGrammarly HomeGrammarly HomeGrammarly Home | 336979 | 3511 | fetch-cheerio | medium | **good** | Traditional writing app landing page with AI additions |
+| Fireflies | `https://fireflies.ai` | ✅ Success | 200 | Fireflies.ai \| #1 AI Assistant for Meetings, Email, Chat & CRM | 235274 | 3139 | fetch-cheerio | low | **good** | Clean corporate landing page |
+| Grammarly | `https://grammarly.com` | ✅ Success | 200 | Grammarly: Free AI Writing AssistanceGrammarly HomeGrammarly HomeGrammarly Home | 336993 | 3511 | fetch-cheerio | medium | **good** | Traditional writing app landing page with AI additions |
 
 ---
 
