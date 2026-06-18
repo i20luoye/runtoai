@@ -5,20 +5,22 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 8B (AI extraction POC) complete, pending review.
+- Current stage: Phase 8B AI Extraction POC scaffolding / dry-run completed.
 
 ## Active Roadmap
 
-1. Phase 8C: Data Ingestion and Admin Review Panel
-2. Phase 9: Worker + BullMQ + crawling system
+1. Phase 8B Live Run: configure API Key, run real model extraction, and evaluate token cost, field quality, confidence scores, and manual edit effort.
+2. Phase 8C: Data Ingestion and Admin Review Panel, only after live AI extraction quality is validated.
+3. Phase 9: Worker + BullMQ + crawling system, only after ingestion/review workflows are validated.
 
 ## Completed Stages & Features
 
-### Phase 8B: AI Extraction POC
+### Phase 8B: AI Extraction POC scaffolding / dry-run
+- **Status**: Phase 8B 已完成 AI 提取 POC 脚手架与 dry-run 验证；真实模型调用、token 成本、字段质量和人工修改量评估待配置 API Key 后继续执行。
 - **Schema Validation**: Created Zod Schema defining target output fields matching DB model, pricing types, confidence scores, risk flags, and FAQs.
 - **Strict Prompts**: Engineered prompts with safety rules to prevent price fabrication, English/Chinese-support hallucination, and marketing exaggerations.
 - **Client & Loader**: Developed lightweight Native Fetch Client calling OpenAI-compatible completions API, loading denoised txt results from Phase 8A.
-- **Evaluation & Reporting**: Evaluated results by missing fields and uncertainty to grade manual edits (`low`/`medium`/`high`), generating complete MD/JSON summaries.
+- **Evaluation & Reporting**: Validated mock dry-run output and report generation. Real AI extraction quality validation is pending API key configuration and live model run.
 
 ### Phase 8A: Crawler Tool Evaluation & Scraping POC
 - **Tool Evaluation**: Evaluated mature crawlers. Recommended Apify Crawlee + Cheerio + Mozilla Readability + Playwright fallback.

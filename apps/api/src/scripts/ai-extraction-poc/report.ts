@@ -21,6 +21,8 @@ export function generateReports(runResults: PocRunResult[], outputDir: string) {
 
   const total = runResults.length;
   const dryRunCount = runResults.filter((r) => r.dryRun).length;
+  const realAiRun = runResults.some((r) => !r.dryRun);
+  const dryRunOnly = total > 0 && dryRunCount === total;
   const successCount = runResults.filter((r) => !r.dryRun && r.success).length;
   const failedCount = runResults.filter((r) => !r.dryRun && !r.success).length;
 
@@ -65,16 +67,42 @@ export function generateReports(runResults: PocRunResult[], outputDir: string) {
     .sort((a, b) => b[1] - a[1])
     .map(([field, count]) => `${field} (${count}次)`);
 
+  const summaryResults = runResults.map((result) => {
+    if (!result.dryRun) {
+      return result;
+    }
+
+    return {
+      ...result,
+      realConfidenceScore: null,
+      mockConfidenceScore: result.evaluation?.confidenceScore ?? null,
+      evaluation: result.evaluation
+        ? {
+            ...result.evaluation,
+            confidenceScore: null,
+          }
+        : undefined,
+    };
+  });
+
   const summaryJson = {
+    realAiRun,
+    dryRunOnly,
+    aiCallSuccessCount: successCount,
+    tokenUsageAvailable: !dryRunOnly && validInputTokens.length > 0,
+    realConfidenceScoreAvailable: !dryRunOnly,
+    qualityValidationStatus: dryRunOnly
+      ? 'pending_live_model_run'
+      : 'live_run_attempted',
     total,
     dryRunCount,
     successCount,
     failedCount,
     avgDurationMs,
-    avgInputTokens,
-    avgOutputTokens,
+    avgInputTokens: dryRunOnly ? null : avgInputTokens,
+    avgOutputTokens: dryRunOnly ? null : avgOutputTokens,
     mostCommonMissingFields: missingFieldCounts,
-    results: runResults,
+    results: summaryResults,
   };
 
   fs.writeFileSync(
@@ -85,17 +113,20 @@ export function generateReports(runResults: PocRunResult[], outputDir: string) {
 
   let markdown = `# AI Extraction POC Results Summary (Phase 8B)
 
-本文件汇总了 Phase 8B 本地 AI 结构化数据提取与质量评估概念验证（POC）的运行结果。
+本文件汇总了 Phase 8B 本地 AI 结构化数据提取 POC 的运行结果。本次为 dry-run / scaffolding 验证，不代表真实模型质量验证。
 
 ## 整体指标统计
 
+*   **realAiRun**: ${realAiRun}
+*   **dryRunOnly**: ${dryRunOnly}
 *   **测试样本总数**: ${total}
 *   **dry-run 数量**: ${dryRunCount}
 *   **AI 调用成功数量**: ${successCount}
 *   **AI 调用失败数量**: ${failedCount}
 *   **平均 AI 耗时**: ${avgDurationMs} ms
-*   **平均输入 Token 数 (InputTokens)**: ${avgInputTokens || 'N/A'}
-*   **平均输出 Token 数 (OutputTokens)**: ${avgOutputTokens || 'N/A'}
+*   **Token usage**: ${dryRunOnly ? 'N/A（dry-run 未调用模型）' : `input ${avgInputTokens || 'N/A'} / output ${avgOutputTokens || 'N/A'}`}
+*   **真实 confidenceScore**: ${dryRunOnly ? 'N/A（仅 mock 数据，不代表模型置信度）' : '见样本明细'}
+*   **真实字段质量评估**: ${dryRunOnly ? '待配置 API Key 并执行 live model run 后评估' : '已尝试真实模型调用'}
 
 ---
 
@@ -111,8 +142,9 @@ export function generateReports(runResults: PocRunResult[], outputDir: string) {
       : r.success
         ? '✅ Success'
         : '❌ Failed';
-    const score =
-      r.evaluation?.confidenceScore !== undefined
+    const score = r.dryRun
+      ? 'N/A (mock only)'
+      : r.evaluation?.confidenceScore !== undefined
         ? r.evaluation.confidenceScore
         : '-';
     const pricing = r.pricingType || '-';
@@ -140,23 +172,24 @@ export function generateReports(runResults: PocRunResult[], outputDir: string) {
 ${sortedMissingFields.length ? sortedMissingFields.map((f, i) => i + 1 + '. ' + f).join('\n') : '无字段缺失记录。'}
 
 ### 2. 字段质量与模型表现分析
-*   对于结构完整、信息丰富的 readable 文本，AI 能够极其精准地输出标准 JSON，并对 \\\`pricingType\\\` 以及优缺点进行合理归纳。
-*   在 \\\`dry-run\\\` 模式下，生成的 prompt 完全符合约束条件，包含“只基于输入网页文本”、“不要编造价格”等强制指令，能有效指导模型输出。
-*   在实际调用中，如果网页正文过于简短（如 \\\`Gemini\\\` 仅有 2-6 个字符），模型应能触发 \\\`low_info\\\` 或 \\\`needs_manual_review\\\` 风险标志，这证明了评估算法的有效性。
+*   本次没有真实 AI 调用，不能得出真实字段质量、真实置信度、真实 token 成本或人工修改量结论。
+*   dry-run 仅验证 Zod Schema、prompt 模板、OpenAI-compatible client 入口、mock 数据解析、评估器和 summary 生成链路。
+*   真实模型是否会稳定识别 \\\`low_info\\\`、\\\`needs_manual_review\\\`、价格不确定等风险，待 Phase 8B Live Run 验证。
 
 ---
 
 ## 下阶段建议
 
-### 1. 是否建议进入 Phase 8C (入库审核工作流)？
-*   **建议进入**：AI 提取的 \\\`manualEditLevel\\\` 能够有效筛选出低风险、高质量的产品数据。通过配合 Phase 8C 的人工审核页面，可以实现“AI 预提取 -> 人工微调校对 -> 一键入库”的高效编辑工作流。
+### 1. 是否建议进入 Phase 8B Live Run？
+*   **建议进入 Phase 8B Live Run**：先配置 API Key，执行真实模型调用，记录 token usage、字段质量、真实 confidenceScore、错误率和人工修改量。
 
-### 2. 是否建议进入 Phase 9 (正式采集系统开发)？
-*   **建议进入**：结合 Phase 8A 的 Crawlee 抓取能力与 Phase 8B 的结构化提取能力，底层技术闭环已经形成。Phase 9 应聚焦于分布式任务调度、队列管理（BullMQ）以及多任务采集中心后台。
+### 2. 是否建议进入 Phase 8C 或 Phase 9？
+*   **暂不建议**：当前只有 scaffolding / dry-run 结果，尚不足以支撑入库审核工作流、Worker、BullMQ 或正式采集系统开发。
 
-### 3. Phase 9 前必须补齐的问题与改进计划
+### 3. Live Run 前必须补齐的问题与改进计划
 *   **大段文本截断与清洗**：在向模型发送请求前，必须对长网页进行截断，避免超出模型的 Context 限制。
 *   **提示词迭代**：增加更多边缘案例约束，如避免模型将第三方集成的外部 AI 错当成该产品的核心功能。
+*   **质量评估**：记录真实字段缺失、真实不确定字段、风险标志、manualEditLevel 和人工修正量。
 `;
 
   fs.writeFileSync(path.join(outputDir, 'summary.md'), markdown, 'utf8');

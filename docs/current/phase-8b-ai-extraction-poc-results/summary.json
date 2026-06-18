@@ -1,11 +1,17 @@
 {
+  "realAiRun": false,
+  "dryRunOnly": true,
+  "aiCallSuccessCount": 0,
+  "tokenUsageAvailable": false,
+  "realConfidenceScoreAvailable": false,
+  "qualityValidationStatus": "pending_live_model_run",
   "total": 3,
   "dryRunCount": 3,
   "successCount": 0,
   "failedCount": 0,
   "avgDurationMs": 0,
-  "avgInputTokens": 0,
-  "avgOutputTokens": 0,
+  "avgInputTokens": null,
+  "avgOutputTokens": null,
   "mostCommonMissingFields": {
     "uncertainFields": 3,
     "riskFlags": 3
@@ -26,9 +32,11 @@
         "uncertainFields": [],
         "riskFlags": [],
         "manualEditLevel": "low",
-        "confidenceScore": 95
+        "confidenceScore": null
       },
-      "notes": "Dry-run mocked output"
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
     },
     {
       "toolName": "Claude",
@@ -45,9 +53,11 @@
         "uncertainFields": [],
         "riskFlags": [],
         "manualEditLevel": "low",
-        "confidenceScore": 95
+        "confidenceScore": null
       },
-      "notes": "Dry-run mocked output"
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
     },
     {
       "toolName": "Cursor",
@@ -64,9 +74,11 @@
         "uncertainFields": [],
         "riskFlags": [],
         "manualEditLevel": "low",
-        "confidenceScore": 95
+        "confidenceScore": null
       },
-      "notes": "Dry-run mocked output"
+      "notes": "Dry-run mocked output",
+      "realConfidenceScore": null,
+      "mockConfidenceScore": 95
     }
   ]
 }
