@@ -60,6 +60,28 @@ export type ToolDetail = ToolListItem & {
   seoMeta: SeoMeta | null;
 };
 
+export type PublishQcSeverity = 'blocker' | 'warning' | 'pass';
+
+export type PublishQcItem = {
+  key: string;
+  label: string;
+  severity: PublishQcSeverity;
+  message: string;
+  field?: string;
+};
+
+export type PublishQcReport = {
+  toolId: string;
+  status: string;
+  canPublish: boolean;
+  blockerCount: number;
+  warningCount: number;
+  passCount: number;
+  blockers: PublishQcItem[];
+  warnings: PublishQcItem[];
+  passed: PublishQcItem[];
+};
+
 export type PaginatedTools = PaginatedResponse<ToolListItem>;
 
 export type ToolListQuery = {
