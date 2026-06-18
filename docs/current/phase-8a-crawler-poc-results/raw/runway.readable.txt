@@ -1,1 +1,0 @@
-A real-time video agent API that lets you build fully custom conversational characters. These video agents can have any appearance and any visual style, with full control over voice, personality, knowledge and actions.Built on our recently launched world model, GWM-1, Characters lets you generate expressive digital personas from a single image, with zero fine-tuning required.
