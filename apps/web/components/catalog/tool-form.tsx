@@ -28,6 +28,13 @@ const statuses = [
   "archived",
 ] as const;
 
+const editableStatuses = [
+  "draft",
+  "pending_review",
+  "rejected",
+  "archived",
+] as const;
+
 const pricingTypes = ["free", "freemium", "paid", "unknown"] as const;
 
 const toolFormSchema = z.object({
@@ -234,7 +241,12 @@ export function ToolForm({ mode, tool, categories, tags }: ToolFormProps) {
         </Field>
         <Field label="status">
           <select className={fieldClass} {...form.register("status")}>
-            {statuses.map((item) => (
+            {tool?.status === "published" ? (
+              <option value="published">
+                published (已发布，使用发布面板管理)
+              </option>
+            ) : null}
+            {editableStatuses.map((item) => (
               <option key={item} value={item}>
                 {item}
               </option>

@@ -119,6 +119,12 @@ export class ToolsService {
   }
 
   async createAdminTool(dto: CreateToolDto): Promise<ToolDetailDto> {
+    if (dto.status === ToolStatus.published) {
+      throw new BadRequestException(
+        'Tools cannot be created as published. Use POST /api/admin/tools/:id/publish instead.',
+      );
+    }
+
     const status = dto.status ?? ToolStatus.draft;
     const tool = await this.prisma.tool.create({
       data: {
@@ -130,7 +136,6 @@ export class ToolsService {
         logoUrl: dto.logoUrl,
         status,
         pricingType: dto.pricingType ?? PricingType.unknown,
-        publishedAt: status === ToolStatus.published ? new Date() : undefined,
         categories: this.createCategoryRelations(dto.categoryIds),
         tags: this.createTagRelations(dto.tagIds),
         content: dto.content
@@ -152,6 +157,23 @@ export class ToolsService {
     id: string,
     dto: UpdateToolDto,
   ): Promise<ToolDetailDto> {
+    if (dto.status === ToolStatus.published) {
+      const existing = await this.prisma.tool.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Tool not found');
+      }
+
+      if (existing.status !== ToolStatus.published) {
+        throw new BadRequestException(
+          'Tools cannot be published through the update API. Use POST /api/admin/tools/:id/publish instead.',
+        );
+      }
+    }
+
     const status = dto.status;
     const tool = await this.prisma.tool.update({
       where: { id },
@@ -164,12 +186,6 @@ export class ToolsService {
         logoUrl: dto.logoUrl,
         status,
         pricingType: dto.pricingType,
-        publishedAt:
-          status === ToolStatus.published
-            ? new Date()
-            : status
-              ? null
-              : undefined,
         categories: this.replaceCategoryRelations(dto.categoryIds),
         tags: this.replaceTagRelations(dto.tagIds),
         content: dto.content

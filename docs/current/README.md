@@ -5,7 +5,7 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B6 已完成：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
+- Current stage: Phase 9B6 已完成（含补修复）：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。补修复封堵普通 create/update Tool 接口绕过专用 publish API 直接发布 Tool 的路径，前端 ToolForm 移除 published 下拉选项。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
 
 ## Active Roadmap
 
@@ -13,7 +13,7 @@
 
 ## Current Phase 9B6 Status
 
-Phase 9B6 已完成：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
+Phase 9B6 已完成（含补修复）：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。补修复封堵普通 create/update Tool 接口绕过专用 publish API 直接发布 Tool 的路径，前端 ToolForm 移除 published 下拉选项。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
 
 Phase 9B6 includes:
 
@@ -26,6 +26,9 @@ Phase 9B6 includes:
 - A transaction that only updates `Tool.status`, `Tool.publishedAt`, and writes `AdminLog`.
 - Minimal admin edit page publish panel gated by role, status, blockers, and warnings.
 - Unit and e2e tests for auth, role, QC gate, repeat publish, AdminLog, and no relation writes.
+- 补修复：`createAdminTool` 拒绝 `status=published`；`updateAdminTool` 拒绝非 published Tool 改成 published（已 published Tool 可编辑内容但不重新发布）；普通 PATCH 不写 `publishedAt`、不写 AdminLog。
+- 补修复：前端 ToolForm 状态下拉移除 `published` 选项，已发布工具显示只读提示。
+- 补修复：新增 11 项 unit tests + 10 项 e2e tests 覆盖 bypass prevention。
 
 Phase 9B6 explicitly does not implement automatic publish, bulk publish, scheduled publish, Worker/BullMQ/QueueModule, automatic crawling, AI calls, recrawling, new tables, migrations, new Tool draft creation, ToolContent/ToolFaq/SeoMeta mutation during publish, or automatic Category/Tag creation.
 

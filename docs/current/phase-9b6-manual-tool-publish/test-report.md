@@ -20,6 +20,37 @@
 - editor 请求返回 403。
 - 重复发布返回 409。
 
+### Publish Bypass Prevention（补修复新增）
+
+封堵普通 create/update Tool 接口绕过专用 publish API 直接发布 Tool 的路径：
+
+Unit tests（`tools.service.spec.ts` 新增 11 项）：
+
+- `createAdminTool` 拒绝 `status=published`，抛 `BadRequestException`。
+- `createAdminTool` 允许 `status=draft`，且不写 `publishedAt`。
+- `createAdminTool` 省略 `status` 时默认 `draft`。
+- `updateAdminTool` 对 draft Tool 传 `status=published` 抛 `BadRequestException`。
+- `updateAdminTool` 对 pending_review Tool 传 `status=published` 抛 `BadRequestException`。
+- `updateAdminTool` 对 rejected Tool 传 `status=published` 抛 `BadRequestException`。
+- `updateAdminTool` 对 archived Tool 传 `status=published` 抛 `BadRequestException`。
+- `updateAdminTool` 允许已 published Tool 传 `status=published` 做内容编辑，且不写 `publishedAt`。
+- `updateAdminTool` 普通 PATCH 不写 `publish_tool` AdminLog。
+- `updateAdminTool` 允许非 published 状态变更（如 archived），不触碰 `publishedAt`。
+- `updateAdminTool` 当 Tool 不存在且 `status=published` 时抛 `NotFoundException`。
+
+E2E tests（`catalog.e2e-spec.ts` 新增 10 项）：
+
+- `POST /api/admin/tools` 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` super_admin 对 draft Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` editor 对 draft Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` admin role 对 draft Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` 对 pending_review Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` 对 rejected Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` 对 archived Tool 传 `status=published` 返回 400。
+- `PATCH /api/admin/tools/:id` 对已 published Tool 传 `status=published` 允许内容编辑，不写 `publishedAt`，不写 AdminLog。
+- `POST /api/admin/tools/:id/publish` 专用发布 API 仍可成功发布合规 draft Tool（回归验证）。
+- `POST /api/admin/tools/:id/publish` 重复发布返回 409（回归验证）。
+
 ## Commands
 
 本阶段已运行：
@@ -31,7 +62,12 @@ pnpm --filter api test
 pnpm --filter api test:e2e
 ```
 
-结果：全部通过。
+结果：
+
+- `pnpm lint`：通过（apps/api + apps/web 均无错误）。
+- `pnpm build`：通过（apps/web 全部路由预渲染成功）。
+- `pnpm --filter api test`：6 suites / 64 tests 全部通过。
+- `pnpm --filter api test:e2e`：4 suites / 73 tests 全部通过。
 
 ## Manual DB Verification
 
@@ -47,6 +83,13 @@ pnpm --filter api test:e2e
 - 未创建 Category / Tag。
 - 未修改 ToolContent / ToolFaq / SeoMeta。
 
+补修复还需验证：
+
+- `POST /api/admin/tools` 传 `status=published` 返回 400，不创建 Tool。
+- `PATCH /api/admin/tools/:id` 对 draft Tool 传 `status=published` 返回 400，不修改 Tool。
+- `PATCH /api/admin/tools/:id` 对已 published Tool 传 `status=published` 可编辑内容，`publishedAt` 不变。
+- 专用 `POST /api/admin/tools/:id/publish` 仍可正常发布。
+
 不得提交本地数据库数据。
 
-当前环境检查结果：`localhost:5433` 不可连接，Docker API 不可用，因此未执行真实本地数据库发布验证。该项需要在本地 PostgreSQL / Docker Desktop 可用后补跑。
+当前环境检查结果：`localhost:5433` 不可连接，Docker API 不可用（`dockerDesktopLinuxEngine` 管道未找到），因此未执行真实本地数据库发布验证。该项需要在本地 PostgreSQL / Docker Desktop 可用后补跑。

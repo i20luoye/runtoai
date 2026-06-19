@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  NotFoundException,
 } from '@nestjs/common';
 import { PricingType, ToolStatus } from '@prisma/client';
 
@@ -301,5 +302,224 @@ describe('ToolsService manual publish', () => {
     expect(seoMetaUpdate).not.toHaveBeenCalled();
     expect(categoryCreate).not.toHaveBeenCalled();
     expect(tagCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe('ToolsService create/update publish bypass prevention', () => {
+  const toolFindUnique = jest.fn();
+  const toolCreate = jest.fn();
+  const toolUpdate = jest.fn();
+  const adminLogCreate = jest.fn();
+  const transaction = jest.fn();
+  const prisma = {
+    tool: {
+      findUnique: toolFindUnique,
+      create: toolCreate,
+      update: toolUpdate,
+    },
+    adminLog: {
+      create: adminLogCreate,
+    },
+    $transaction: transaction,
+  };
+  const searchSyncService = {
+    syncTool: jest.fn(),
+  };
+  const publishQcService = {
+    getPublishQcReport: jest.fn(),
+  };
+  let service: ToolsService;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    transaction.mockImplementation(
+      async (
+        callback: (tx: {
+          tool: { update: typeof toolUpdate };
+          adminLog: { create: typeof adminLogCreate };
+        }) => Promise<unknown>,
+      ) =>
+        callback({
+          tool: { update: toolUpdate },
+          adminLog: { create: adminLogCreate },
+        }),
+    );
+    service = new ToolsService(
+      prisma as never,
+      searchSyncService as never,
+      publishQcService as never,
+    );
+  });
+
+  const baseCreateDto = {
+    name: 'Run Writer',
+    slug: 'run-writer',
+    websiteUrl: 'https://example.com/run-writer',
+    pricingType: 'freemium' as const,
+    categoryIds: ['cat-1'],
+    tagIds: ['tag-1'],
+  };
+
+  const baseUpdateDto = {
+    name: 'Run Writer Updated',
+    pricingType: 'paid' as const,
+  };
+
+  it('createAdminTool rejects status=published', async () => {
+    await expect(
+      service.createAdminTool({ ...baseCreateDto, status: 'published' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(toolCreate).not.toHaveBeenCalled();
+  });
+
+  it('createAdminTool allows status=draft', async () => {
+    toolCreate.mockResolvedValue({ ...completeDraftTool, status: 'draft' });
+
+    const result = await service.createAdminTool({
+      ...baseCreateDto,
+      status: 'draft',
+    });
+
+    expect(result.status).toBe('draft');
+    expect(toolCreate).toHaveBeenCalled();
+    const createCall = toolCreate.mock.lastCall as
+      | [{ data: { status: string; publishedAt?: Date } }]
+      | undefined;
+    expect(createCall?.[0].data.status).toBe('draft');
+    expect(createCall?.[0].data.publishedAt).toBeUndefined();
+  });
+
+  it('createAdminTool defaults to draft when status is omitted', async () => {
+    toolCreate.mockResolvedValue({ ...completeDraftTool, status: 'draft' });
+
+    await service.createAdminTool(baseCreateDto);
+
+    const createCall = toolCreate.mock.lastCall as
+      | [{ data: { status: string } }]
+      | undefined;
+    expect(createCall?.[0].data.status).toBe('draft');
+  });
+
+  it('updateAdminTool rejects status=published for a draft tool', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.draft });
+
+    await expect(
+      service.updateAdminTool('tool-1', {
+        ...baseUpdateDto,
+        status: 'published',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(toolUpdate).not.toHaveBeenCalled();
+    expect(adminLogCreate).not.toHaveBeenCalled();
+  });
+
+  it('updateAdminTool rejects status=published for a pending_review tool', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.pending_review });
+
+    await expect(
+      service.updateAdminTool('tool-1', {
+        ...baseUpdateDto,
+        status: 'published',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(toolUpdate).not.toHaveBeenCalled();
+  });
+
+  it('updateAdminTool rejects status=published for a rejected tool', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.rejected });
+
+    await expect(
+      service.updateAdminTool('tool-1', {
+        ...baseUpdateDto,
+        status: 'published',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(toolUpdate).not.toHaveBeenCalled();
+  });
+
+  it('updateAdminTool rejects status=published for an archived tool', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.archived });
+
+    await expect(
+      service.updateAdminTool('tool-1', {
+        ...baseUpdateDto,
+        status: 'published',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(toolUpdate).not.toHaveBeenCalled();
+  });
+
+  it('updateAdminTool allows status=published when tool is already published (content edit)', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.published });
+    toolUpdate.mockResolvedValue({
+      ...completeDraftTool,
+      status: ToolStatus.published,
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+
+    const result = await service.updateAdminTool('tool-1', {
+      ...baseUpdateDto,
+      status: 'published',
+    });
+
+    expect(result.status).toBe('published');
+    expect(toolUpdate).toHaveBeenCalled();
+    const updateCall = toolUpdate.mock.lastCall as
+      | [{ data: { status: string; publishedAt?: Date | null } }]
+      | undefined;
+    expect(updateCall?.[0].data.status).toBe('published');
+    expect(updateCall?.[0].data.publishedAt).toBeUndefined();
+  });
+
+  it('updateAdminTool does not write publish_tool AdminLog', async () => {
+    toolFindUnique.mockResolvedValue({ status: ToolStatus.published });
+    toolUpdate.mockResolvedValue({
+      ...completeDraftTool,
+      status: ToolStatus.published,
+    });
+
+    await service.updateAdminTool('tool-1', {
+      ...baseUpdateDto,
+      status: 'published',
+    });
+
+    expect(adminLogCreate).not.toHaveBeenCalled();
+  });
+
+  it('updateAdminTool allows non-published status changes without publishedAt', async () => {
+    toolUpdate.mockResolvedValue({
+      ...completeDraftTool,
+      status: ToolStatus.archived,
+    });
+
+    await service.updateAdminTool('tool-1', {
+      ...baseUpdateDto,
+      status: 'archived',
+    });
+
+    expect(toolUpdate).toHaveBeenCalled();
+    const updateCall = toolUpdate.mock.lastCall as
+      | [{ data: { status: string; publishedAt?: Date | null } }]
+      | undefined;
+    expect(updateCall?.[0].data.status).toBe('archived');
+    expect(updateCall?.[0].data.publishedAt).toBeUndefined();
+  });
+
+  it('updateAdminTool throws NotFound when tool does not exist and status=published', async () => {
+    toolFindUnique.mockResolvedValue(null);
+
+    await expect(
+      service.updateAdminTool('missing-tool', {
+        ...baseUpdateDto,
+        status: 'published',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(toolUpdate).not.toHaveBeenCalled();
   });
 });
