@@ -181,3 +181,7 @@ Current Phase 8B limitations:
 ## Source Of Truth
 
 Historical DOCX files remain useful as reference material, but future development should prioritize `docs/current` and the actual codebase state. When older documents conflict with implementation reality, update this folder first and then adjust the code deliberately.
+
+## Project Knowledge Base
+
+完整项目知识库已整理到 `docs/knowledge-base/`。当前开发仍以 `docs/current/README.md` 和最新 phase 文档为第一优先级；knowledge-base 用于理解产品、架构、采集、SEO/GEO、后台和运维等长期上下文。
