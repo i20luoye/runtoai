@@ -31,8 +31,6 @@ Implementation documents:
 - `docs/current/phase-9b7-5-publish-unpublish-sop/failure-handling-guide.md`
 - `docs/current/phase-9b7-5-publish-unpublish-sop/phase-9b7-5-conclusion.md`
 
-## Current Phase 9B7A Status 已完成（含补修复）：实现最小人工 Tool 下架 API（POST /api/admin/tools/:id/unpublish），super_admin only、confirm=true、reviewNotes 必填、published→archived、publishedAt=null、AdminLog、搜索同步 remove。封堵普通 PATCH 把 published Tool 改成 archived/draft/rejected/pending_review。publish/unpublish response 新增 searchSyncStatus 可观测性。补修复：searchSyncStatus 真实反映 Typesense upsert/delete 成功或失败（strict 方法不吞错），AdminLog metadata 持久记录 searchSyncStatus（方案 A），搜索失败不回滚 Tool 状态。前端新增 ManualUnpublishPanel。该阶段不做自动下架/批量下架/自动发布/Worker/BullMQ/定时 reindex/外部通知。
-
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
@@ -54,9 +52,9 @@ Phase 9B7A includes:
 - `syncSearchIndex` returns `{ status: 'synced' | 'failed', errorMessage? }` for observability.
 - `publish` and `unpublish` responses include `searchSyncStatus` and optional `searchSyncError`.
 - Frontend `ManualUnpublishPanel` component, shown only for published tools, gated by super_admin role, requires review notes + secondary confirmation.
-- 补修复：SearchSyncService.syncToolStrict() / emoveToolStrict() 不吞错，Typesense upsert/delete 失败时向上抛错；ToolsService.syncSearchIndex() 改用 strict 路径，真实感知同步成功或失败。
+- 补修复：SearchSyncService.syncToolStrict() / removeToolStrict() 不吞错，Typesense upsert/delete 失败时向上抛错；ToolsService.syncSearchIndex() 改用 strict 路径，真实感知同步成功或失败。
 - 补修复：extractSearchSyncErrorMessage() 处理 Typesense 客户端 ECONNREFUSED 错误（message 为空但 code 非空），保证 searchSyncError 不为空字符串。
-- 补修复：publish_tool / unpublish_tool AdminLog metadata 持久记录 searchSyncStatus（pending → synced / ailed）和可选 searchSyncError（方案 A：事务内创建 AdminLog 时写 pending，事务外完成搜索同步后 update 同一条 AdminLog）。
+- 补修复：publish_tool / unpublish_tool AdminLog metadata 持久记录 searchSyncStatus（pending → synced / failed）和可选 searchSyncError（方案 A：事务内创建 AdminLog 时写 pending，事务外完成搜索同步后 update 同一条 AdminLog）。
 - 补修复：搜索同步失败时 Tool 状态不回滚（publish 仍为 published，unpublish 仍为 archived），response 与 AdminLog 中的 sync status 一致。
 - 补修复：新增 6 项 unit tests + 5 项 e2e tests 覆盖 sync failed/synced 路径；真实 DB / Typesense 验证 Scenario A（正常）6 项 + Scenario B（不可用）7 项全部通过。
 - 当前测试总数：84 unit tests + 90 e2e tests 全部通过。
