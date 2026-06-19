@@ -53,6 +53,20 @@ export class SearchSyncService {
     await this.removeTool(tool.id);
   }
 
+  /**
+   * Strict variant of syncTool that does NOT swallow search index errors.
+   * Used by ToolsService.syncSearchIndex for publish/unpublish/create/update
+   * so that the caller can truthfully report searchSyncStatus.
+   */
+  async syncToolStrict(tool: SearchToolRecord) {
+    if (tool.status === ToolStatus.published) {
+      await this.indexService.upsertTool(tool);
+      return;
+    }
+
+    await this.removeToolStrict(tool.id);
+  }
+
   async removeTool(toolId: string) {
     try {
       await this.indexService.deleteTool(toolId);
@@ -61,6 +75,14 @@ export class SearchSyncService {
         `Search index delete skipped for ${toolId}: ${this.errorMessage(error)}`,
       );
     }
+  }
+
+  /**
+   * Strict variant of removeTool that throws on failure.
+   * Used by syncToolStrict so callers can detect real failures.
+   */
+  async removeToolStrict(toolId: string) {
+    await this.indexService.deleteTool(toolId);
   }
 
   async removeToolById(toolId: string) {

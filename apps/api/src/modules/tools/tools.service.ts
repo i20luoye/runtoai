@@ -12,6 +12,10 @@ import type { CurrentAdminPayload } from '../../common/decorators/current-admin.
 import { PrismaService } from '../../database/prisma.service';
 import { SearchSyncService } from '../search/search-sync.service';
 import { PublishToolDto, PublishToolResponseDto } from './dto/publish-tool.dto';
+import {
+  UnpublishToolDto,
+  UnpublishToolResponseDto,
+} from './dto/unpublish-tool.dto';
 import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
 import {
   PaginatedToolListDto,
@@ -157,7 +161,7 @@ export class ToolsService {
     id: string,
     dto: UpdateToolDto,
   ): Promise<ToolDetailDto> {
-    if (dto.status === ToolStatus.published) {
+    if (dto.status !== undefined) {
       const existing = await this.prisma.tool.findUnique({
         where: { id },
         select: { status: true },
@@ -167,9 +171,21 @@ export class ToolsService {
         throw new NotFoundException('Tool not found');
       }
 
-      if (existing.status !== ToolStatus.published) {
+      if (
+        dto.status === ToolStatus.published &&
+        existing.status !== ToolStatus.published
+      ) {
         throw new BadRequestException(
           'Tools cannot be published through the update API. Use POST /api/admin/tools/:id/publish instead.',
+        );
+      }
+
+      if (
+        existing.status === ToolStatus.published &&
+        dto.status !== ToolStatus.published
+      ) {
+        throw new BadRequestException(
+          'Published tools cannot change status through the update API. Use POST /api/admin/tools/:id/unpublish instead.',
         );
       }
     }
@@ -262,44 +278,137 @@ export class ToolsService {
     }
 
     const publishedAt = new Date();
-    const updatedTool = await this.prisma.$transaction(async (tx) => {
-      const publishedTool = await tx.tool.update({
-        where: { id },
-        data: {
-          status: ToolStatus.published,
-          publishedAt,
-        },
-        include: toolInclude,
-      });
-
-      await tx.adminLog.create({
-        data: {
-          adminId: admin.id,
-          action: 'publish_tool',
-          entityType: 'tool',
-          entityId: id,
-          metadata: {
-            oldStatus: ToolStatus.draft,
-            newStatus: ToolStatus.published,
-            publishedAt: publishedAt.toISOString(),
-            blockerCount: publishQcReport.blockerCount,
-            warningCount: publishQcReport.warningCount,
-            reviewNotes: reviewNotes || null,
+    const { tool: publishedTool, logId } = await this.prisma.$transaction(
+      async (tx) => {
+        const publishedTool = await tx.tool.update({
+          where: { id },
+          data: {
+            status: ToolStatus.published,
+            publishedAt,
           },
-        },
-      });
+          include: toolInclude,
+        });
 
-      return publishedTool;
-    });
+        const log = await tx.adminLog.create({
+          data: {
+            adminId: admin.id,
+            action: 'publish_tool',
+            entityType: 'tool',
+            entityId: id,
+            metadata: {
+              oldStatus: ToolStatus.draft,
+              newStatus: ToolStatus.published,
+              publishedAt: publishedAt.toISOString(),
+              blockerCount: publishQcReport.blockerCount,
+              warningCount: publishQcReport.warningCount,
+              reviewNotes: reviewNotes || null,
+              searchSyncStatus: 'pending',
+            },
+          },
+        });
 
-    await this.syncSearchIndex(updatedTool);
+        return { tool: publishedTool, logId: log.id };
+      },
+    );
+
+    const syncResult = await this.syncSearchIndex(publishedTool);
+    await this.persistSearchSyncStatus(logId, syncResult);
 
     return {
-      toolId: updatedTool.id,
+      toolId: publishedTool.id,
       oldStatus: 'draft',
       newStatus: 'published',
       publishedAt:
-        updatedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
+        publishedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
+      searchSyncStatus: syncResult.status,
+      ...(syncResult.errorMessage
+        ? { searchSyncError: syncResult.errorMessage }
+        : {}),
+    };
+  }
+
+  async unpublishAdminTool(
+    id: string,
+    dto: UnpublishToolDto,
+    admin: CurrentAdminPayload,
+  ): Promise<UnpublishToolResponseDto> {
+    if (admin.role !== 'super_admin') {
+      throw new ForbiddenException('Only super_admin can unpublish tools');
+    }
+
+    if (dto.confirm !== true) {
+      throw new BadRequestException(
+        'Manual unpublish confirmation is required',
+      );
+    }
+
+    const reviewNotes = dto.reviewNotes?.trim() ?? '';
+
+    if (!reviewNotes) {
+      throw new BadRequestException(
+        'Review notes are required to explain the unpublish reason',
+      );
+    }
+
+    const tool = await this.prisma.tool.findUnique({
+      where: { id },
+      include: toolInclude,
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    if (tool.status !== ToolStatus.published) {
+      throw new ConflictException('Only published tools can be unpublished');
+    }
+
+    const oldPublishedAt = tool.publishedAt;
+    const unpublishedAt = new Date();
+    const { tool: archivedTool, logId } = await this.prisma.$transaction(
+      async (tx) => {
+        const archivedTool = await tx.tool.update({
+          where: { id },
+          data: {
+            status: ToolStatus.archived,
+            publishedAt: null,
+          },
+          include: toolInclude,
+        });
+
+        const log = await tx.adminLog.create({
+          data: {
+            adminId: admin.id,
+            action: 'unpublish_tool',
+            entityType: 'tool',
+            entityId: id,
+            metadata: {
+              oldStatus: ToolStatus.published,
+              newStatus: ToolStatus.archived,
+              oldPublishedAt: oldPublishedAt?.toISOString() ?? null,
+              unpublishedAt: unpublishedAt.toISOString(),
+              reviewNotes,
+              searchSyncStatus: 'pending',
+            },
+          },
+        });
+
+        return { tool: archivedTool, logId: log.id };
+      },
+    );
+
+    const syncResult = await this.syncSearchIndex(archivedTool);
+    await this.persistSearchSyncStatus(logId, syncResult);
+
+    return {
+      toolId: archivedTool.id,
+      oldStatus: 'published',
+      newStatus: 'archived',
+      unpublishedAt: unpublishedAt.toISOString(),
+      searchSyncStatus: syncResult.status,
+      ...(syncResult.errorMessage
+        ? { searchSyncError: syncResult.errorMessage }
+        : {}),
     };
   }
 
@@ -307,14 +416,76 @@ export class ToolsService {
     tool: Prisma.ToolGetPayload<{
       include: typeof toolInclude;
     }>,
-  ) {
+  ): Promise<{ status: 'synced' | 'failed'; errorMessage?: string }> {
     try {
-      await this.searchSyncService.syncTool(tool);
+      await this.searchSyncService.syncToolStrict(tool);
+      return { status: 'synced' };
+    } catch (error) {
+      const errorMessage = this.extractSearchSyncErrorMessage(error);
+      this.logger.warn(
+        `Tool search index sync failed for ${tool.id}: ${errorMessage}`,
+      );
+      return { status: 'failed', errorMessage };
+    }
+  }
+
+  /**
+   * Extracts a human-readable error message from a search sync failure.
+   * The Typesense client may throw errors with empty `message` but non-empty
+   * `code` (e.g. ECONNREFUSED) or `name` properties.
+   */
+  private extractSearchSyncErrorMessage(error: unknown): string {
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+    if (error && typeof error === 'object') {
+      const code = (error as { code?: string }).code;
+      if (code) {
+        return code;
+      }
+      const name = (error as { name?: string }).name;
+      if (name && name !== 'Error') {
+        return name;
+      }
+    }
+    return String(error);
+  }
+
+  /**
+   * Updates an AdminLog's metadata with the final searchSyncStatus.
+   * Uses 方案 A: AdminLog is created with searchSyncStatus='pending' in the
+   * transaction, then updated after search sync completes.
+   * Failures to update the log are warned but do not roll back the operation.
+   */
+  private async persistSearchSyncStatus(
+    logId: string,
+    syncResult: { status: 'synced' | 'failed'; errorMessage?: string },
+  ): Promise<void> {
+    try {
+      const existing = await this.prisma.adminLog.findUnique({
+        where: { id: logId },
+        select: { metadata: true },
+      });
+      if (!existing) {
+        return;
+      }
+      const metadata =
+        (existing.metadata as Record<string, unknown> | null) ?? {};
+      await this.prisma.adminLog.update({
+        where: { id: logId },
+        data: {
+          metadata: {
+            ...metadata,
+            searchSyncStatus: syncResult.status,
+            ...(syncResult.errorMessage
+              ? { searchSyncError: syncResult.errorMessage }
+              : {}),
+          },
+        },
+      });
     } catch (error) {
       this.logger.warn(
-        `Tool search index sync failed for ${tool.id}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Failed to persist searchSyncStatus to AdminLog ${logId}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }

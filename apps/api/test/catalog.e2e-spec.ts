@@ -219,6 +219,10 @@ const toolUpdateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'published' });
 const adminLogCreateMock = jest.fn().mockResolvedValue({ id: 'admin-log-1' });
+const adminLogFindUniqueMock = jest
+  .fn()
+  .mockResolvedValue({ metadata: { searchSyncStatus: 'pending' } });
+const adminLogUpdateMock = jest.fn().mockResolvedValue(undefined);
 const geoPageFindManyMock = jest.fn().mockResolvedValue([geoPageRecord]);
 const geoPageFindFirstMock = jest.fn().mockResolvedValue(geoPageRecord);
 const geoPageFindUniqueMock = jest.fn().mockResolvedValue(geoPageRecord);
@@ -282,6 +286,8 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     },
     adminLog: {
       create: adminLogCreateMock,
+      findUnique: adminLogFindUniqueMock,
+      update: adminLogUpdateMock,
     },
     geoPage: {
       findMany: geoPageFindManyMock,
@@ -856,6 +862,7 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       oldStatus: 'draft',
       newStatus: 'published',
       publishedAt: publishedAt.toISOString(),
+      searchSyncStatus: 'synced',
     });
     const updateCall = toolUpdateMock.mock.lastCall as
       | [PublishToolUpdateArgs]
@@ -970,13 +977,17 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   });
 
   it('PATCH /api/admin/tools/:id removes archived tools from the search index without failing the save', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'draft',
+    });
     toolUpdateMock.mockResolvedValueOnce({
       ...toolRecord,
       status: 'archived',
     });
 
     const response = await request(app.getHttpServer())
-      .patch('/api/admin/tools/tool-1')
+      .patch('/api/admin/tools/draft-tool-1')
       .set('Authorization', `Bearer ${await loginAdmin()}`)
       .send({
         status: 'archived',
@@ -1286,5 +1297,358 @@ describe('Catalog and admin tool APIs (e2e)', () => {
 
     expect(toolUpdateMock).not.toHaveBeenCalled();
     expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects requests without an admin token', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(401);
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects editor role access', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(403);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects admin role access', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdminRole()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(403);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects missing confirmation', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: false, reviewNotes: 'reason' })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects missing reviewNotes', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: '' })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects whitespace-only reviewNotes', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: '   ' })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish rejects non-published tools with 409', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'draft',
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(409);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish returns 404 for missing tools', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce(null);
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/missing-tool/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(404);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/unpublish unpubishes a published tool for super_admin', async () => {
+    const unpublishedAt = new Date('2026-06-19T00:00:00.000Z');
+    toolFindUniqueMock.mockResolvedValueOnce(toolRecord);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+      publishedAt: null,
+      updatedAt: unpublishedAt,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'Product discontinued.' })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      toolId: string;
+      oldStatus: string;
+      newStatus: string;
+      unpublishedAt: string;
+      searchSyncStatus: string;
+    }>;
+
+    expect(body.data.toolId).toBe('tool-1');
+    expect(body.data.oldStatus).toBe('published');
+    expect(body.data.newStatus).toBe('archived');
+    expect(body.data.searchSyncStatus).toBe('synced');
+
+    const updateCall = toolUpdateMock.mock.lastCall as
+      | [{ where: { id: string }; data: { status: string; publishedAt: null } }]
+      | undefined;
+    const logCall = adminLogCreateMock.mock.lastCall as
+      | [PublishAdminLogCreateArgs]
+      | undefined;
+
+    expect(updateCall?.[0].where).toEqual({ id: 'tool-1' });
+    expect(updateCall?.[0].data.status).toBe('archived');
+    expect(updateCall?.[0].data.publishedAt).toBeNull();
+    expect(logCall?.[0].data).toEqual(
+      expect.objectContaining({
+        action: 'unpublish_tool',
+        entityType: 'tool',
+        entityId: 'tool-1',
+      }),
+    );
+    expect(typesenseDeleteDocumentMock).toHaveBeenCalledWith('tools', 'tool-1');
+  });
+
+  it('POST /api/admin/tools/:id/unpublish returns searchSyncStatus=failed when search delete fails but still succeeds', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce(toolRecord);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+      publishedAt: null,
+    });
+    typesenseDeleteDocumentMock.mockRejectedValueOnce(
+      new Error('Typesense connection refused'),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      newStatus: string;
+      searchSyncStatus: string;
+      searchSyncError?: string;
+    }>;
+
+    expect(body.data.newStatus).toBe('archived');
+    expect(body.data.searchSyncStatus).toBe('failed');
+    expect(body.data.searchSyncError).toBe('Typesense connection refused');
+    expect(toolUpdateMock).toHaveBeenCalled();
+    expect(adminLogCreateMock).toHaveBeenCalled();
+    // AdminLog should be updated with searchSyncStatus=failed
+    const logUpdateCall = adminLogUpdateMock.mock.lastCall as
+      | [
+          {
+            data: {
+              metadata: { searchSyncStatus: string; searchSyncError?: string };
+            };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('failed');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncError).toBe(
+      'Typesense connection refused',
+    );
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=archived for a published tool (unpublish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'published',
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ status: 'archived' })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=draft for a published tool (unpublish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'published',
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ status: 'draft' })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/publish returns searchSyncStatus=failed when search upsert fails but still succeeds', async () => {
+    toolFindUniqueMock
+      .mockResolvedValueOnce(draftToolRecord)
+      .mockResolvedValueOnce(draftToolRecord);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+    typesenseUpsertDocumentMock.mockRejectedValueOnce(
+      new Error('Typesense upsert failed'),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      newStatus: string;
+      searchSyncStatus: string;
+      searchSyncError?: string;
+    }>;
+
+    expect(body.data.newStatus).toBe('published');
+    expect(body.data.searchSyncStatus).toBe('failed');
+    expect(body.data.searchSyncError).toBe('Typesense upsert failed');
+    expect(toolUpdateMock).toHaveBeenCalled();
+    expect(adminLogCreateMock).toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/publish AdminLog records searchSyncStatus=failed when sync fails', async () => {
+    toolFindUniqueMock
+      .mockResolvedValueOnce(draftToolRecord)
+      .mockResolvedValueOnce(draftToolRecord);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+    typesenseUpsertDocumentMock.mockRejectedValueOnce(
+      new Error('Typesense upsert failed'),
+    );
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(200);
+
+    const logUpdateCall = adminLogUpdateMock.mock.lastCall as
+      | [
+          {
+            data: {
+              metadata: { searchSyncStatus: string; searchSyncError?: string };
+            };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('failed');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncError).toBe(
+      'Typesense upsert failed',
+    );
+  });
+
+  it('POST /api/admin/tools/:id/publish AdminLog records searchSyncStatus=synced when sync succeeds', async () => {
+    toolFindUniqueMock
+      .mockResolvedValueOnce(draftToolRecord)
+      .mockResolvedValueOnce(draftToolRecord);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(200);
+
+    const logUpdateCall = adminLogUpdateMock.mock.lastCall as
+      | [{ data: { metadata: { searchSyncStatus: string } } }]
+      | undefined;
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('synced');
+  });
+
+  it('POST /api/admin/tools/:id/unpublish AdminLog records searchSyncStatus=synced when sync succeeds', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce(toolRecord);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+      publishedAt: null,
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(200);
+
+    const logUpdateCall = adminLogUpdateMock.mock.lastCall as
+      | [{ data: { metadata: { searchSyncStatus: string } } }]
+      | undefined;
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('synced');
+  });
+
+  it('POST /api/admin/tools/:id/unpublish does not roll back Tool status when search sync fails', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce(toolRecord);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+      publishedAt: null,
+    });
+    typesenseDeleteDocumentMock.mockRejectedValueOnce(
+      new Error('Typesense connection refused'),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/tool-1/unpublish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true, reviewNotes: 'reason' })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      newStatus: string;
+      searchSyncStatus: string;
+    }>;
+
+    // Tool status is archived (not rolled back to published)
+    expect(body.data.newStatus).toBe('archived');
+    expect(body.data.searchSyncStatus).toBe('failed');
+    // toolUpdate was called with status=archived
+    const updateCall = toolUpdateMock.mock.lastCall as
+      | [{ data: { status: string; publishedAt: null } }]
+      | undefined;
+    expect(updateCall?.[0].data.status).toBe('archived');
+    expect(updateCall?.[0].data.publishedAt).toBeNull();
   });
 });

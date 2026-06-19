@@ -92,6 +92,22 @@ export type PublishToolResponse = {
   oldStatus: 'draft';
   newStatus: 'published';
   publishedAt: string;
+  searchSyncStatus: 'synced' | 'failed';
+  searchSyncError?: string;
+};
+
+export type UnpublishToolPayload = {
+  confirm: boolean;
+  reviewNotes: string;
+};
+
+export type UnpublishToolResponse = {
+  toolId: string;
+  oldStatus: 'published';
+  newStatus: 'archived';
+  unpublishedAt: string;
+  searchSyncStatus: 'synced' | 'failed';
+  searchSyncError?: string;
 };
 
 export type PaginatedTools = PaginatedResponse<ToolListItem>;

@@ -40,7 +40,7 @@ services:
       TYPESENSE_API_KEY: ${TYPESENSE_API_KEY:-runtoai_typesense_key}
       TYPESENSE_DATA_DIR: /data
     ports:
-      - "8108:8108"
+      - "${TYPESENSE_HOST_PORT:-9108}:8108"
     volumes:
       - typesense_data:/data
     command: ["--data-dir", "/data", "--api-key", "${TYPESENSE_API_KEY:-runtoai_typesense_key}", "--enable-cors"]

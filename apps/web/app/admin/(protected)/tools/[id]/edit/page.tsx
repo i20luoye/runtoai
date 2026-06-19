@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ManualPublishPanel } from "@/components/catalog/manual-publish-panel";
+import { ManualUnpublishPanel } from "@/components/catalog/manual-unpublish-panel";
 import { PublishQcPanel } from "@/components/catalog/publish-qc-panel";
 import { ToolForm } from "@/components/catalog/tool-form";
 import { ApiError } from "@/lib/api/client";
@@ -44,6 +45,7 @@ export default async function EditToolPage({
   }
 
   const [tool, publishQcReport, categories, tags, currentAdmin] = data;
+  const isPublished = tool.status === "published";
 
   return (
     <div className="grid gap-5">
@@ -59,6 +61,12 @@ export default async function EditToolPage({
         report={publishQcReport}
         currentAdminRole={currentAdmin.role}
       />
+      {isPublished ? (
+        <ManualUnpublishPanel
+          tool={tool}
+          currentAdminRole={currentAdmin.role}
+        />
+      ) : null}
       <ToolForm mode="edit" tool={tool} categories={categories} tags={tags} />
     </div>
   );
