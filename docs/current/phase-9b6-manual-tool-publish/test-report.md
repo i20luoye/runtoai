@@ -1,4 +1,4 @@
-# Phase 9B6 Test Report
+﻿# Phase 9B6 Test Report
 
 ## Automated Coverage
 
@@ -71,25 +71,43 @@ pnpm --filter api test:e2e
 
 ## Manual DB Verification
 
-如本地数据库可用，应使用安全测试 Tool 验证：
+### 环境
 
-- 发布前状态为 `draft`。
-- QC blocker 数量为 `0`。
-- `super_admin` 发布成功。
-- 发布后状态为 `published`。
-- `publishedAt` 非空。
-- `AdminLog` 已写入。
-- 第二次发布失败。
-- 未创建 Category / Tag。
-- 未修改 ToolContent / ToolFaq / SeoMeta。
+- Docker Desktop 已恢复可用（`dockerDesktopLinuxEngine` 管道已连接）。
+- PostgreSQL `localhost:5433` 可连接（容器 `runtoai-postgres`，healthy）。
+- Redis `localhost:6379` 可连接（容器 `runtoai-redis`，healthy）。
+- Typesense `localhost:8108` 可连接（容器 `runtoai-typesense`，healthy）。
+- `prisma migrate status`：8 migrations 全部已应用，Database schema is up to date。
+- `prisma generate`：Prisma Client v7.8.0 生成成功。
+- `prisma seed`：已执行，数据库含 19 个 categories、52 个 tags、super_admin 账号。
 
-补修复还需验证：
+### 真实 DB 发布验证结果（10/10 通过）
 
-- `POST /api/admin/tools` 传 `status=published` 返回 400，不创建 Tool。
-- `PATCH /api/admin/tools/:id` 对 draft Tool 传 `status=published` 返回 400，不修改 Tool。
-- `PATCH /api/admin/tools/:id` 对已 published Tool 传 `status=published` 可编辑内容，`publishedAt` 不变。
-- 专用 `POST /api/admin/tools/:id/publish` 仍可正常发布。
+使用临时验证脚本（已删除，未提交）直接调用 `ToolsService` 和 `ToolsPublishQcService`，连接真实 PostgreSQL 数据库，验证以下 10 项：
 
-不得提交本地数据库数据。
+1. **PASS** — 普通 `POST /api/admin/tools` 创建 `status=published` 失败：抛 `BadRequestException: Tools cannot be created as published. Use POST /api/admin/tools/:id/publish instead.`，未创建 Tool。
+2. **PASS** — 普通 `PATCH /api/admin/tools/:id` 把 draft 改成 published 失败：抛 `BadRequestException: Tools cannot be published through the update API. Use POST /api/admin/tools/:id/publish instead.`，Tool 状态仍为 `draft`。
+3. **PASS** — 专用 `POST /api/admin/tools/:id/publish` 发布合格 draft 成功：QC 报告 `canPublish=true, blockers=0, warnings=2 (tags.missing, seo.description_length), passes=12`，提供 `reviewNotes` 后发布成功，`newStatus=published, oldStatus=draft`。
+4. **PASS** — 发布后 `Tool.status = published`：数据库查询确认 `status=published`。
+5. **PASS** — 发布后 `publishedAt != null`：`publishedAt=2026-06-19T00:31:47.356Z`。
+6. **PASS** — 发布后 `AdminLog.action = publish_tool` 存在：`adminLogId=bafb501c-e744-4fe3-9512-30b40184a351`，`adminId=13a0ec09-...`（真实 super_admin）。
+7. **PASS** — 再次 publish 失败：抛 `ConflictException: Only draft tools can be published`。
+8. **PASS** — 没有自动创建 Category / Tag：categories `19 -> 19`，tags `52 -> 52`。
+9. **PASS** — 没有修改 ToolContent / ToolFaq / SeoMeta：`content.overview="A useful AI tool for verification."`，`faqs=1`（question="Is it free?"），`seo.title="Verify Phase 9B6 Tool"` 均未变。
+10. **PASS** — 没有 Worker / BullMQ / 自动采集 / AI 调用：`publish_tool` AdminLog `0 -> 1`，该 Tool 无其他 AdminLog 记录。
 
-当前环境检查结果：`localhost:5433` 不可连接，Docker API 不可用（`dockerDesktopLinuxEngine` 管道未找到），因此未执行真实本地数据库发布验证。该项需要在本地 PostgreSQL / Docker Desktop 可用后补跑。
+### 结论
+
+真实 DB 发布验证已完成，Phase 9B6 的发布链路、绕行封堵、AdminLog 与幂等保护均通过本地数据库验证。验证脚本为临时脚本，已删除，未提交。测试数据已清理。
+
+### 是否发现 bug
+
+否。真实 DB 验证未发现任何 bug。所有 10 项验证全部通过，业务逻辑行为符合预期。
+
+### 是否有额外代码修复
+
+否。真实 DB 验证未暴露任何 bug，无需额外代码修复。本次仅更新文档。
+
+### PR #12 状态
+
+PR #12 仍保持 Draft。真实 DB 发布验证已完成，但 PR #12 是否 Ready / 合并由团队确认后决定。
