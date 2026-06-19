@@ -23,6 +23,8 @@ import type {
   ToolListItem,
   ToolMutationPayload,
   PublishQcReport,
+  PublishToolPayload,
+  PublishToolResponse,
   ToolStatus,
   ToolSubmissionDetail,
   ToolSubmissionListItem,
@@ -224,6 +226,16 @@ export async function updateTool(id: string, payload: ToolMutationPayload) {
   return requestAdminApi<ToolDetail>(
     `/admin/tools/${id}`,
     jsonRequestInit("PATCH", payload),
+  );
+}
+
+export async function publishAdminTool(
+  id: string,
+  payload: PublishToolPayload,
+) {
+  return requestAdminApi<PublishToolResponse>(
+    `/admin/tools/${id}/publish`,
+    jsonRequestInit("POST", payload),
   );
 }
 

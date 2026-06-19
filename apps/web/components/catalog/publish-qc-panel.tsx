@@ -54,10 +54,11 @@ export function PublishQcPanel({ report }: { report: PublishQcReport }) {
         <div>
           <p className="text-sm font-medium text-primary">发布前 QC 检查</p>
           <h2 className="mt-2 text-xl font-semibold tracking-tight">
-            Tool 草稿只读风险报告
+            Tool 草稿风险报告
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-            本阶段仅提供 QC 检查，不会发布 Tool。发布功能将在后续阶段实现。
+            QC 结果是人工发布的服务端 gate。最终发布仍需 super_admin
+            二次确认，存在 blocker 时后端会拒绝发布。
           </p>
         </div>
         <div
@@ -106,9 +107,14 @@ export function PublishQcPanel({ report }: { report: PublishQcReport }) {
 
       <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
         <div className="flex gap-2">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
           <p>
-            `canPublish` 只是 QC 计算结果，不代表系统已经允许发布。本页面不显示发布按钮，也不会调用发布 API 或修改 Tool.status。
+            `canPublish` 只是 QC 计算结果，不代表系统自动发布。9B6
+            仅开放最小人工发布动作，发布时后端会重新执行 QC 并写入
+            AdminLog。
           </p>
         </div>
       </div>

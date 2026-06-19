@@ -1,8 +1,17 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PricingType, Prisma, ToolStatus } from '@prisma/client';
 
+import type { CurrentAdminPayload } from '../../common/decorators/current-admin.decorator';
 import { PrismaService } from '../../database/prisma.service';
 import { SearchSyncService } from '../search/search-sync.service';
+import { PublishToolDto, PublishToolResponseDto } from './dto/publish-tool.dto';
 import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
 import {
   PaginatedToolListDto,
@@ -12,6 +21,7 @@ import {
 import { CreateToolDto } from './dto/create-tool.dto';
 import { UpdateToolDto } from './dto/update-tool.dto';
 import { toToolDetail, toToolListItem } from './mappers/tool.mapper';
+import { ToolsPublishQcService } from './tools-publish-qc.service';
 
 const toolInclude = {
   categories: {
@@ -35,6 +45,7 @@ export class ToolsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly searchSyncService: SearchSyncService,
+    private readonly toolsPublishQcService: ToolsPublishQcService,
   ) {}
 
   async findPublishedTools(query: ToolQueryDto): Promise<PaginatedToolListDto> {
@@ -108,6 +119,12 @@ export class ToolsService {
   }
 
   async createAdminTool(dto: CreateToolDto): Promise<ToolDetailDto> {
+    if (dto.status === ToolStatus.published) {
+      throw new BadRequestException(
+        'Tools cannot be created as published. Use POST /api/admin/tools/:id/publish instead.',
+      );
+    }
+
     const status = dto.status ?? ToolStatus.draft;
     const tool = await this.prisma.tool.create({
       data: {
@@ -119,7 +136,6 @@ export class ToolsService {
         logoUrl: dto.logoUrl,
         status,
         pricingType: dto.pricingType ?? PricingType.unknown,
-        publishedAt: status === ToolStatus.published ? new Date() : undefined,
         categories: this.createCategoryRelations(dto.categoryIds),
         tags: this.createTagRelations(dto.tagIds),
         content: dto.content
@@ -141,6 +157,23 @@ export class ToolsService {
     id: string,
     dto: UpdateToolDto,
   ): Promise<ToolDetailDto> {
+    if (dto.status === ToolStatus.published) {
+      const existing = await this.prisma.tool.findUnique({
+        where: { id },
+        select: { status: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Tool not found');
+      }
+
+      if (existing.status !== ToolStatus.published) {
+        throw new BadRequestException(
+          'Tools cannot be published through the update API. Use POST /api/admin/tools/:id/publish instead.',
+        );
+      }
+    }
+
     const status = dto.status;
     const tool = await this.prisma.tool.update({
       where: { id },
@@ -153,12 +186,6 @@ export class ToolsService {
         logoUrl: dto.logoUrl,
         status,
         pricingType: dto.pricingType,
-        publishedAt:
-          status === ToolStatus.published
-            ? new Date()
-            : status
-              ? null
-              : undefined,
         categories: this.replaceCategoryRelations(dto.categoryIds),
         tags: this.replaceTagRelations(dto.tagIds),
         content: dto.content
@@ -189,6 +216,91 @@ export class ToolsService {
     await this.syncSearchIndex(tool);
 
     return toToolDetail(tool);
+  }
+
+  async publishAdminTool(
+    id: string,
+    dto: PublishToolDto,
+    admin: CurrentAdminPayload,
+  ): Promise<PublishToolResponseDto> {
+    if (admin.role !== 'super_admin') {
+      throw new ForbiddenException('Only super_admin can publish tools');
+    }
+
+    if (dto.confirm !== true) {
+      throw new BadRequestException('Manual publish confirmation is required');
+    }
+
+    const tool = await this.prisma.tool.findUnique({
+      where: { id },
+      include: toolInclude,
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    if (tool.status !== ToolStatus.draft) {
+      throw new ConflictException('Only draft tools can be published');
+    }
+
+    const publishQcReport =
+      await this.toolsPublishQcService.getPublishQcReport(id);
+
+    if (publishQcReport.blockerCount > 0) {
+      throw new BadRequestException(
+        'Publish QC blockers must be resolved before publishing',
+      );
+    }
+
+    const reviewNotes = dto.reviewNotes?.trim() ?? '';
+
+    if (publishQcReport.warningCount > 0 && !reviewNotes) {
+      throw new BadRequestException(
+        'Review notes are required when publish QC has warnings',
+      );
+    }
+
+    const publishedAt = new Date();
+    const updatedTool = await this.prisma.$transaction(async (tx) => {
+      const publishedTool = await tx.tool.update({
+        where: { id },
+        data: {
+          status: ToolStatus.published,
+          publishedAt,
+        },
+        include: toolInclude,
+      });
+
+      await tx.adminLog.create({
+        data: {
+          adminId: admin.id,
+          action: 'publish_tool',
+          entityType: 'tool',
+          entityId: id,
+          metadata: {
+            oldStatus: ToolStatus.draft,
+            newStatus: ToolStatus.published,
+            publishedAt: publishedAt.toISOString(),
+            blockerCount: publishQcReport.blockerCount,
+            warningCount: publishQcReport.warningCount,
+            reviewNotes: reviewNotes || null,
+          },
+        },
+      });
+
+      return publishedTool;
+    });
+
+    await this.syncSearchIndex(updatedTool);
+
+    return {
+      toolId: updatedTool.id,
+      oldStatus: 'draft',
+      newStatus: 'published',
+      publishedAt:
+        updatedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
+    };
   }
 
   private async syncSearchIndex(

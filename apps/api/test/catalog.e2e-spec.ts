@@ -13,6 +13,22 @@ type WrappedBody<T> = {
   data: T;
 };
 
+type PublishToolUpdateArgs = {
+  where: { id: string };
+  data: {
+    status: string;
+    publishedAt: Date;
+  };
+};
+
+type PublishAdminLogCreateArgs = {
+  data: {
+    action: string;
+    entityType: string;
+    entityId: string;
+  };
+};
+
 const categoryRecord = {
   id: 'category-1',
   name: 'AI Writing',
@@ -48,6 +64,13 @@ const editorRecord = {
   id: 'admin-2',
   email: 'editor@runtoai.cn',
   role: 'editor',
+};
+
+const adminRoleRecord = {
+  ...adminRecord,
+  id: 'admin-4',
+  email: 'admin@runtoai.cn',
+  role: 'admin',
 };
 
 const viewerRecord = {
@@ -97,6 +120,20 @@ const toolRecord = {
     ogTitle: null,
     ogDescription: null,
     ogImage: null,
+  },
+};
+
+const draftToolRecord = {
+  ...toolRecord,
+  id: 'draft-tool-1',
+  slug: 'draft-run-writer',
+  status: 'draft',
+  publishedAt: null,
+  seoMeta: {
+    ...toolRecord.seoMeta,
+    title: 'Run Writer - AI writing tool - RunToAI',
+    description:
+      'Run Writer helps content teams draft, rewrite, and polish marketing copy with a practical AI workflow.',
   },
 };
 
@@ -181,6 +218,7 @@ const toolCreateMock = jest
 const toolUpdateMock = jest
   .fn()
   .mockResolvedValue({ ...toolRecord, status: 'published' });
+const adminLogCreateMock = jest.fn().mockResolvedValue({ id: 'admin-log-1' });
 const geoPageFindManyMock = jest.fn().mockResolvedValue([geoPageRecord]);
 const geoPageFindFirstMock = jest.fn().mockResolvedValue(geoPageRecord);
 const geoPageFindUniqueMock = jest.fn().mockResolvedValue(geoPageRecord);
@@ -241,6 +279,9 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       count: toolCountMock,
       create: toolCreateMock,
       update: toolUpdateMock,
+    },
+    adminLog: {
+      create: adminLogCreateMock,
     },
     geoPage: {
       findMany: geoPageFindManyMock,
@@ -304,6 +345,14 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     adminFindUniqueMock
       .mockResolvedValueOnce(editorRecord)
       .mockResolvedValueOnce(editorRecord);
+
+    return loginAdmin();
+  }
+
+  async function loginAdminRole() {
+    adminFindUniqueMock
+      .mockResolvedValueOnce(adminRoleRecord)
+      .mockResolvedValueOnce(adminRoleRecord);
 
     return loginAdmin();
   }
@@ -760,6 +809,117 @@ describe('Catalog and admin tool APIs (e2e)', () => {
     expect(toolUpdateMock).not.toHaveBeenCalled();
   });
 
+  it('POST /api/admin/tools/:id/publish rejects requests without an admin token', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .send({ confirm: true })
+      .expect(401);
+  });
+
+  it('POST /api/admin/tools/:id/publish rejects editor role access', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .send({ confirm: true })
+      .expect(403);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/publish publishes a valid draft for super_admin', async () => {
+    const publishedAt = new Date('2026-06-18T00:00:00.000Z');
+    toolFindUniqueMock
+      .mockResolvedValueOnce(draftToolRecord)
+      .mockResolvedValueOnce(draftToolRecord);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      toolId: string;
+      oldStatus: string;
+      newStatus: string;
+      publishedAt: string;
+    }>;
+
+    expect(body.data).toEqual({
+      toolId: 'draft-tool-1',
+      oldStatus: 'draft',
+      newStatus: 'published',
+      publishedAt: publishedAt.toISOString(),
+    });
+    const updateCall = toolUpdateMock.mock.lastCall as
+      | [PublishToolUpdateArgs]
+      | undefined;
+    const logCall = adminLogCreateMock.mock.lastCall as
+      | [PublishAdminLogCreateArgs]
+      | undefined;
+
+    expect(updateCall?.[0].where).toEqual({ id: 'draft-tool-1' });
+    expect(updateCall?.[0].data.status).toBe('published');
+    expect(updateCall?.[0].data.publishedAt).toBeInstanceOf(Date);
+    expect(logCall?.[0].data).toEqual(
+      expect.objectContaining({
+        action: 'publish_tool',
+        entityType: 'tool',
+        entityId: 'draft-tool-1',
+      }),
+    );
+    expect(typesenseUpsertDocumentMock).toHaveBeenCalledWith(
+      'tools',
+      expect.objectContaining({
+        id: 'draft-tool-1',
+        status: 'published',
+      }),
+    );
+  });
+
+  it('POST /api/admin/tools/:id/publish blocks drafts with QC blockers', async () => {
+    const blockedDraft = {
+      ...draftToolRecord,
+      websiteUrl: '',
+    };
+    toolFindUniqueMock
+      .mockResolvedValueOnce(blockedDraft)
+      .mockResolvedValueOnce(blockedDraft);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/publish rejects repeated publish attempts', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(409);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
   it('POST /api/admin/tools creates a tool through the admin API', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/admin/tools')
@@ -903,5 +1063,228 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       }),
     );
     expect(body.data.name).toBe('Content Writing');
+  });
+
+  it('POST /api/admin/tools rejects status=published on create (publish bypass prevention)', async () => {
+    await request(app.getHttpServer())
+      .post('/api/admin/tools')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        name: 'Bypass Tool',
+        slug: 'bypass-tool',
+        tagline: 'Try to publish on create',
+        websiteUrl: 'https://example.com/bypass',
+        pricingType: 'freemium',
+        status: 'published',
+        categoryIds: ['category-1'],
+      })
+      .expect(400);
+
+    expect(toolCreateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for super_admin on a draft tool (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for editor on a draft tool (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginEditor()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for admin role on a draft tool (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginAdminRole()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for pending_review tools (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'pending_review',
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for rejected tools (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'rejected',
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id rejects status=published for archived tools (publish bypass prevention)', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'archived',
+    });
+
+    await request(app.getHttpServer())
+      .patch('/api/admin/tools/draft-tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'published',
+      })
+      .expect(400);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+  });
+
+  it('PATCH /api/admin/tools/:id allows status=published on an already published tool for content edits', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'published',
+    });
+    toolUpdateMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'published',
+      tagline: 'Updated tagline for published tool',
+    });
+
+    const response = await request(app.getHttpServer())
+      .patch('/api/admin/tools/tool-1')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({
+        status: 'published',
+        tagline: 'Updated tagline for published tool',
+      })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      status: string;
+      tagline: string;
+    }>;
+
+    expect(toolUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'tool-1' },
+      }),
+    );
+    expect(body.data.status).toBe('published');
+    expect(body.data.tagline).toBe('Updated tagline for published tool');
+
+    const updateCall = toolUpdateMock.mock.lastCall as
+      | [{ data: { publishedAt?: Date } }]
+      | undefined;
+
+    expect(updateCall?.[0].data.publishedAt).toBeUndefined();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/admin/tools/:id/publish (dedicated publish API) still successfully publishes a compliant draft tool', async () => {
+    const publishedAt = new Date('2026-06-19T00:00:00.000Z');
+    toolFindUniqueMock
+      .mockResolvedValueOnce(draftToolRecord)
+      .mockResolvedValueOnce(draftToolRecord);
+    toolFindFirstMock.mockResolvedValueOnce(null);
+    toolUpdateMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(200);
+    const body = response.body as unknown as WrappedBody<{
+      toolId: string;
+      newStatus: string;
+      publishedAt: string;
+    }>;
+
+    expect(body.data.toolId).toBe('draft-tool-1');
+    expect(body.data.newStatus).toBe('published');
+    expect(body.data.publishedAt).toBe(publishedAt.toISOString());
+
+    const updateCall = toolUpdateMock.mock.lastCall as
+      | [PublishToolUpdateArgs]
+      | undefined;
+    const logCall = adminLogCreateMock.mock.lastCall as
+      | [PublishAdminLogCreateArgs]
+      | undefined;
+
+    expect(updateCall?.[0].data.status).toBe('published');
+    expect(updateCall?.[0].data.publishedAt).toBeInstanceOf(Date);
+    expect(logCall?.[0].data).toEqual(
+      expect.objectContaining({
+        action: 'publish_tool',
+        entityType: 'tool',
+        entityId: 'draft-tool-1',
+      }),
+    );
+  });
+
+  it('POST /api/admin/tools/:id/publish rejects repeated publish attempts with 409', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...draftToolRecord,
+      status: 'published',
+      publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+    });
+
+    await request(app.getHttpServer())
+      .post('/api/admin/tools/draft-tool-1/publish')
+      .set('Authorization', `Bearer ${await loginAdmin()}`)
+      .send({ confirm: true })
+      .expect(409);
+
+    expect(toolUpdateMock).not.toHaveBeenCalled();
+    expect(adminLogCreateMock).not.toHaveBeenCalled();
   });
 });

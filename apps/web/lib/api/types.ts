@@ -33,6 +33,8 @@ export type {
   PublishQcItem,
   PublishQcReport,
   PublishQcSeverity,
+  PublishToolPayload,
+  PublishToolResponse,
   SeoMeta,
   TagDetail,
   TagItem,

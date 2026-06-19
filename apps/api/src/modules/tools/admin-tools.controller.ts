@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -18,9 +19,12 @@ import {
 } from '@nestjs/swagger';
 
 import { AdminAuthGuard } from '../../common/guards/admin-auth.guard';
+import { CurrentAdmin } from '../../common/decorators/current-admin.decorator';
+import type { CurrentAdminPayload } from '../../common/decorators/current-admin.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { CreateToolDto } from './dto/create-tool.dto';
+import { PublishToolDto, PublishToolResponseDto } from './dto/publish-tool.dto';
 import { PublishQcReportDto } from './dto/tool-publish-qc.dto';
 import { AdminToolQueryDto } from './dto/tool-query.dto';
 import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
@@ -55,6 +59,19 @@ export class AdminToolsController {
   @ApiOkResponse({ type: PublishQcReportDto })
   getPublishQcReport(@Param('id') id: string): Promise<PublishQcReportDto> {
     return this.toolsPublishQcService.getPublishQcReport(id);
+  }
+
+  @Post(':id/publish')
+  @HttpCode(200)
+  @Roles('super_admin')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: PublishToolResponseDto })
+  publishAdminTool(
+    @Param('id') id: string,
+    @Body() dto: PublishToolDto,
+    @CurrentAdmin() admin: CurrentAdminPayload,
+  ): Promise<PublishToolResponseDto> {
+    return this.toolsService.publishAdminTool(id, dto, admin);
   }
 
   @Get(':id')
