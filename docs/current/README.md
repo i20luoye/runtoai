@@ -5,7 +5,30 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B8A 已完成：最小 published edit review 标记实现。新增 Tool.reviewRequired / lastEditedAfterPublishAt / lastReviewedAt，published Tool 编辑后自动标记待复核，admin/super_admin 可 mark-reviewed。本阶段不做 revision/versioning/Worker/BullMQ/自动采集/自动发布/自动下线。
+- Current stage: Phase 9B8A.5 已完成：published edit review 验收与操作手册补齐。本阶段仅做文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+## Current Phase 9B8A.5 Status
+
+Phase 9B8A.5 已完成：published edit review 验收与操作手册补齐。本阶段仅做文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+Phase 9B8A.5 includes:
+
+- 已补齐管理员操作手册 (admin-operation-guide.md)。
+- 已补齐验收清单 (acceptance-checklist.md)。
+- 已补齐回归清单 (regression-checklist.md)。
+- 已补齐 migration 上线注意事项 (migration-rollout-notes.md)。
+- 已补齐故障处理说明 (failure-handling-guide.md)。
+- 本阶段只做文档。
+
+Implementation documents:
+
+- `docs/current/phase-9b8a-5-published-edit-review-sop/README.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/admin-operation-guide.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/acceptance-checklist.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/regression-checklist.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/migration-rollout-notes.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/failure-handling-guide.md`
+- `docs/current/phase-9b8a-5-published-edit-review-sop/phase-9b8a-5-conclusion.md`
 
 ## Current Phase 9B8A Status
 
