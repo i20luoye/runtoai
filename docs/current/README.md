@@ -39,6 +39,21 @@ Implementation documents:
 - `docs/current/phase-9b6-manual-tool-publish/manual-publish-guide.md`
 - `docs/current/phase-9b6-manual-tool-publish/test-report.md`
 
+## Current Phase 9B6.5 Status
+
+Phase 9B6.5 已完成设计：审计 Tool 发布后的前台可见性、搜索索引、Sitemap、llms.txt、GEO、缓存、AdminLog、失败补偿和后续同步策略。本阶段仅做设计，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集。
+
+Phase 9B6.5 only adds design documents. It does not modify code, APIs, database schemas, migrations, Tool publish logic, search sync code, sitemap code, llms code, or frontend functionality. It does not implement Worker/BullMQ/QueueModule, automatic crawling, AI calls, or automatic collection.
+
+Design documents:
+
+- `docs/current/phase-9b6-5-post-publish-impact-design/README.md`
+- `docs/current/phase-9b6-5-post-publish-impact-design/current-behavior-audit.md`
+- `docs/current/phase-9b6-5-post-publish-impact-design/post-publish-impact-map.md`
+- `docs/current/phase-9b6-5-post-publish-impact-design/sync-gap-analysis.md`
+- `docs/current/phase-9b6-5-post-publish-impact-design/next-phase-recommendation.md`
+- `docs/current/phase-9b6-5-post-publish-impact-design/phase-9b6-5-conclusion.md`
+
 ## Current Phase 9B5 Status
 
 Phase 9B5 已完成设计：明确 Tool 草稿在 publish QC 无 blocker 后，仍需经人工二次确认与权限校验才可发布；所有发布动作必须审计。该阶段仅做设计，未开发发布 API，未改变 Tool.status，未自动发布。
