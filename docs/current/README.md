@@ -5,7 +5,34 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B7.5 已完成：发布 / 下架闭环验收清单与管理员操作手册。本阶段仅做文档，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+- Current stage: Phase 9B8 已完成设计：已发布工具编辑后的 QC / 再审核机制设计。本阶段仅做设计，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+## Current Phase 9B8 Status
+
+Phase 9B8 已完成设计：已发布工具编辑后的 QC / 再审核机制设计。本阶段仅做设计，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+Phase 9B8 includes:
+
+- 已审计 published Tool 当前编辑行为与缺陷（current-behavior-audit.md）。
+- 已分析管理员直接编辑已发布工具的 12 项质量与安全风险（risk-analysis.md）。
+- 已设计并对比 A/B/C 三种状态流转方案的优劣（state-flow-options.md）。
+- 已规划短期、中期与长期的演进路线，推荐在中期引入最小标记字段，长期做版本草稿隔离（recommended-design.md）。
+- 已起草未来的后端 API 接口规范与角色权限矩阵（api-design-draft.md）。
+- 已起草管理后台前端交互原型与警示通知规范（admin-ui-flow-draft.md）。
+- 已整理未来实现时的验收标准与测试回归保障（acceptance-criteria.md）。
+- 明确本阶段只做设计，不写入任何业务或数据库代码（phase-9b8-conclusion.md）。
+
+Implementation documents:
+
+- `docs/current/phase-9b8-published-edit-review-design/README.md`
+- `docs/current/phase-9b8-published-edit-review-design/current-behavior-audit.md`
+- `docs/current/phase-9b8-published-edit-review-design/risk-analysis.md`
+- `docs/current/phase-9b8-published-edit-review-design/state-flow-options.md`
+- `docs/current/phase-9b8-published-edit-review-design/recommended-design.md`
+- `docs/current/phase-9b8-published-edit-review-design/api-design-draft.md`
+- `docs/current/phase-9b8-published-edit-review-design/admin-ui-flow-draft.md`
+- `docs/current/phase-9b8-published-edit-review-design/acceptance-criteria.md`
+- `docs/current/phase-9b8-published-edit-review-design/phase-9b8-conclusion.md`
 
 ## Current Phase 9B7.5 Status
 
