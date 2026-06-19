@@ -5,7 +5,32 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B8 已完成设计：已发布工具编辑后的 QC / 再审核机制设计。本阶段仅做设计，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+- Current stage: Phase 9B8A-Decision 已完成：published edit review 字段 / migration 方案选择。本阶段仅做决策文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+## Current Phase 9B8A-Decision Status
+
+Phase 9B8A-Decision 已完成：published edit review 字段 / migration 方案选择。本阶段仅做决策文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+Phase 9B8A-Decision includes:
+
+- 已比较并深入论证 AdminLog 动态日志聚合方案的优缺点（option-a-adminlog-aggregation.md）。
+- 已详细规划 3 个最小数据库字段的语义与操作生命周期更新逻辑（option-b-minimal-fields.md）。
+- 已输出多维度对比矩阵，指明两套设计在实现难度、查询性能、测试保障与长期演进等层面的差异（comparison-matrix.md）。
+- 给出明确的架构设计决策推荐，推荐采用最小字段方案（recommended-decision.md）。
+- 遵循标准格式编写了 proposed ADR（phase-9b8a-decision-adr.md）。
+- 划定了下一步（Phase 9B8A 落地实现）的最小开发范围与开发红线限制（next-implementation-scope.md）。
+- 明确本阶段只做决策，不提交任何业务或 Schema 代码（phase-9b8a-decision-conclusion.md）。
+
+Implementation documents:
+
+- `docs/current/phase-9b8a-published-edit-review-decision/README.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/option-a-adminlog-aggregation.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/option-b-minimal-fields.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/comparison-matrix.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/recommended-decision.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/phase-9b8a-decision-adr.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/next-implementation-scope.md`
+- `docs/current/phase-9b8a-published-edit-review-decision/phase-9b8a-decision-conclusion.md`
 
 ## Current Phase 9B8 Status
 
