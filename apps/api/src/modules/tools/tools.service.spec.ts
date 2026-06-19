@@ -101,6 +101,8 @@ describe('ToolsService manual publish', () => {
   const toolFindUnique = jest.fn();
   const toolUpdate = jest.fn();
   const adminLogCreate = jest.fn();
+  const adminLogFindUnique = jest.fn();
+  const adminLogUpdate = jest.fn();
   const categoryCreate = jest.fn();
   const tagCreate = jest.fn();
   const toolContentUpdate = jest.fn();
@@ -110,6 +112,11 @@ describe('ToolsService manual publish', () => {
   const prisma = {
     tool: {
       findUnique: toolFindUnique,
+    },
+    adminLog: {
+      create: adminLogCreate,
+      findUnique: adminLogFindUnique,
+      update: adminLogUpdate,
     },
     category: {
       create: categoryCreate,
@@ -130,6 +137,7 @@ describe('ToolsService manual publish', () => {
   };
   const searchSyncService = {
     syncTool: jest.fn(),
+    syncToolStrict: jest.fn(),
   };
   const publishQcService = {
     getPublishQcReport: jest.fn(),
@@ -156,6 +164,11 @@ describe('ToolsService manual publish', () => {
       status: ToolStatus.published,
       publishedAt: new Date('2026-06-18T00:00:00.000Z'),
     });
+    adminLogCreate.mockResolvedValue({ id: 'log-publish-1' });
+    adminLogFindUnique.mockResolvedValue({
+      metadata: { searchSyncStatus: 'pending' },
+    });
+    adminLogUpdate.mockResolvedValue(undefined);
     publishQcService.getPublishQcReport.mockResolvedValue(cleanReport);
     service = new ToolsService(
       prisma as never,
@@ -200,11 +213,23 @@ describe('ToolsService manual publish', () => {
         newStatus: 'published',
         blockerCount: 0,
         warningCount: 0,
+        searchSyncStatus: 'pending',
       }),
     );
-    expect(searchSyncService.syncTool).toHaveBeenCalledWith(
+    expect(searchSyncService.syncToolStrict).toHaveBeenCalledWith(
       expect.objectContaining({ status: ToolStatus.published }),
     );
+    // AdminLog should be updated with final searchSyncStatus=synced
+    const logUpdateCall = adminLogUpdate.mock.lastCall as
+      | [
+          {
+            where: { id: string };
+            data: { metadata: { searchSyncStatus: string } };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].where.id).toBe('log-publish-1');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('synced');
   });
 
   it('rejects non-super_admin users', async () => {
@@ -304,6 +329,46 @@ describe('ToolsService manual publish', () => {
     expect(categoryCreate).not.toHaveBeenCalled();
     expect(tagCreate).not.toHaveBeenCalled();
   });
+
+  it('returns searchSyncStatus=failed and does not roll back when publish sync fails', async () => {
+    const syncError = new Error('Typesense upsert failed');
+    searchSyncService.syncToolStrict.mockRejectedValueOnce(syncError);
+
+    const result = await service.publishAdminTool(
+      'tool-1',
+      { confirm: true },
+      currentAdmin,
+    );
+
+    expect(result.searchSyncStatus).toBe('failed');
+    expect(result.searchSyncError).toBe('Typesense upsert failed');
+    expect(result.newStatus).toBe('published');
+    expect(toolUpdate).toHaveBeenCalled();
+    expect(adminLogCreate).toHaveBeenCalled();
+  });
+
+  it('persists searchSyncStatus=failed to AdminLog metadata when publish sync fails', async () => {
+    const syncError = new Error('Typesense upsert failed');
+    searchSyncService.syncToolStrict.mockRejectedValueOnce(syncError);
+
+    await service.publishAdminTool('tool-1', { confirm: true }, currentAdmin);
+
+    const logUpdateCall = adminLogUpdate.mock.lastCall as
+      | [
+          {
+            where: { id: string };
+            data: {
+              metadata: { searchSyncStatus: string; searchSyncError?: string };
+            };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].where.id).toBe('log-publish-1');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('failed');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncError).toBe(
+      'Typesense upsert failed',
+    );
+  });
 });
 
 describe('ToolsService create/update publish bypass prevention', () => {
@@ -325,6 +390,7 @@ describe('ToolsService create/update publish bypass prevention', () => {
   };
   const searchSyncService = {
     syncTool: jest.fn(),
+    syncToolStrict: jest.fn(),
   };
   const publishQcService = {
     getPublishQcReport: jest.fn(),
@@ -623,6 +689,8 @@ describe('ToolsService manual unpublish', () => {
   const toolFindUnique = jest.fn();
   const toolUpdate = jest.fn();
   const adminLogCreate = jest.fn();
+  const adminLogFindUnique = jest.fn();
+  const adminLogUpdate = jest.fn();
   const transaction = jest.fn();
   const prisma = {
     tool: {
@@ -630,11 +698,14 @@ describe('ToolsService manual unpublish', () => {
     },
     adminLog: {
       create: adminLogCreate,
+      findUnique: adminLogFindUnique,
+      update: adminLogUpdate,
     },
     $transaction: transaction,
   };
   const searchSyncService = {
     syncTool: jest.fn(),
+    syncToolStrict: jest.fn(),
   };
   const publishQcService = {
     getPublishQcReport: jest.fn(),
@@ -661,6 +732,11 @@ describe('ToolsService manual unpublish', () => {
       status: ToolStatus.archived,
       publishedAt: null,
     });
+    adminLogCreate.mockResolvedValue({ id: 'log-unpublish-1' });
+    adminLogFindUnique.mockResolvedValue({
+      metadata: { searchSyncStatus: 'pending' },
+    });
+    adminLogUpdate.mockResolvedValue(undefined);
     service = new ToolsService(
       prisma as never,
       searchSyncService as never,
@@ -707,14 +783,26 @@ describe('ToolsService manual unpublish', () => {
         newStatus: 'archived',
         oldPublishedAt: '2026-06-18T00:00:00.000Z',
         reviewNotes,
+        searchSyncStatus: 'pending',
       }),
     );
     expect(logCall?.[0].data.metadata.unpublishedAt).toEqual(
       expect.any(String),
     );
-    expect(searchSyncService.syncTool).toHaveBeenCalledWith(
+    expect(searchSyncService.syncToolStrict).toHaveBeenCalledWith(
       expect.objectContaining({ status: ToolStatus.archived }),
     );
+    // AdminLog should be updated with final searchSyncStatus=synced
+    const logUpdateCall = adminLogUpdate.mock.lastCall as
+      | [
+          {
+            where: { id: string };
+            data: { metadata: { searchSyncStatus: string } };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].where.id).toBe('log-unpublish-1');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('synced');
   });
 
   it('rejects non-super_admin users', async () => {
@@ -859,7 +947,7 @@ describe('ToolsService manual unpublish', () => {
 
   it('returns searchSyncStatus=failed and does not roll back when sync fails', async () => {
     const syncError = new Error('Typesense connection refused');
-    searchSyncService.syncTool.mockRejectedValueOnce(syncError);
+    searchSyncService.syncToolStrict.mockRejectedValueOnce(syncError);
 
     const result = await service.unpublishAdminTool(
       'tool-1',
@@ -872,6 +960,22 @@ describe('ToolsService manual unpublish', () => {
     expect(result.newStatus).toBe('archived');
     expect(toolUpdate).toHaveBeenCalled();
     expect(adminLogCreate).toHaveBeenCalled();
+    // AdminLog should be updated with searchSyncStatus=failed
+    const logUpdateCall = adminLogUpdate.mock.lastCall as
+      | [
+          {
+            where: { id: string };
+            data: {
+              metadata: { searchSyncStatus: string; searchSyncError?: string };
+            };
+          },
+        ]
+      | undefined;
+    expect(logUpdateCall?.[0].where.id).toBe('log-unpublish-1');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncStatus).toBe('failed');
+    expect(logUpdateCall?.[0].data.metadata.searchSyncError).toBe(
+      'Typesense connection refused',
+    );
   });
 
   it('sets publishedAt to null in the update data', async () => {

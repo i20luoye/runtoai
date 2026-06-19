@@ -278,44 +278,48 @@ export class ToolsService {
     }
 
     const publishedAt = new Date();
-    const updatedTool = await this.prisma.$transaction(async (tx) => {
-      const publishedTool = await tx.tool.update({
-        where: { id },
-        data: {
-          status: ToolStatus.published,
-          publishedAt,
-        },
-        include: toolInclude,
-      });
-
-      await tx.adminLog.create({
-        data: {
-          adminId: admin.id,
-          action: 'publish_tool',
-          entityType: 'tool',
-          entityId: id,
-          metadata: {
-            oldStatus: ToolStatus.draft,
-            newStatus: ToolStatus.published,
-            publishedAt: publishedAt.toISOString(),
-            blockerCount: publishQcReport.blockerCount,
-            warningCount: publishQcReport.warningCount,
-            reviewNotes: reviewNotes || null,
+    const { tool: publishedTool, logId } = await this.prisma.$transaction(
+      async (tx) => {
+        const publishedTool = await tx.tool.update({
+          where: { id },
+          data: {
+            status: ToolStatus.published,
+            publishedAt,
           },
-        },
-      });
+          include: toolInclude,
+        });
 
-      return publishedTool;
-    });
+        const log = await tx.adminLog.create({
+          data: {
+            adminId: admin.id,
+            action: 'publish_tool',
+            entityType: 'tool',
+            entityId: id,
+            metadata: {
+              oldStatus: ToolStatus.draft,
+              newStatus: ToolStatus.published,
+              publishedAt: publishedAt.toISOString(),
+              blockerCount: publishQcReport.blockerCount,
+              warningCount: publishQcReport.warningCount,
+              reviewNotes: reviewNotes || null,
+              searchSyncStatus: 'pending',
+            },
+          },
+        });
 
-    const syncResult = await this.syncSearchIndex(updatedTool);
+        return { tool: publishedTool, logId: log.id };
+      },
+    );
+
+    const syncResult = await this.syncSearchIndex(publishedTool);
+    await this.persistSearchSyncStatus(logId, syncResult);
 
     return {
-      toolId: updatedTool.id,
+      toolId: publishedTool.id,
       oldStatus: 'draft',
       newStatus: 'published',
       publishedAt:
-        updatedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
+        publishedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
       searchSyncStatus: syncResult.status,
       ...(syncResult.errorMessage
         ? { searchSyncError: syncResult.errorMessage }
@@ -361,39 +365,43 @@ export class ToolsService {
 
     const oldPublishedAt = tool.publishedAt;
     const unpublishedAt = new Date();
-    const updatedTool = await this.prisma.$transaction(async (tx) => {
-      const archivedTool = await tx.tool.update({
-        where: { id },
-        data: {
-          status: ToolStatus.archived,
-          publishedAt: null,
-        },
-        include: toolInclude,
-      });
-
-      await tx.adminLog.create({
-        data: {
-          adminId: admin.id,
-          action: 'unpublish_tool',
-          entityType: 'tool',
-          entityId: id,
-          metadata: {
-            oldStatus: ToolStatus.published,
-            newStatus: ToolStatus.archived,
-            oldPublishedAt: oldPublishedAt?.toISOString() ?? null,
-            unpublishedAt: unpublishedAt.toISOString(),
-            reviewNotes,
+    const { tool: archivedTool, logId } = await this.prisma.$transaction(
+      async (tx) => {
+        const archivedTool = await tx.tool.update({
+          where: { id },
+          data: {
+            status: ToolStatus.archived,
+            publishedAt: null,
           },
-        },
-      });
+          include: toolInclude,
+        });
 
-      return archivedTool;
-    });
+        const log = await tx.adminLog.create({
+          data: {
+            adminId: admin.id,
+            action: 'unpublish_tool',
+            entityType: 'tool',
+            entityId: id,
+            metadata: {
+              oldStatus: ToolStatus.published,
+              newStatus: ToolStatus.archived,
+              oldPublishedAt: oldPublishedAt?.toISOString() ?? null,
+              unpublishedAt: unpublishedAt.toISOString(),
+              reviewNotes,
+              searchSyncStatus: 'pending',
+            },
+          },
+        });
 
-    const syncResult = await this.syncSearchIndex(updatedTool);
+        return { tool: archivedTool, logId: log.id };
+      },
+    );
+
+    const syncResult = await this.syncSearchIndex(archivedTool);
+    await this.persistSearchSyncStatus(logId, syncResult);
 
     return {
-      toolId: updatedTool.id,
+      toolId: archivedTool.id,
       oldStatus: 'published',
       newStatus: 'archived',
       unpublishedAt: unpublishedAt.toISOString(),
@@ -410,15 +418,75 @@ export class ToolsService {
     }>,
   ): Promise<{ status: 'synced' | 'failed'; errorMessage?: string }> {
     try {
-      await this.searchSyncService.syncTool(tool);
+      await this.searchSyncService.syncToolStrict(tool);
       return { status: 'synced' };
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = this.extractSearchSyncErrorMessage(error);
       this.logger.warn(
         `Tool search index sync failed for ${tool.id}: ${errorMessage}`,
       );
       return { status: 'failed', errorMessage };
+    }
+  }
+
+  /**
+   * Extracts a human-readable error message from a search sync failure.
+   * The Typesense client may throw errors with empty `message` but non-empty
+   * `code` (e.g. ECONNREFUSED) or `name` properties.
+   */
+  private extractSearchSyncErrorMessage(error: unknown): string {
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+    if (error && typeof error === 'object') {
+      const code = (error as { code?: string }).code;
+      if (code) {
+        return code;
+      }
+      const name = (error as { name?: string }).name;
+      if (name && name !== 'Error') {
+        return name;
+      }
+    }
+    return String(error);
+  }
+
+  /**
+   * Updates an AdminLog's metadata with the final searchSyncStatus.
+   * Uses 方案 A: AdminLog is created with searchSyncStatus='pending' in the
+   * transaction, then updated after search sync completes.
+   * Failures to update the log are warned but do not roll back the operation.
+   */
+  private async persistSearchSyncStatus(
+    logId: string,
+    syncResult: { status: 'synced' | 'failed'; errorMessage?: string },
+  ): Promise<void> {
+    try {
+      const existing = await this.prisma.adminLog.findUnique({
+        where: { id: logId },
+        select: { metadata: true },
+      });
+      if (!existing) {
+        return;
+      }
+      const metadata =
+        (existing.metadata as Record<string, unknown> | null) ?? {};
+      await this.prisma.adminLog.update({
+        where: { id: logId },
+        data: {
+          metadata: {
+            ...metadata,
+            searchSyncStatus: syncResult.status,
+            ...(syncResult.errorMessage
+              ? { searchSyncError: syncResult.errorMessage }
+              : {}),
+          },
+        },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to persist searchSyncStatus to AdminLog ${logId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
