@@ -5,7 +5,31 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B8A.5 已完成：published edit review 验收与操作手册补齐。本阶段仅做文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+- Current stage: Phase 9B-Total-Acceptance 已完成：Phase 9B 发布 / 下架 / 已发布编辑复核 / 搜索同步 / migration / 权限 / 文档一致性总验收。本阶段只做验收与文档报告，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 9B8B。
+
+## Current Phase 9B-Total-Acceptance Status
+
+Phase 9B-Total-Acceptance 已完成：Phase 9B 发布 / 下架 / 已发布编辑复核 / 搜索同步 / migration / 权限 / 文档一致性总验收。本阶段只做验收与文档报告，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 9B8B。
+
+Phase 9B-Total-Acceptance includes:
+
+- 总验收目标：对 Phase 9B6 到 Phase 9B8A.5 期间开发的所有功能模块进行整体审计和主干健康检查。
+- 验收范围：手动发布/下架闭环、编辑自动打标、主管复核机制、只读 QC 绕过校验、Typesense 同步与可观测性、Prisma 模式及迁移安全性、角色权限隔离与拦截机制、全量设计与 SOP 文档一致性。
+- 验收结果：**通过**。全套 188 个单元与 E2E 测试 100% 成功，系统编译与类型检查全数通过，状态机流转正确无误。
+- 建议：建议合并本 PR 并标记 Phase 9B 整体完成。对于下一阶段 (Phase 9B8B) 是否进入，应由人工进行成本及运营痛点评估，不建议直接或自动进入。
+
+Implementation documents:
+
+- `docs/current/phase-9b-total-acceptance-health-check/README.md`
+- `docs/current/phase-9b-total-acceptance-health-check/main-health-check-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/publish-unpublish-flow-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/published-edit-review-flow-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/search-sync-observability-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/database-migration-health-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/permissions-boundary-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/docs-consistency-report.md`
+- `docs/current/phase-9b-total-acceptance-health-check/risk-and-next-step-recommendation.md`
+- `docs/current/phase-9b-total-acceptance-health-check/phase-9b-total-acceptance-conclusion.md`
 
 ## Current Phase 9B8A.5 Status
 
