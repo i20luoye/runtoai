@@ -5,7 +5,33 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B7A 已完成（含补修复）：实现最小人工 Tool 下架 API（POST /api/admin/tools/:id/unpublish），super_admin only、confirm=true、reviewNotes 必填、published→archived、publishedAt=null、AdminLog、搜索同步 remove。封堵普通 PATCH 把 published Tool 改成 archived/draft/rejected/pending_review。publish/unpublish response 新增 searchSyncStatus 可观测性。补修复：searchSyncStatus 真实反映 Typesense upsert/delete 成功或失败（strict 方法不吞错），AdminLog metadata 持久记录 searchSyncStatus（方案 A），搜索失败不回滚 Tool 状态。前端新增 ManualUnpublishPanel。该阶段不做自动下架/批量下架/自动发布/Worker/BullMQ/定时 reindex/外部通知。
+- Current stage: Phase 9B7.5 已完成：发布 / 下架闭环验收清单与管理员操作手册。本阶段仅做文档，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+## Current Phase 9B7.5 Status
+
+Phase 9B7.5 已完成：发布 / 下架闭环验收清单与管理员操作手册。本阶段仅做文档，不改代码、不改 API、不改数据库、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+Phase 9B7.5 includes:
+
+- 已整理 publish / unpublish 操作手册（admin-operation-guide.md）。
+- 已整理 acceptance checklist（acceptance-checklist.md）。
+- 已整理 regression checklist（regression-checklist.md）。
+- 已整理 failure handling guide（failure-handling-guide.md）。
+- 当前发布闭环为 draft -> published -> archived。
+- 本阶段不进入 9B8。
+
+Phase 9B7.5 explicitly does not implement any code changes, API changes, database changes, migrations, Worker/BullMQ/QueueModule, automatic crawling, AI calls, automatic publish, bulk publish, bulk unpublish, automatic retry, scheduled reindex, or Phase 9B8.
+
+Implementation documents:
+
+- `docs/current/phase-9b7-5-publish-unpublish-sop/README.md`
+- `docs/current/phase-9b7-5-publish-unpublish-sop/admin-operation-guide.md`
+- `docs/current/phase-9b7-5-publish-unpublish-sop/acceptance-checklist.md`
+- `docs/current/phase-9b7-5-publish-unpublish-sop/regression-checklist.md`
+- `docs/current/phase-9b7-5-publish-unpublish-sop/failure-handling-guide.md`
+- `docs/current/phase-9b7-5-publish-unpublish-sop/phase-9b7-5-conclusion.md`
+
+## Current Phase 9B7A Status 已完成（含补修复）：实现最小人工 Tool 下架 API（POST /api/admin/tools/:id/unpublish），super_admin only、confirm=true、reviewNotes 必填、published→archived、publishedAt=null、AdminLog、搜索同步 remove。封堵普通 PATCH 把 published Tool 改成 archived/draft/rejected/pending_review。publish/unpublish response 新增 searchSyncStatus 可观测性。补修复：searchSyncStatus 真实反映 Typesense upsert/delete 成功或失败（strict 方法不吞错），AdminLog metadata 持久记录 searchSyncStatus（方案 A），搜索失败不回滚 Tool 状态。前端新增 ManualUnpublishPanel。该阶段不做自动下架/批量下架/自动发布/Worker/BullMQ/定时 reindex/外部通知。
 
 ## Active Roadmap
 
