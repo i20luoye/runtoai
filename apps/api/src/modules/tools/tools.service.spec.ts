@@ -34,6 +34,9 @@ const completeDraftTool = {
   pricingType: PricingType.freemium,
   isFeatured: false,
   publishedAt: null,
+  reviewRequired: false,
+  lastEditedAfterPublishAt: null,
+  lastReviewedAt: null,
   createdAt: new Date('2026-06-16T00:00:00.000Z'),
   updatedAt: new Date('2026-06-17T00:00:00.000Z'),
   categories: [{ category: { id: 'cat-1', name: 'Writing' } }],
@@ -1076,6 +1079,8 @@ describe('ToolsService published edit QC & Re-review', () => {
       );
 
       expect(result.name).toBe('Updated Writer');
+      expect(result.reviewRequired).toBe(true);
+      expect(result.lastEditedAfterPublishAt).toBeInstanceOf(Date);
       const updateCall = toolUpdate.mock.lastCall as
         | [
             {
@@ -1116,6 +1121,8 @@ describe('ToolsService published edit QC & Re-review', () => {
       });
 
       expect(result.name).toBe('Updated Draft Writer');
+      expect(result.reviewRequired).toBe(false);
+      expect(result.lastEditedAfterPublishAt).toBeNull();
       const updateCall = toolUpdate.mock.lastCall as
         | [
             {

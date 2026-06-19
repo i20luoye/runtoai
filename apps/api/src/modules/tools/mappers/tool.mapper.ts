@@ -24,6 +24,9 @@ type ToolRecord = {
   status: string;
   pricingType: string;
   isFeatured: boolean;
+  reviewRequired: boolean;
+  lastEditedAfterPublishAt: Date | null;
+  lastReviewedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   categories?: Array<{ category: ToolCategoryRecord }>;
@@ -65,6 +68,9 @@ export function toToolListItem(tool: ToolRecord): ToolListItemDto {
     status: tool.status as ToolListItemDto['status'],
     pricingType: tool.pricingType as ToolListItemDto['pricingType'],
     isFeatured: tool.isFeatured,
+    reviewRequired: tool.reviewRequired,
+    lastEditedAfterPublishAt: tool.lastEditedAfterPublishAt,
+    lastReviewedAt: tool.lastReviewedAt,
     createdAt: tool.createdAt,
     updatedAt: tool.updatedAt,
     categories: (tool.categories ?? []).map(({ category }) => category),

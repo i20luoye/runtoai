@@ -40,6 +40,15 @@ export class ToolListItemDto {
   isFeatured!: boolean;
 
   @ApiProperty()
+  reviewRequired!: boolean;
+
+  @ApiProperty({ required: false, nullable: true })
+  lastEditedAfterPublishAt!: Date | null;
+
+  @ApiProperty({ required: false, nullable: true })
+  lastReviewedAt!: Date | null;
+
+  @ApiProperty()
   createdAt!: Date;
 
   @ApiProperty()
