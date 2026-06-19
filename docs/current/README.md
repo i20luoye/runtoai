@@ -5,11 +5,39 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B6 已完成（含补修复）：实现最小人工 Tool 发布 API，要求 super_admin、publish QC 无 blocker、二次确认、warning 需备注，并写入 AdminLog。补修复封堵普通 create/update Tool 接口绕过专用 publish API 直接发布 Tool 的路径，前端 ToolForm 移除 published 下拉选项。该阶段不做自动发布、不做批量发布、不做 Worker/BullMQ、不自动采集。
+- Current stage: Phase 9B7A 已完成：实现最小人工 Tool 下架 API（POST /api/admin/tools/:id/unpublish），super_admin only、confirm=true、reviewNotes 必填、published→archived、publishedAt=null、AdminLog、搜索同步 remove。封堵普通 PATCH 把 published Tool 改成 archived/draft/rejected/pending_review。publish/unpublish response 新增 searchSyncStatus 可观测性。前端新增 ManualUnpublishPanel。该阶段不做自动下架/批量下架/自动发布/Worker/BullMQ/定时 reindex/外部通知。
 
 ## Active Roadmap
 
 1. Later Phase 9: Worker / BullMQ / crawling system only after the minimal review loop is proven (Not yet entered)
+
+## Current Phase 9B7A Status
+
+Phase 9B7A 已完成：实现最小人工 Tool 下架 API（POST /api/admin/tools/:id/unpublish），super_admin only、confirm=true、reviewNotes 必填、published→archived、publishedAt=null、AdminLog、搜索同步 remove。封堵普通 PATCH 把 published Tool 改成 archived/draft/rejected/pending_review。publish/unpublish response 新增 searchSyncStatus 可观测性。前端新增 ManualUnpublishPanel。该阶段不做自动下架/批量下架/自动发布/Worker/BullMQ/定时 reindex/外部通知。
+
+Phase 9B7A includes:
+
+- `POST /api/admin/tools/:id/unpublish` for manual unpublish only.
+- Server-side `super_admin` role enforcement.
+- Required `{ confirm: true }` secondary confirmation.
+- Required `reviewNotes` explaining the unpublish reason.
+- Only `published` tools can be unpublished (others return 409).
+- Transaction that updates `Tool.status=archived`, `Tool.publishedAt=null`, and writes `AdminLog(action=unpublish_tool)`.
+- Search index sync (remove) after transaction, with `searchSyncStatus` in response.
+- PATCH bypass prevention: published tools cannot change status through `PATCH /api/admin/tools/:id` (must use `/unpublish`).
+- `syncSearchIndex` returns `{ status: 'synced' | 'failed', errorMessage? }` for observability.
+- `publish` and `unpublish` responses include `searchSyncStatus` and optional `searchSyncError`.
+- Frontend `ManualUnpublishPanel` component, shown only for published tools, gated by super_admin role, requires review notes + secondary confirmation.
+- 18 new unit tests + 12 new e2e tests.
+
+Phase 9B7A explicitly does not implement automatic unpublish, bulk unpublish, scheduled unpublish, automatic publish, Worker/BullMQ/QueueModule, automatic crawling, AI calls, new migrations, new database tables, re-publish after edit, scheduled reindex, external notifications, or sitemap active push.
+
+Implementation documents:
+
+- `docs/current/phase-9b7a-unpublish-sync-observability/README.md`
+- `docs/current/phase-9b7a-unpublish-sync-observability/implementation-notes.md`
+- `docs/current/phase-9b7a-unpublish-sync-observability/manual-unpublish-guide.md`
+- `docs/current/phase-9b7a-unpublish-sync-observability/test-report.md`
 
 ## Current Phase 9B6 Status
 

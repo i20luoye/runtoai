@@ -12,6 +12,10 @@ import type { CurrentAdminPayload } from '../../common/decorators/current-admin.
 import { PrismaService } from '../../database/prisma.service';
 import { SearchSyncService } from '../search/search-sync.service';
 import { PublishToolDto, PublishToolResponseDto } from './dto/publish-tool.dto';
+import {
+  UnpublishToolDto,
+  UnpublishToolResponseDto,
+} from './dto/unpublish-tool.dto';
 import { AdminToolQueryDto, ToolQueryDto } from './dto/tool-query.dto';
 import {
   PaginatedToolListDto,
@@ -157,7 +161,7 @@ export class ToolsService {
     id: string,
     dto: UpdateToolDto,
   ): Promise<ToolDetailDto> {
-    if (dto.status === ToolStatus.published) {
+    if (dto.status !== undefined) {
       const existing = await this.prisma.tool.findUnique({
         where: { id },
         select: { status: true },
@@ -167,9 +171,21 @@ export class ToolsService {
         throw new NotFoundException('Tool not found');
       }
 
-      if (existing.status !== ToolStatus.published) {
+      if (
+        dto.status === ToolStatus.published &&
+        existing.status !== ToolStatus.published
+      ) {
         throw new BadRequestException(
           'Tools cannot be published through the update API. Use POST /api/admin/tools/:id/publish instead.',
+        );
+      }
+
+      if (
+        existing.status === ToolStatus.published &&
+        dto.status !== ToolStatus.published
+      ) {
+        throw new BadRequestException(
+          'Published tools cannot change status through the update API. Use POST /api/admin/tools/:id/unpublish instead.',
         );
       }
     }
@@ -292,7 +308,7 @@ export class ToolsService {
       return publishedTool;
     });
 
-    await this.syncSearchIndex(updatedTool);
+    const syncResult = await this.syncSearchIndex(updatedTool);
 
     return {
       toolId: updatedTool.id,
@@ -300,6 +316,91 @@ export class ToolsService {
       newStatus: 'published',
       publishedAt:
         updatedTool.publishedAt?.toISOString() ?? publishedAt.toISOString(),
+      searchSyncStatus: syncResult.status,
+      ...(syncResult.errorMessage
+        ? { searchSyncError: syncResult.errorMessage }
+        : {}),
+    };
+  }
+
+  async unpublishAdminTool(
+    id: string,
+    dto: UnpublishToolDto,
+    admin: CurrentAdminPayload,
+  ): Promise<UnpublishToolResponseDto> {
+    if (admin.role !== 'super_admin') {
+      throw new ForbiddenException('Only super_admin can unpublish tools');
+    }
+
+    if (dto.confirm !== true) {
+      throw new BadRequestException(
+        'Manual unpublish confirmation is required',
+      );
+    }
+
+    const reviewNotes = dto.reviewNotes?.trim() ?? '';
+
+    if (!reviewNotes) {
+      throw new BadRequestException(
+        'Review notes are required to explain the unpublish reason',
+      );
+    }
+
+    const tool = await this.prisma.tool.findUnique({
+      where: { id },
+      include: toolInclude,
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    if (tool.status !== ToolStatus.published) {
+      throw new ConflictException('Only published tools can be unpublished');
+    }
+
+    const oldPublishedAt = tool.publishedAt;
+    const unpublishedAt = new Date();
+    const updatedTool = await this.prisma.$transaction(async (tx) => {
+      const archivedTool = await tx.tool.update({
+        where: { id },
+        data: {
+          status: ToolStatus.archived,
+          publishedAt: null,
+        },
+        include: toolInclude,
+      });
+
+      await tx.adminLog.create({
+        data: {
+          adminId: admin.id,
+          action: 'unpublish_tool',
+          entityType: 'tool',
+          entityId: id,
+          metadata: {
+            oldStatus: ToolStatus.published,
+            newStatus: ToolStatus.archived,
+            oldPublishedAt: oldPublishedAt?.toISOString() ?? null,
+            unpublishedAt: unpublishedAt.toISOString(),
+            reviewNotes,
+          },
+        },
+      });
+
+      return archivedTool;
+    });
+
+    const syncResult = await this.syncSearchIndex(updatedTool);
+
+    return {
+      toolId: updatedTool.id,
+      oldStatus: 'published',
+      newStatus: 'archived',
+      unpublishedAt: unpublishedAt.toISOString(),
+      searchSyncStatus: syncResult.status,
+      ...(syncResult.errorMessage
+        ? { searchSyncError: syncResult.errorMessage }
+        : {}),
     };
   }
 
@@ -307,15 +408,17 @@ export class ToolsService {
     tool: Prisma.ToolGetPayload<{
       include: typeof toolInclude;
     }>,
-  ) {
+  ): Promise<{ status: 'synced' | 'failed'; errorMessage?: string }> {
     try {
       await this.searchSyncService.syncTool(tool);
+      return { status: 'synced' };
     } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       this.logger.warn(
-        `Tool search index sync failed for ${tool.id}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Tool search index sync failed for ${tool.id}: ${errorMessage}`,
       );
+      return { status: 'failed', errorMessage };
     }
   }
 

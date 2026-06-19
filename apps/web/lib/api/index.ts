@@ -25,6 +25,8 @@ import type {
   PublishQcReport,
   PublishToolPayload,
   PublishToolResponse,
+  UnpublishToolPayload,
+  UnpublishToolResponse,
   ToolStatus,
   ToolSubmissionDetail,
   ToolSubmissionListItem,
@@ -235,6 +237,16 @@ export async function publishAdminTool(
 ) {
   return requestAdminApi<PublishToolResponse>(
     `/admin/tools/${id}/publish`,
+    jsonRequestInit("POST", payload),
+  );
+}
+
+export async function unpublishAdminTool(
+  id: string,
+  payload: UnpublishToolPayload,
+) {
+  return requestAdminApi<UnpublishToolResponse>(
+    `/admin/tools/${id}/unpublish`,
     jsonRequestInit("POST", payload),
   );
 }

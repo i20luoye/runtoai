@@ -26,4 +26,10 @@ export class PublishToolResponseDto {
 
   @ApiProperty()
   publishedAt!: string;
+
+  @ApiProperty({ enum: ['synced', 'failed'] })
+  searchSyncStatus!: 'synced' | 'failed';
+
+  @ApiPropertyOptional()
+  searchSyncError?: string;
 }

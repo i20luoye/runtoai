@@ -52,6 +52,8 @@ export type {
   PaginatedAiDrafts,
   TransitionAiDraftInput,
   UpdateAiDraftInput,
+  UnpublishToolPayload,
+  UnpublishToolResponse,
 } from "@runtoai/types";
 
 export type Category = CategoryItem;
