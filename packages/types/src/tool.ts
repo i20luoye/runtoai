@@ -48,6 +48,9 @@ export type ToolListItem = {
   status: ToolStatus;
   pricingType: PricingType;
   isFeatured: boolean;
+  reviewRequired?: boolean;
+  lastEditedAfterPublishAt?: string | null;
+  lastReviewedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   categories: CategoryItem[];
@@ -120,3 +123,16 @@ export type ToolListQuery = {
   page?: number;
   pageSize?: number;
 };
+
+export type MarkReviewedPayload = {
+  confirm: boolean;
+  reviewNotes: string;
+};
+
+export type MarkReviewedResponse = {
+  toolId: string;
+  status: 'published';
+  reviewRequired: boolean;
+  lastReviewedAt: string;
+};
+

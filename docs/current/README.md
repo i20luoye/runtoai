@@ -5,7 +5,30 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B8A-Decision 已完成：published edit review 字段 / migration 方案选择。本阶段仅做决策文档，不改代码、不改 API、不改数据库、不写 migration、不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+- Current stage: Phase 9B8A 已完成：最小 published edit review 标记实现。新增 Tool.reviewRequired / lastEditedAfterPublishAt / lastReviewedAt，published Tool 编辑后自动标记待复核，admin/super_admin 可 mark-reviewed。本阶段不做 revision/versioning/Worker/BullMQ/自动采集/自动发布/自动下线。
+
+## Current Phase 9B8A Status
+
+Phase 9B8A 已完成：最小 published edit review 标记实现。新增 Tool.reviewRequired / lastEditedAfterPublishAt / lastReviewedAt，published Tool 编辑后自动标记待复核，admin/super_admin 可 mark-reviewed。本阶段不做 revision/versioning/Worker/BullMQ/自动采集/自动发布/自动下线。
+
+Phase 9B8A includes:
+
+- 修改 Prisma schema 并在 Tool 模型中新增 `reviewRequired` / `lastEditedAfterPublishAt` / `lastReviewedAt` 字段。
+- 运行并应用了 Prisma 数据库迁移。
+- 实现 `PATCH /api/admin/tools/:id` 对已发布工具变动的自动检测与打标，并在同一事务中写入 `edit_tool_published` 审计日志。
+- 实现 `POST /api/admin/tools/:id/mark-reviewed` 复核接口，允许 admin / super_admin 清除待复核标记并写入 `review_tool_edit` 审计日志。
+- 对 manual publish/unpublish 操作生命周期进行状态清理。
+- 兼容只读 QC 逻辑，允许已发布工具运行日常 QC。
+- 前端集成新增的 `ManualReviewPanel` 组件，包含黄色警示横幅和基于角色权限的交互。
+- 补全单元测试与 E2E 测试，覆盖全部新增业务路径。
+
+Implementation documents:
+
+- `docs/current/phase-9b8a-published-edit-review-implementation/README.md`
+- `docs/current/phase-9b8a-published-edit-review-implementation/implementation-notes.md`
+- `docs/current/phase-9b8a-published-edit-review-implementation/test-report.md`
+- `docs/current/phase-9b8a-published-edit-review-implementation/manual-verification-guide.md`
+- `docs/current/phase-9b8a-published-edit-review-implementation/phase-9b8a-conclusion.md`
 
 ## Current Phase 9B8A-Decision Status
 
