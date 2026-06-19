@@ -27,6 +27,8 @@ import type {
   PublishToolResponse,
   UnpublishToolPayload,
   UnpublishToolResponse,
+  MarkReviewedPayload,
+  MarkReviewedResponse,
   ToolStatus,
   ToolSubmissionDetail,
   ToolSubmissionListItem,
@@ -250,6 +252,17 @@ export async function unpublishAdminTool(
     jsonRequestInit("POST", payload),
   );
 }
+
+export async function markReviewedAdminTool(
+  id: string,
+  payload: MarkReviewedPayload,
+) {
+  return requestAdminApi<MarkReviewedResponse>(
+    `/admin/tools/${id}/mark-reviewed`,
+    jsonRequestInit("POST", payload),
+  );
+}
+
 
 export async function getAdminMe() {
   return requestAdminApi<AdminProfile>("/admin/auth/me");

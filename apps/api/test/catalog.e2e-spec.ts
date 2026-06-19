@@ -787,6 +787,10 @@ describe('Catalog and admin tool APIs (e2e)', () => {
   });
 
   it('GET /api/admin/tools/:id/publish-qc returns a readonly QC report for editor role', async () => {
+    toolFindUniqueMock.mockResolvedValueOnce({
+      ...toolRecord,
+      status: 'archived',
+    });
     toolFindFirstMock.mockResolvedValueOnce(null);
 
     const response = await request(app.getHttpServer())
@@ -1221,20 +1225,27 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       tagline: string;
     }>;
 
-    expect(toolUpdateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 'tool-1' },
-      }),
-    );
     expect(body.data.status).toBe('published');
     expect(body.data.tagline).toBe('Updated tagline for published tool');
 
     const updateCall = toolUpdateMock.mock.lastCall as
-      | [{ data: { publishedAt?: Date } }]
+      | [{ where: { id: string }; data: { tagline: string } }]
       | undefined;
+    expect(updateCall?.[0].where.id).toBe('tool-1');
+    expect(updateCall?.[0].data.tagline).toBe(
+      'Updated tagline for published tool',
+    );
 
-    expect(updateCall?.[0].data.publishedAt).toBeUndefined();
-    expect(adminLogCreateMock).not.toHaveBeenCalled();
+    const logCall = adminLogCreateMock.mock.lastCall as
+      | [PublishAdminLogCreateArgs]
+      | undefined;
+    expect(logCall?.[0].data).toEqual(
+      expect.objectContaining({
+        action: 'edit_tool_published',
+        entityType: 'tool',
+        entityId: 'tool-1',
+      }),
+    );
   });
 
   it('POST /api/admin/tools/:id/publish (dedicated publish API) still successfully publishes a compliant draft tool', async () => {
@@ -1650,5 +1661,196 @@ describe('Catalog and admin tool APIs (e2e)', () => {
       | undefined;
     expect(updateCall?.[0].data.status).toBe('archived');
     expect(updateCall?.[0].data.publishedAt).toBeNull();
+  });
+
+  describe('POST /api/admin/tools/:id/mark-reviewed', () => {
+    it('returns 403 Forbidden for editor', async () => {
+      await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginEditor()}`)
+        .send({ confirm: true, reviewNotes: 'QC passed' })
+        .expect(403);
+    });
+
+    it('returns 400 Bad Request when confirm is missing or false', async () => {
+      await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ confirm: false, reviewNotes: 'QC passed' })
+        .expect(400);
+
+      await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ reviewNotes: 'QC passed' })
+        .expect(400);
+    });
+
+    it('returns 400 Bad Request when reviewNotes is missing or empty', async () => {
+      await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ confirm: true, reviewNotes: ' ' })
+        .expect(400);
+    });
+
+    it('returns 409 Conflict when tool status is not published', async () => {
+      toolFindUniqueMock.mockResolvedValueOnce({
+        ...toolRecord,
+        status: 'draft',
+      });
+
+      await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ confirm: true, reviewNotes: 'QC passed' })
+        .expect(409);
+    });
+
+    it('returns 200 OK and updates tool state for admin or super_admin', async () => {
+      const editedTool = {
+        ...toolRecord,
+        status: 'published',
+        reviewRequired: true,
+        lastEditedAfterPublishAt: new Date(),
+      };
+      toolFindUniqueMock.mockResolvedValueOnce(editedTool);
+      toolUpdateMock.mockResolvedValueOnce({
+        ...editedTool,
+        reviewRequired: false,
+        lastReviewedAt: new Date(),
+      });
+
+      const response = await request(app.getHttpServer())
+        .post('/api/admin/tools/tool-1/mark-reviewed')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ confirm: true, reviewNotes: 'Verified price changes' })
+        .expect(200);
+
+      const body = response.body as unknown as WrappedBody<{
+        toolId: string;
+        status: string;
+        reviewRequired: boolean;
+        lastReviewedAt: string;
+      }>;
+
+      expect(body.data.toolId).toBe('tool-1');
+      expect(body.data.status).toBe('published');
+      expect(body.data.reviewRequired).toBe(false);
+      expect(body.data.lastReviewedAt).toBeDefined();
+
+      const updateCall = toolUpdateMock.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: { reviewRequired: boolean; lastReviewedAt: Date };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.reviewRequired).toBe(false);
+      expect(updateCall?.[0].data.lastReviewedAt).toBeInstanceOf(Date);
+
+      const logCall = adminLogCreateMock.mock.lastCall as
+        | [{ data: { action: string; entityType: string; entityId: string } }]
+        | undefined;
+      expect(logCall?.[0].data.action).toBe('review_tool_edit');
+      expect(logCall?.[0].data.entityType).toBe('tool');
+      expect(logCall?.[0].data.entityId).toBe('tool-1');
+    });
+  });
+
+  describe('PATCH /api/admin/tools/:id - Published tool auto-marking', () => {
+    it('sets reviewRequired=true and logs edit_tool_published when editing published tool', async () => {
+      const originalTool = {
+        ...toolRecord,
+        status: 'published',
+        reviewRequired: false,
+      };
+      toolFindUniqueMock.mockResolvedValueOnce(originalTool);
+      toolUpdateMock.mockResolvedValueOnce({
+        ...originalTool,
+        name: 'New Tool Name',
+        reviewRequired: true,
+        lastEditedAfterPublishAt: new Date(),
+      });
+
+      const response = await request(app.getHttpServer())
+        .patch('/api/admin/tools/tool-1')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ name: 'New Tool Name' })
+        .expect(200);
+
+      const body = response.body as unknown as WrappedBody<{
+        id: string;
+        name: string;
+        reviewRequired?: boolean;
+      }>;
+
+      expect(body.data.name).toBe('New Tool Name');
+      const updateCall = toolUpdateMock.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: {
+                name: string;
+                reviewRequired: boolean;
+                lastEditedAfterPublishAt: Date;
+              };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.name).toBe('New Tool Name');
+      expect(updateCall?.[0].data.reviewRequired).toBe(true);
+      expect(updateCall?.[0].data.lastEditedAfterPublishAt).toBeInstanceOf(
+        Date,
+      );
+
+      const logCall = adminLogCreateMock.mock.lastCall as
+        | [{ data: { action: string; entityType: string; entityId: string } }]
+        | undefined;
+      expect(logCall?.[0].data.action).toBe('edit_tool_published');
+      expect(logCall?.[0].data.entityType).toBe('tool');
+      expect(logCall?.[0].data.entityId).toBe('tool-1');
+    });
+
+    it('does not set reviewRequired when editing draft tool', async () => {
+      const originalDraft = {
+        ...toolRecord,
+        status: 'draft',
+        reviewRequired: false,
+      };
+      toolFindUniqueMock.mockResolvedValueOnce(originalDraft);
+      toolUpdateMock.mockResolvedValueOnce({
+        ...originalDraft,
+        name: 'New Draft Name',
+      });
+
+      await request(app.getHttpServer())
+        .patch('/api/admin/tools/tool-1')
+        .set('Authorization', `Bearer ${await loginAdminRole()}`)
+        .send({ name: 'New Draft Name' })
+        .expect(200);
+
+      const updateCall = toolUpdateMock.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: { name: string; reviewRequired: boolean };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.name).toBe('New Draft Name');
+      expect(updateCall?.[0].data.reviewRequired).toBe(false);
+
+      const logCalls = adminLogCreateMock.mock.calls;
+      const hasPublishedEditLog = logCalls.some(
+        (call: [{ data: { action: string } }]) =>
+          call[0]?.data?.action === 'edit_tool_published',
+      );
+      expect(hasPublishedEditLog).toBe(false);
+    });
   });
 });

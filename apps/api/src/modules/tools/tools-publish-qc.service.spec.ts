@@ -89,7 +89,7 @@ describe('ToolsPublishQcService', () => {
       slug: '',
       websiteUrl: '',
       tagline: '',
-      status: ToolStatus.published,
+      status: ToolStatus.archived,
       pricingType: null,
       categories: [],
       content: null,
@@ -117,6 +117,21 @@ describe('ToolsPublishQcService', () => {
     );
     expect(toolUpdate).not.toHaveBeenCalled();
     expect(adminLogCreate).not.toHaveBeenCalled();
+  });
+
+  it('allows published status for read-only QC checks', async () => {
+    toolFindUnique.mockResolvedValueOnce({
+      ...completeDraftTool,
+      status: ToolStatus.published,
+    });
+    toolFindFirst.mockResolvedValueOnce(null);
+
+    const report = await service.getPublishQcReport('tool-1');
+
+    expect(report.passed.map((item) => item.key)).toContain('status.published');
+    expect(report.blockers.map((item) => item.key)).not.toContain(
+      'status.not_draft',
+    );
   });
 
   it('returns warnings for optional quality gaps', async () => {

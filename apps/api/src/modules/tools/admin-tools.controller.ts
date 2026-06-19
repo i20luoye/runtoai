@@ -33,6 +33,10 @@ import { PublishQcReportDto } from './dto/tool-publish-qc.dto';
 import { AdminToolQueryDto } from './dto/tool-query.dto';
 import { ToolDetailDto, ToolListItemDto } from './dto/tool-response.dto';
 import { UpdateToolDto } from './dto/update-tool.dto';
+import {
+  MarkReviewedDto,
+  MarkReviewedResponseDto,
+} from './dto/mark-reviewed.dto';
 import { ToolsPublishQcService } from './tools-publish-qc.service';
 import { ToolsService } from './tools.service';
 
@@ -110,7 +114,21 @@ export class AdminToolsController {
   updateAdminTool(
     @Param('id') id: string,
     @Body() dto: UpdateToolDto,
+    @CurrentAdmin() admin: CurrentAdminPayload,
   ): Promise<ToolDetailDto> {
-    return this.toolsService.updateAdminTool(id, dto);
+    return this.toolsService.updateAdminTool(id, dto, admin);
+  }
+
+  @Post(':id/mark-reviewed')
+  @HttpCode(200)
+  @Roles('admin', 'super_admin')
+  @ApiParam({ name: 'id' })
+  @ApiOkResponse({ type: MarkReviewedResponseDto })
+  markReviewedAdminTool(
+    @Param('id') id: string,
+    @Body() dto: MarkReviewedDto,
+    @CurrentAdmin() admin: CurrentAdminPayload,
+  ): Promise<MarkReviewedResponseDto> {
+    return this.toolsService.markReviewedAdminTool(id, dto, admin);
   }
 }

@@ -130,13 +130,26 @@ export class ToolsPublishQcService {
     blockers: PublishQcItemDto[],
     passed: PublishQcItemDto[],
   ) {
+    if (tool.status === ToolStatus.published) {
+      passed.push(
+        this.item(
+          'status.published',
+          '已发布状态',
+          'pass',
+          'Tool 当前已是 published。允许对其运行日常只读 QC。',
+          'status',
+        ),
+      );
+      return;
+    }
+
     if (tool.status !== ToolStatus.draft) {
       blockers.push(
         this.item(
           'status.not_draft',
           '草稿状态',
           'blocker',
-          `当前状态为 ${tool.status}，只有 draft Tool 可以进入发布前 QC。`,
+          `当前状态为 ${tool.status}，只有 draft 或 published Tool 可以进入 QC。`,
           'status',
         ),
       );

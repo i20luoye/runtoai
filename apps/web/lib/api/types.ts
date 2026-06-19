@@ -54,6 +54,8 @@ export type {
   UpdateAiDraftInput,
   UnpublishToolPayload,
   UnpublishToolResponse,
+  MarkReviewedPayload,
+  MarkReviewedResponse,
 } from "@runtoai/types";
 
 export type Category = CategoryItem;

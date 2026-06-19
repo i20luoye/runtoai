@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { ManualPublishPanel } from "@/components/catalog/manual-publish-panel";
+import { ManualReviewPanel } from "@/components/catalog/manual-review-panel";
 import { ManualUnpublishPanel } from "@/components/catalog/manual-unpublish-panel";
 import { PublishQcPanel } from "@/components/catalog/publish-qc-panel";
 import { ToolForm } from "@/components/catalog/tool-form";
@@ -56,6 +57,10 @@ export default async function EditToolPage({
         </h2>
       </div>
       <PublishQcPanel report={publishQcReport} />
+      <ManualReviewPanel
+        tool={tool}
+        currentAdminRole={currentAdmin.role}
+      />
       <ManualPublishPanel
         tool={tool}
         report={publishQcReport}

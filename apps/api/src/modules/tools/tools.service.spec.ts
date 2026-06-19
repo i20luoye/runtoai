@@ -34,6 +34,9 @@ const completeDraftTool = {
   pricingType: PricingType.freemium,
   isFeatured: false,
   publishedAt: null,
+  reviewRequired: false,
+  lastEditedAfterPublishAt: null,
+  lastReviewedAt: null,
   createdAt: new Date('2026-06-16T00:00:00.000Z'),
   updatedAt: new Date('2026-06-17T00:00:00.000Z'),
   categories: [{ category: { id: 'cat-1', name: 'Writing' } }],
@@ -1000,5 +1003,224 @@ describe('ToolsService manual unpublish', () => {
     );
 
     expect(publishQcService.getPublishQcReport).not.toHaveBeenCalled();
+  });
+});
+
+describe('ToolsService published edit QC & Re-review', () => {
+  const toolFindUnique = jest.fn();
+  const toolUpdate = jest.fn();
+  const adminLogCreate = jest.fn();
+  const adminLogFindUnique = jest.fn();
+  const adminLogUpdate = jest.fn();
+  const transaction = jest.fn();
+  const prisma = {
+    tool: {
+      findUnique: toolFindUnique,
+      update: toolUpdate,
+    },
+    adminLog: {
+      create: adminLogCreate,
+      findUnique: adminLogFindUnique,
+      update: adminLogUpdate,
+    },
+    $transaction: transaction,
+  };
+  const searchSyncService = {
+    syncTool: jest.fn(),
+    syncToolStrict: jest.fn(),
+  };
+  const publishQcService = {
+    getPublishQcReport: jest.fn(),
+  };
+  let service: ToolsService;
+
+  const publishedTool = {
+    ...completeDraftTool,
+    status: ToolStatus.published,
+    publishedAt: new Date('2026-06-18T00:00:00.000Z'),
+  };
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    transaction.mockImplementation(
+      async (
+        callback: (tx: {
+          tool: { update: typeof toolUpdate };
+          adminLog: { create: typeof adminLogCreate };
+        }) => Promise<unknown>,
+      ) =>
+        callback({
+          tool: { update: toolUpdate },
+          adminLog: { create: adminLogCreate },
+        }),
+    );
+    service = new ToolsService(
+      prisma as never,
+      searchSyncService as never,
+      publishQcService as never,
+    );
+  });
+
+  describe('updateAdminTool (edit)', () => {
+    it('sets reviewRequired=true, updates lastEditedAfterPublishAt, writes AdminLog, and syncs search when editing published tool', async () => {
+      toolFindUnique.mockResolvedValueOnce(publishedTool);
+      toolUpdate.mockResolvedValueOnce({
+        ...publishedTool,
+        name: 'Updated Writer',
+        reviewRequired: true,
+        lastEditedAfterPublishAt: new Date(),
+      });
+      adminLogCreate.mockResolvedValueOnce({ id: 'log-edit-1' });
+
+      const result = await service.updateAdminTool(
+        'tool-1',
+        { name: 'Updated Writer' },
+        currentAdmin,
+      );
+
+      expect(result.name).toBe('Updated Writer');
+      expect(result.reviewRequired).toBe(true);
+      expect(result.lastEditedAfterPublishAt).toBeInstanceOf(Date);
+      const updateCall = toolUpdate.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: {
+                name: string;
+                reviewRequired: boolean;
+                lastEditedAfterPublishAt: Date;
+              };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.name).toBe('Updated Writer');
+      expect(updateCall?.[0].data.reviewRequired).toBe(true);
+      expect(updateCall?.[0].data.lastEditedAfterPublishAt).toBeInstanceOf(
+        Date,
+      );
+
+      const logCall = adminLogCreate.mock.lastCall as
+        | [{ data: { action: string; adminId: string; entityId: string } }]
+        | undefined;
+      expect(logCall?.[0].data.action).toBe('edit_tool_published');
+      expect(logCall?.[0].data.adminId).toBe('admin-1');
+      expect(logCall?.[0].data.entityId).toBe('tool-1');
+      expect(searchSyncService.syncToolStrict).toHaveBeenCalled();
+    });
+
+    it('does not set reviewRequired or write AdminLog when editing draft tool', async () => {
+      toolFindUnique.mockResolvedValueOnce(completeDraftTool);
+      toolUpdate.mockResolvedValueOnce({
+        ...completeDraftTool,
+        name: 'Updated Draft Writer',
+      });
+
+      const result = await service.updateAdminTool('tool-1', {
+        name: 'Updated Draft Writer',
+      });
+
+      expect(result.name).toBe('Updated Draft Writer');
+      expect(result.reviewRequired).toBe(false);
+      expect(result.lastEditedAfterPublishAt).toBeNull();
+      const updateCall = toolUpdate.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: {
+                name: string;
+                reviewRequired: boolean;
+                lastEditedAfterPublishAt: null;
+              };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.name).toBe('Updated Draft Writer');
+      expect(updateCall?.[0].data.reviewRequired).toBe(false);
+      expect(updateCall?.[0].data.lastEditedAfterPublishAt).toBeNull();
+      expect(adminLogCreate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('markReviewedAdminTool', () => {
+    it('successfully resets reviewRequired, updates lastReviewedAt, and writes AdminLog', async () => {
+      const editedPublishedTool = {
+        ...publishedTool,
+        reviewRequired: true,
+        lastEditedAfterPublishAt: new Date(),
+      };
+      toolFindUnique.mockResolvedValueOnce(editedPublishedTool);
+      adminLogCreate.mockResolvedValueOnce({ id: 'log-review-1' });
+
+      const result = await service.markReviewedAdminTool(
+        'tool-1',
+        { confirm: true, reviewNotes: 'QC passed and pricing verified.' },
+        currentAdmin,
+      );
+
+      expect(result.toolId).toBe('tool-1');
+      expect(result.status).toBe('published');
+      expect(result.reviewRequired).toBe(false);
+      expect(result.lastReviewedAt).toBeDefined();
+
+      const updateCall = toolUpdate.mock.lastCall as
+        | [
+            {
+              where: { id: string };
+              data: { reviewRequired: boolean; lastReviewedAt: Date };
+            },
+          ]
+        | undefined;
+      expect(updateCall?.[0].where.id).toBe('tool-1');
+      expect(updateCall?.[0].data.reviewRequired).toBe(false);
+      expect(updateCall?.[0].data.lastReviewedAt).toBeInstanceOf(Date);
+
+      const logCall = adminLogCreate.mock.lastCall as
+        | [{ data: { action: string; adminId: string; entityId: string } }]
+        | undefined;
+      expect(logCall?.[0].data.action).toBe('review_tool_edit');
+      expect(logCall?.[0].data.adminId).toBe('admin-1');
+      expect(logCall?.[0].data.entityId).toBe('tool-1');
+    });
+
+    it('throws ConflictException when tool is not published', async () => {
+      toolFindUnique.mockResolvedValueOnce(completeDraftTool);
+
+      await expect(
+        service.markReviewedAdminTool(
+          'tool-1',
+          { confirm: true, reviewNotes: 'notes' },
+          currentAdmin,
+        ),
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      expect(toolUpdate).not.toHaveBeenCalled();
+      expect(adminLogCreate).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestException when confirm is false', async () => {
+      toolFindUnique.mockResolvedValueOnce(publishedTool);
+
+      await expect(
+        service.markReviewedAdminTool(
+          'tool-1',
+          { confirm: false, reviewNotes: 'notes' },
+          currentAdmin,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws BadRequestException when reviewNotes is empty', async () => {
+      toolFindUnique.mockResolvedValueOnce(publishedTool);
+
+      await expect(
+        service.markReviewedAdminTool(
+          'tool-1',
+          { confirm: true, reviewNotes: '' },
+          currentAdmin,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
   });
 });

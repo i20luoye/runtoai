@@ -24,6 +24,10 @@ import {
 } from './dto/tool-response.dto';
 import { CreateToolDto } from './dto/create-tool.dto';
 import { UpdateToolDto } from './dto/update-tool.dto';
+import {
+  MarkReviewedDto,
+  MarkReviewedResponseDto,
+} from './dto/mark-reviewed.dto';
 import { toToolDetail, toToolListItem } from './mappers/tool.mapper';
 import { ToolsPublishQcService } from './tools-publish-qc.service';
 
@@ -160,17 +164,24 @@ export class ToolsService {
   async updateAdminTool(
     id: string,
     dto: UpdateToolDto,
+    admin?: CurrentAdminPayload,
   ): Promise<ToolDetailDto> {
+    const existing = await this.prisma.tool.findUnique({
+      where: { id },
+      include: {
+        categories: true,
+        tags: true,
+        content: true,
+        faqs: true,
+        seoMeta: true,
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Tool not found');
+    }
+
     if (dto.status !== undefined) {
-      const existing = await this.prisma.tool.findUnique({
-        where: { id },
-        select: { status: true },
-      });
-
-      if (!existing) {
-        throw new NotFoundException('Tool not found');
-      }
-
       if (
         dto.status === ToolStatus.published &&
         existing.status !== ToolStatus.published
@@ -190,48 +201,249 @@ export class ToolsService {
       }
     }
 
-    const status = dto.status;
-    const tool = await this.prisma.tool.update({
-      where: { id },
-      data: {
-        name: dto.name,
-        slug: dto.slug,
-        tagline: dto.tagline,
-        description: dto.description,
-        websiteUrl: dto.websiteUrl,
-        logoUrl: dto.logoUrl,
-        status,
-        pricingType: dto.pricingType,
-        categories: this.replaceCategoryRelations(dto.categoryIds),
-        tags: this.replaceTagRelations(dto.tagIds),
-        content: dto.content
-          ? {
-              upsert: {
-                create: this.cleanContent(dto.content),
-                update: this.cleanContent(dto.content),
-              },
-            }
-          : undefined,
-        faqs: dto.faqs
-          ? {
-              deleteMany: {},
-              create: this.cleanFaqs(dto.faqs),
-            }
-          : undefined,
-        seoMeta: dto.seoMeta
-          ? {
-              upsert: {
-                create: this.cleanSeoMeta(dto.seoMeta),
-                update: this.cleanSeoMeta(dto.seoMeta),
-              },
-            }
-          : undefined,
-      },
-      include: toolInclude,
+    const isPublished = existing.status === ToolStatus.published;
+    const lastEditedAfterPublishAt = new Date();
+
+    // Determine changed fields (best effort)
+    const changedFields: string[] = [];
+    if (isPublished) {
+      if (dto.name !== undefined && dto.name !== existing.name)
+        changedFields.push('name');
+      if (dto.slug !== undefined && dto.slug !== existing.slug)
+        changedFields.push('slug');
+      if (dto.tagline !== undefined && dto.tagline !== existing.tagline)
+        changedFields.push('tagline');
+      if (
+        dto.description !== undefined &&
+        dto.description !== existing.description
+      )
+        changedFields.push('description');
+      if (
+        dto.websiteUrl !== undefined &&
+        dto.websiteUrl !== existing.websiteUrl
+      )
+        changedFields.push('websiteUrl');
+      if (dto.logoUrl !== undefined && dto.logoUrl !== existing.logoUrl)
+        changedFields.push('logoUrl');
+      if (
+        dto.pricingType !== undefined &&
+        dto.pricingType !== existing.pricingType
+      )
+        changedFields.push('pricingType');
+      if (dto.categoryIds !== undefined) {
+        const existingCatIds = existing.categories
+          .map((c) => c.categoryId)
+          .sort();
+        const newCatIds = [...dto.categoryIds].sort();
+        if (JSON.stringify(existingCatIds) !== JSON.stringify(newCatIds)) {
+          changedFields.push('categoryIds');
+        }
+      }
+      if (dto.tagIds !== undefined) {
+        const existingTagIds = existing.tags.map((t) => t.tagId).sort();
+        const newTagIds = [...dto.tagIds].sort();
+        if (JSON.stringify(existingTagIds) !== JSON.stringify(newTagIds)) {
+          changedFields.push('tagIds');
+        }
+      }
+      if (dto.content !== undefined) {
+        const cleanNew = this.cleanContent(dto.content);
+        const currentOverview = existing.content?.overview ?? null;
+        const currentPricingSummary = existing.content?.pricingSummary ?? null;
+        if (
+          cleanNew.overview !== currentOverview ||
+          cleanNew.pricingSummary !== currentPricingSummary ||
+          JSON.stringify(cleanNew.features) !==
+            JSON.stringify(existing.content?.features ?? []) ||
+          JSON.stringify(cleanNew.useCases) !==
+            JSON.stringify(existing.content?.useCases ?? []) ||
+          JSON.stringify(cleanNew.pros) !==
+            JSON.stringify(existing.content?.pros ?? []) ||
+          JSON.stringify(cleanNew.cons) !==
+            JSON.stringify(existing.content?.cons ?? [])
+        ) {
+          changedFields.push('content');
+        }
+      }
+      if (dto.faqs !== undefined) {
+        const cleanNewFaqs = this.cleanFaqs(dto.faqs);
+        const existingFaqsClean = existing.faqs.map((f) => ({
+          question: f.question,
+          answer: f.answer,
+          sortOrder: f.sortOrder,
+        }));
+        if (
+          JSON.stringify(cleanNewFaqs) !== JSON.stringify(existingFaqsClean)
+        ) {
+          changedFields.push('faqs');
+        }
+      }
+      if (dto.seoMeta !== undefined) {
+        const cleanNewSeo = this.cleanSeoMeta(dto.seoMeta);
+        const currentTitle = existing.seoMeta?.title ?? null;
+        const currentDescription = existing.seoMeta?.description ?? null;
+        if (
+          cleanNewSeo.title !== currentTitle ||
+          cleanNewSeo.description !== currentDescription ||
+          JSON.stringify(cleanNewSeo.keywords) !==
+            JSON.stringify(existing.seoMeta?.keywords ?? []) ||
+          cleanNewSeo.canonicalUrl !==
+            (existing.seoMeta?.canonicalUrl ?? null) ||
+          cleanNewSeo.ogTitle !== (existing.seoMeta?.ogTitle ?? null) ||
+          cleanNewSeo.ogDescription !==
+            (existing.seoMeta?.ogDescription ?? null) ||
+          cleanNewSeo.ogImage !== (existing.seoMeta?.ogImage ?? null)
+        ) {
+          changedFields.push('seoMeta');
+        }
+      }
+    }
+
+    const { tool, logId } = await this.prisma.$transaction(async (tx) => {
+      const tool = await tx.tool.update({
+        where: { id },
+        data: {
+          name: dto.name,
+          slug: dto.slug,
+          tagline: dto.tagline,
+          description: dto.description,
+          websiteUrl: dto.websiteUrl,
+          logoUrl: dto.logoUrl,
+          status: dto.status,
+          pricingType: dto.pricingType,
+          reviewRequired: isPublished
+            ? changedFields.length > 0
+              ? true
+              : existing.reviewRequired
+            : false,
+          lastEditedAfterPublishAt: isPublished
+            ? changedFields.length > 0
+              ? lastEditedAfterPublishAt
+              : existing.lastEditedAfterPublishAt
+            : null,
+          categories: this.replaceCategoryRelations(dto.categoryIds),
+          tags: this.replaceTagRelations(dto.tagIds),
+          content: dto.content
+            ? {
+                upsert: {
+                  create: this.cleanContent(dto.content),
+                  update: this.cleanContent(dto.content),
+                },
+              }
+            : undefined,
+          faqs: dto.faqs
+            ? {
+                deleteMany: {},
+                create: this.cleanFaqs(dto.faqs),
+              }
+            : undefined,
+          seoMeta: dto.seoMeta
+            ? {
+                upsert: {
+                  create: this.cleanSeoMeta(dto.seoMeta),
+                  update: this.cleanSeoMeta(dto.seoMeta),
+                },
+              }
+            : undefined,
+        },
+        include: toolInclude,
+      });
+
+      let logId: string | undefined;
+      if (isPublished && admin && changedFields.length > 0) {
+        const log = await tx.adminLog.create({
+          data: {
+            adminId: admin.id,
+            action: 'edit_tool_published',
+            entityType: 'tool',
+            entityId: id,
+            metadata: {
+              oldStatus: ToolStatus.published,
+              newStatus: ToolStatus.published,
+              reviewRequired: true,
+              lastEditedAfterPublishAt: lastEditedAfterPublishAt.toISOString(),
+              changedFields,
+              searchSyncStatus: 'pending',
+            },
+          },
+        });
+        logId = log.id;
+      }
+
+      return { tool, logId };
     });
-    await this.syncSearchIndex(tool);
+
+    const syncResult = await this.syncSearchIndex(tool);
+    if (logId) {
+      await this.persistSearchSyncStatus(logId, syncResult);
+    }
 
     return toToolDetail(tool);
+  }
+
+  async markReviewedAdminTool(
+    id: string,
+    dto: MarkReviewedDto,
+    admin: CurrentAdminPayload,
+  ): Promise<MarkReviewedResponseDto> {
+    if (dto.confirm !== true) {
+      throw new BadRequestException('Confirmation is required');
+    }
+
+    const reviewNotes = dto.reviewNotes?.trim() ?? '';
+    if (!reviewNotes) {
+      throw new BadRequestException('Review notes are required');
+    }
+
+    const tool = await this.prisma.tool.findUnique({
+      where: { id },
+    });
+
+    if (!tool) {
+      throw new NotFoundException('Tool not found');
+    }
+
+    if (tool.status !== ToolStatus.published) {
+      throw new ConflictException(
+        'Only published tools can be marked as reviewed',
+      );
+    }
+
+    const previousReviewRequired = tool.reviewRequired;
+    const lastReviewedAt = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.tool.update({
+        where: { id },
+        data: {
+          reviewRequired: false,
+          lastReviewedAt,
+        },
+      });
+
+      await tx.adminLog.create({
+        data: {
+          adminId: admin.id,
+          action: 'review_tool_edit',
+          entityType: 'tool',
+          entityId: id,
+          metadata: {
+            toolId: id,
+            reviewNotes,
+            previousReviewRequired,
+            lastReviewedAt: lastReviewedAt.toISOString(),
+            reviewedById: admin.id,
+          },
+        },
+      });
+    });
+
+    return {
+      toolId: id,
+      status: 'published',
+      reviewRequired: false,
+      lastReviewedAt: lastReviewedAt.toISOString(),
+    };
   }
 
   async publishAdminTool(
@@ -285,6 +497,9 @@ export class ToolsService {
           data: {
             status: ToolStatus.published,
             publishedAt,
+            reviewRequired: false,
+            lastReviewedAt: publishedAt,
+            lastEditedAfterPublishAt: null,
           },
           include: toolInclude,
         });
@@ -372,6 +587,7 @@ export class ToolsService {
           data: {
             status: ToolStatus.archived,
             publishedAt: null,
+            reviewRequired: false,
           },
           include: toolInclude,
         });
