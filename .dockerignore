@@ -5,6 +5,7 @@ coverage
 .git
 .env
 .env.*
+!.env.example
 *.log
 docs/current/**/raw*
 *.readable.txt
