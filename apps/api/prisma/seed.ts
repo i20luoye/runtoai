@@ -12,6 +12,14 @@ import {
 loadEnv({ path: '../../.env' });
 loadEnv();
 
+// WARNING: seed 仅用于本地开发 / demo；禁止生产运行；
+// 生产环境超级管理员初始化请使用 `pnpm admin:init`。
+if (process.env.NODE_ENV === 'production') {
+  throw new Error(
+    'Production environment must not run prisma seed. Use pnpm admin:init for super_admin initialization.',
+  );
+}
+
 const adapter = new PrismaPg({
   connectionString:
     process.env.DATABASE_URL ??

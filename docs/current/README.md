@@ -5,9 +5,29 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 10A 已完成：生产上线前准备与部署验收审计。本阶段只做审计与文档，不真正部署生产环境，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 10B。
+- Current stage: Phase 10B 已完成：生产上线 Blocker 修复包。已补充 API/Web 生产 Dockerfile 与 compose 示例、生产安全 migrate deploy 脚本、安全 super_admin 初始化脚本。本阶段只修复 Phase 10A 的 3 个 Blocker，不真正部署生产环境，不进入 Worker/BullMQ、不做自动采集、不做自动发布。
 
-## Current Phase 10A Status
+## Current Phase 10B Status
+
+Phase 10B 已完成：生产上线 Blocker 修复包。已补充 API/Web 生产 Dockerfile 与 compose 示例、生产安全 migrate deploy 脚本、安全 super_admin 初始化脚本。本阶段只修复 Phase 10A 的 3 个 Blocker，不真正部署生产环境，不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+
+Phase 10B includes:
+
+- Blocker 1 修复: 新增 NestJS API Dockerfile, Next.js Web Dockerfile, .dockerignore 及生产 docker-compose.prod.example.yml 编排配置。多阶段编译测试真实通过。
+- Blocker 2 修复: 新增 package.json 生产部署脚本 "db:migrate:deploy" 代理 "prisma migrate deploy" 防止破坏性重置。
+- Blocker 3 修复: 编写超级管理员账号初始化脚本 "admin:init" (方案 A)，采用 bcryptjs 哈希与环境变量，确保生产密码不硬编码。
+- 生产 Seeding 禁用: 在 seed.ts 顶部针对 NODE_ENV=production 硬编码抛错拦截，防止生产数据被覆盖。
+- 代码走查与回归: ESLint 100% 成功，单元及 E2E 回归测试（共 188 个用例）全部通过。
+
+Implementation documents:
+
+- `docs/current/phase-10b-production-blockers-fix/README.md`
+- `docs/current/phase-10b-production-blockers-fix/docker-production-build-notes.md`
+- `docs/current/phase-10b-production-blockers-fix/migration-deploy-script-notes.md`
+- `docs/current/phase-10b-production-blockers-fix/super-admin-init-notes.md`
+- `docs/current/phase-10b-production-blockers-fix/env-example-update-notes.md`
+- `docs/current/phase-10b-production-blockers-fix/validation-report.md`
+- `docs/current/phase-10b-production-blockers-fix/phase-10b-conclusion.md`
 
 Phase 10A 已完成：生产上线前准备与部署验收审计。本阶段只做审计与文档，不真正部署生产环境，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 10B。
 
