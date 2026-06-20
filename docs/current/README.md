@@ -5,7 +5,34 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 9B-Total-Acceptance 已完成：Phase 9B 发布 / 下架 / 已发布编辑复核 / 搜索同步 / migration / 权限 / 文档一致性总验收。本阶段只做验收与文档报告，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 9B8B。
+- Current stage: Phase 10A 已完成：生产上线前准备与部署验收审计。本阶段只做审计与文档，不真正部署生产环境，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 10B。
+
+## Current Phase 10A Status
+
+Phase 10A 已完成：生产上线前准备与部署验收审计。本阶段只做审计与文档，不真正部署生产环境，不改代码、不改 API、不改数据库、不写 migration、不进入 Phase 10B。
+
+Phase 10A includes:
+
+- 审计目标：在不连接真实生产库、不进行物理上线的前提下，审计当前 main 分支各项服务配置、数据库迁移和鉴权安全的就绪度。
+- 审计范围：环境变量矩阵、Docker/依赖容器持久化及健康度、Prisma migration上线安全性、Typesense数据恢复与对账机制、后台三级管理员角色控制与密码安全防范、标准部署Runbook操作手册、冒烟测试清单及灾备回滚预案。
+- 主要结论：部分就绪，发现了 3 个关键的 Blocker 级别缺口（硬编码超管密码与 seed 数据清除风险、缺失 package.json 生产迁移 DDL 命令、缺少 API/Web 的 Dockerfile 配置）。
+- 数量统计：发现 **3 个** Blocker 上线阻碍，**3 个** Non-blocking Risk 非阻塞风险，**1 个** Future Improvement 远期改进。
+- 下一步建议：强烈建议启动 Phase 10B（实施修复阶段），修补上述 3 个 Blocker 问题后再行 Staging 灰度部署。
+
+Implementation documents:
+
+- `docs/current/phase-10a-production-readiness-audit/README.md`
+- `docs/current/phase-10a-production-readiness-audit/environment-variables-audit.md`
+- `docs/current/phase-10a-production-readiness-audit/docker-and-services-audit.md`
+- `docs/current/phase-10a-production-readiness-audit/database-migration-readiness.md`
+- `docs/current/phase-10a-production-readiness-audit/typesense-search-readiness.md`
+- `docs/current/phase-10a-production-readiness-audit/admin-auth-readiness.md`
+- `docs/current/phase-10a-production-readiness-audit/deployment-runbook-draft.md`
+- `docs/current/phase-10a-production-readiness-audit/smoke-test-checklist.md`
+- `docs/current/phase-10a-production-readiness-audit/backup-and-rollback-plan.md`
+- `docs/current/phase-10a-production-readiness-audit/security-readiness-checklist.md`
+- `docs/current/phase-10a-production-readiness-audit/blockers-and-risks.md`
+- `docs/current/phase-10a-production-readiness-audit/phase-10a-conclusion.md`
 
 ## Current Phase 9B-Total-Acceptance Status
 
