@@ -16,9 +16,11 @@ Error response from daemon: ports are not available: exposing port TCP 0.0.0.0:8
 通过命令 `netsh interface ipv4 show excludedportrange protocol=tcp` 排查，发现 Windows Hyper-V 宿主网络服务（HNS）将端口范围 `8081 - 8180` 纳入了硬排除列表，导致宿主机无法直接监听默认的 Typesense 端口 `8108`。
 
 ### 修复方案
-在 [docker-compose.prod.example.yml](file:///f:/codex/AI导航平台/runtoai/docker-compose.prod.example.yml) 中，将 Typesense 的主机暴露端口修改为 `8408`：
+1. 生产编排模板 [docker-compose.prod.example.yml](../../docker-compose.prod.example.yml) 仍保留标准的 `"8108:8108"` 端口映射。
+2. 在本地演练时，如果宿主机发生 `8108` 端口冲突（例如 Hyper-V 端口硬排除范围），我们通过临时（不提交）的本地覆盖文件 `tmp/phase-10d/docker-compose.override.yml` 来将宿主机暴露端口修改为 `8408:8108`：
 
 ```yaml
+services:
   typesense:
     ports:
       - "8408:8108"

@@ -7,7 +7,7 @@
 ## 1. 配置改动
 
 ### tsconfig.build.json 修正
-我们对 [tsconfig.build.json](file:///f:/codex/AI导航平台/runtoai/apps/api/tsconfig.build.json) 进行了明确配置，防止 `dist/src/main.js` 层级嵌套：
+我们对 [tsconfig.build.json](../../apps/api/tsconfig.build.json) 进行了明确配置，防止 `dist/src/main.js` 层级嵌套：
 
 ```json
 {
@@ -43,7 +43,7 @@ RUN pnpm --filter api build
 在进行修改并执行 `pnpm build` 后，对宿主机和编译容器内部进行目录检查：
 
 ```text
-F:\codex\AI导航平台\runtoai\apps\api\dist
+apps/api/dist
 ├── common/
 ├── config/
 │   ├── configuration.js
