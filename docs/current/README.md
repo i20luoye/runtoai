@@ -20,18 +20,18 @@ Phase 10C includes:
 
 Implementation documents:
 
-- [README.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/README.md)
-- [staging-env-preparation.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/staging-env-preparation.md)
-- [image-build-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/image-build-report.md)
-- [docker-compose-drill-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/docker-compose-drill-report.md)
-- [migration-deploy-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/migration-deploy-report.md)
-- [admin-init-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/admin-init-report.md)
-- [seed-production-guard-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/seed-production-guard-report.md)
-- [api-web-health-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/api-web-health-report.md)
-- [business-smoke-test-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/business-smoke-test-report.md)
-- [logs-and-failures-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/logs-and-failures-report.md)
-- [blockers-and-risks.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/blockers-and-risks.md)
-- [phase-10c-conclusion.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/phase-10c-conclusion.md)
+- [README.md](./phase-10c-staging-deployment-smoke-test/README.md)
+- [staging-env-preparation.md](./phase-10c-staging-deployment-smoke-test/staging-env-preparation.md)
+- [image-build-report.md](./phase-10c-staging-deployment-smoke-test/image-build-report.md)
+- [docker-compose-drill-report.md](./phase-10c-staging-deployment-smoke-test/docker-compose-drill-report.md)
+- [migration-deploy-report.md](./phase-10c-staging-deployment-smoke-test/migration-deploy-report.md)
+- [admin-init-report.md](./phase-10c-staging-deployment-smoke-test/admin-init-report.md)
+- [seed-production-guard-report.md](./phase-10c-staging-deployment-smoke-test/seed-production-guard-report.md)
+- [api-web-health-report.md](./phase-10c-staging-deployment-smoke-test/api-web-health-report.md)
+- [business-smoke-test-report.md](./phase-10c-staging-deployment-smoke-test/business-smoke-test-report.md)
+- [logs-and-failures-report.md](./phase-10c-staging-deployment-smoke-test/logs-and-failures-report.md)
+- [blockers-and-risks.md](./phase-10c-staging-deployment-smoke-test/blockers-and-risks.md)
+- [phase-10c-conclusion.md](./phase-10c-staging-deployment-smoke-test/phase-10c-conclusion.md)
 
 ## Current Phase 10B Status
 

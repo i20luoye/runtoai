@@ -12,27 +12,27 @@
 
 为了全面评估当前 `main` 分支的发布质量，演练过程被细化为 11 个专项维度，并沉淀为以下独立报告：
 
-1. **[Staging 环境变量准备](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/staging-env-preparation.md)** (`staging-env-preparation.md`)  
-   记录演练所采用的独立网段、容器端口与隔离服务参数设计。
-2. **[API 与 Web 镜像构建报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/image-build-report.md)** (`image-build-report.md`)  
+1. **[Staging 环境变量准备](./staging-env-preparation.md)** (`staging-env-preparation.md`)  
+   记录演练所采用 of 独立网段、容器端口与隔离服务参数设计。
+2. **[API 与 Web 镜像构建报告](./image-build-report.md)** (`image-build-report.md`)  
    记录 Docker 镜像的构建命令、层缓存情况、镜像大小与构建用时。
-3. **[Docker Compose 演练运行报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/docker-compose-drill-report.md)** (`docker-compose-drill-report.md`)  
+3. **[Docker Compose 演练运行报告](./docker-compose-drill-report.md)** (`docker-compose-drill-report.md`)  
    描述容器编排的启动命令、各个依赖服务（PG、Redis、Typesense）的健康状况。
-4. **[数据库安全迁移部署报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/migration-deploy-report.md)** (`migration-deploy-report.md`)  
+4. **[数据库安全迁移部署报告](./migration-deploy-report.md)** (`migration-deploy-report.md`)  
    记录在 Staging 隔离数据库上应用安全迁移的过程与结果，包含容器内执行失败的异常现象。
-5. **[超级管理员安全初始化报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/admin-init-report.md)** (`admin-init-report.md`)  
+5. **[超级管理员安全初始化报告](./admin-init-report.md)** (`admin-init-report.md`)  
    验证 `admin:init` 脚本在首次创建、重复执行（幂等性）以及强制覆盖密码时的正确性。
-6. **[生产环境 Seed 安全拦截报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/seed-production-guard-report.md)** (`seed-production-guard-report.md`)  
+6. **[生产环境 Seed 安全拦截报告](./seed-production-guard-report.md)** (`seed-production-guard-report.md`)  
    验证当 `NODE_ENV=production` 时，运行 `pnpm db:seed` 能否被硬拦截抛出错误。
-7. **[API 与 Web 前后端健康检查报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/api-web-health-report.md)** (`api-web-health-report.md`)  
+7. **[API 与 Web 前后端健康检查报告](./api-web-health-report.md)** (`api-web-health-report.md`)  
    记录容器内核心接口的 Curl 互通性、内部与外部连通性及状态数据。
-8. **[核心业务流冒烟测试报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/business-smoke-test-report.md)** (`business-smoke-test-report.md`)  
+8. **[核心业务流冒烟测试报告](./business-smoke-test-report.md)** (`business-smoke-test-report.md`)  
    包含 9 个核心业务步骤（登录、草稿创建、QC 检验、发布、Typesense 检索同步、已发布编辑、管理员复核、下线、Typesense 下线同步）的执行输出。
-9. **[容器运行日志审查报告](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/logs-and-failures-report.md)** (`logs-and-failures-report.md`)  
+9. **[容器运行日志审查报告](./logs-and-failures-report.md)** (`logs-and-failures-report.md`)  
    展示 API、Web 容器运行中的报错、警告与依赖加载日志。
-10. **[阻碍点与非阻塞风险梳理](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/blockers-and-risks.md)** (`blockers-and-risks.md`)  
+10. **[阻碍点与非阻塞风险梳理](./blockers-and-risks.md)** (`blockers-and-risks.md`)  
     详细归纳本次演练中暴露的 2 个 Blocker 与 2 个潜在的系统风险，并给出相应建议。
-11. **[Phase 10C 整体评估结论](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/phase-10c-conclusion.md)** (`phase-10c-conclusion.md`)  
+11. **[Phase 10C 整体评估结论](./phase-10c-conclusion.md)** (`phase-10c-conclusion.md`)  
     给出上线前部署验收的总体评分、风险提示与下阶段行动方案。
 
 ---

@@ -25,7 +25,7 @@
 > [!CAUTION]
 > **不建议直接进入 Phase 10C 后的真实生产上线环境**
 >
-> 必须在 **本阶段（Phase 10C）** 内，或通过开辟补丁修正在 **PR 合并前**，针对 [阻碍点与非阻塞风险梳理](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/blockers-and-risks.md) 记录的 Dockerfile 打包机制和 NestJS 入口进行修复。在修复完成并重新测试成功前，生产部署无法自动跑通。
+> 必须在 **本阶段（Phase 10C）** 内，或通过开辟补丁修正在 **PR 合并前**，针对 [阻碍点与非阻塞风险梳理](./blockers-and-risks.md) 记录的 Dockerfile 打包机制和 NestJS 入口进行修复。在修复完成并重新测试成功前，生产部署无法自动跑通。
 
 ## 下阶段修复建议（下期前瞻）
 
