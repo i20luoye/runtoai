@@ -5,11 +5,35 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 10B 已完成：生产上线 Blocker 修复包。已补充 API/Web 生产 Dockerfile 与 compose 示例、生产安全 migrate deploy 脚本、安全 super_admin 初始化脚本。本阶段只修复 Phase 10A 的 3 个 Blocker，不真正部署生产环境，不进入 Worker/BullMQ、不做自动采集、不做自动发布。
+- Current stage: Phase 10C 部分完成 / 未通过：Staging 部署演练与上线前 Smoke Test。本次演练成功完成了镜像构建、隔离网络编排拉起，且全面跑通并成功验证了所有 9 个业务冒烟用例（100%成功），但由于容器内缺乏 ts-node 以及 NestJS 编译入口路径偏差暴露出 2 个关键上线阻碍点（Blocker），故总体判定为“部分完成 / 未通过”。
+
+## Current Phase 10C Status
+
+Phase 10C 部分完成 / 未通过：Staging 部署演练与上线前 Smoke Test。本次演练成功完成了镜像构建、隔离网络编排拉起，且全面跑通并成功验证了所有 9 个业务冒烟用例（100%成功），但由于容器内缺乏 ts-node 以及 NestJS 编译入口路径偏差暴露出 2 个关键上线阻碍点（Blocker），故总体判定为“部分完成 / 未通过”。
+
+Phase 10C includes:
+
+- **镜像与编排拉起**: 成功通过 Docker 多阶段构建生成 API (1.02GB) 与 Web (1.89GB) 镜像，以独立项目 `runtoai-phase10c` 配合隔离端口的 PG/Redis/Typesense 容器启动。
+- **业务生命周期冒烟**: 100% 成功通过端到端自动化测试脚本，涵盖超管登录、草稿创建、发布 QC 校验、发布上线、Typesense 搜索同步、已发布修改、主管复核、产品下架及索引清理。
+- **阻碍点 1 (Blocker)**: 容器内因只包含生产依赖，缺乏 `ts-node` 环境，直接导致无法在其内运行 `db:migrate:deploy` 以及管理员初始化命令。
+- **阻碍点 2 (Blocker)**: NestJS 打包入口由于 root 级 `prisma.config.ts` 的编译干扰，生成在 `dist/src/main.js` 而不是 `dist/main.js`，引发容器默认启动失败。
+
+Implementation documents:
+
+- [README.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/README.md)
+- [staging-env-preparation.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/staging-env-preparation.md)
+- [image-build-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/image-build-report.md)
+- [docker-compose-drill-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/docker-compose-drill-report.md)
+- [migration-deploy-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/migration-deploy-report.md)
+- [admin-init-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/admin-init-report.md)
+- [seed-production-guard-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/seed-production-guard-report.md)
+- [api-web-health-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/api-web-health-report.md)
+- [business-smoke-test-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/business-smoke-test-report.md)
+- [logs-and-failures-report.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/logs-and-failures-report.md)
+- [blockers-and-risks.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/blockers-and-risks.md)
+- [phase-10c-conclusion.md](file:///f:/codex/AI导航平台/runtoai/docs/current/phase-10c-staging-deployment-smoke-test/phase-10c-conclusion.md)
 
 ## Current Phase 10B Status
-
-Phase 10B 已完成：生产上线 Blocker 修复包。已补充 API/Web 生产 Dockerfile 与 compose 示例、生产安全 migrate deploy 脚本、安全 super_admin 初始化脚本。本阶段只修复 Phase 10A 的 3 个 Blocker，不真正部署生产环境，不进入 Worker/BullMQ、不做自动采集、不做自动发布。
 
 Phase 10B includes:
 
