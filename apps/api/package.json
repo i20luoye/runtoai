@@ -14,7 +14,7 @@
     "start:prod": "node dist/main",
     "prisma": "prisma",
     "seed": "ts-node prisma/seed.ts",
-    "admin:init": "ts-node prisma/init-super-admin.ts",
+    "admin:init": "node -e \"const fs = require('fs'); const path = require('path'); const jsPath = path.resolve(process.cwd(), 'prisma/init-super-admin.js'); if (fs.existsSync(jsPath)) { require(jsPath); } else { require('ts-node/register'); require('./prisma/init-super-admin.ts'); }\"",
     "lint": "eslint \"{src,apps,libs,test,prisma}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",

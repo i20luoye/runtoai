@@ -13,8 +13,11 @@ COPY packages/types/package.json ./packages/types/
 RUN pnpm install --frozen-lockfile
 
 COPY . .
+RUN rm -rf apps/api/dist apps/api/tsconfig.build.tsbuildinfo
 RUN pnpm --filter api prisma generate
 RUN pnpm --filter api build
+RUN pnpm -C apps/api exec tsc prisma.config.ts --module NodeNext --target es2022 --moduleResolution NodeNext --esModuleInterop
+RUN pnpm -C apps/api exec tsc prisma/init-super-admin.ts --module NodeNext --target es2022 --moduleResolution NodeNext --esModuleInterop
 
 # Stage 3: Runner
 FROM base AS runner
@@ -32,6 +35,7 @@ RUN pnpm install --prod --frozen-lockfile
 # Copy build artifacts and prisma schema
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
+COPY --from=builder /app/apps/api/prisma.config.js ./apps/api/prisma.config.js
 
 # Generate Prisma client for production dependencies
 RUN pnpm --filter api prisma generate
