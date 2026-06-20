@@ -5,7 +5,30 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 10C 部分完成 / 未通过：Staging 部署演练与上线前 Smoke Test。本次演练成功完成了镜像构建、隔离网络编排拉起，且全面跑通并成功验证了所有 9 个业务冒烟用例（100%成功），但由于容器内缺乏 ts-node 以及 NestJS 编译入口路径偏差暴露出 2 个关键上线阻碍点（Blocker），故总体判定为“部分完成 / 未通过”。
+- Current stage: Phase 10D 已完成：Staging 容器运行 Blocker 修复包。已修复 Phase 10C 暴露的容器内 migration/admin 初始化执行失败与 NestJS 生产启动入口路径偏斜问题，并在类生产 Compose 环境中完成容器冷启动、db:migrate:deploy、admin:init、seed 生产拦截、API/Web 健康检查与核心业务 smoke test 回归验证。
+
+## Current Phase 10D Status
+
+Phase 10D 已完成：Staging 容器运行 Blocker 修复包。已通过在构建期将 `prisma.config.ts` 和 `init-super-admin.ts` 转译为原生 CommonJS JS 文件，解决了容器内无 `ts-node` 环境下执行 `db:migrate:deploy` 和 `admin:init` 的 Blocker；同时配置了 `tsconfig.build.json` 的 `rootDir` 并清理了缓存文件，使 Nest 构建入口统一标准化为 `dist/main.js`，完全修复了冷启动 Blocker。最后在 Staging 容器编排环境下，100% 成功验证了健康检查、Seed 生产拦截以及 9 步核心业务冒烟测试回归。
+
+Phase 10D includes:
+
+- **NestJS 构建入口修复**: 添加 `"rootDir": "src"` 与 `exclude`，结合 Dockerfile 的 Builder 清理，使 NestJS 主程序入口统一稳定输出为 `dist/main.js`。
+- **Prisma/AdminInit 预编译**: 采用 CommonJS `export =` 规避 `__esModule` 校验错误，将配置文件与初始化脚本在 Docker Builder 阶段预编译为 JS 格式， Runner 阶段直接以 Node.js 运行。
+- **健康检查与回归拦截**: 验证了 Staging 容器冷启动、容器内 `db:migrate:deploy`、`admin:init`（首次/幂等/强制覆盖）及 `db:seed` 生产环境硬拦截。
+- **9 步业务回归测试**: 自动化跑通超管登录、创建草稿、QC、发布、检索、修改、复核、下线全生命周期业务闭环。
+
+Implementation documents:
+
+- [README.md](./phase-10d-staging-container-blockers-fix/README.md)
+- [root-cause-analysis.md](./phase-10d-staging-container-blockers-fix/root-cause-analysis.md)
+- [api-startup-path-fix.md](./phase-10d-staging-container-blockers-fix/api-startup-path-fix.md)
+- [container-migration-deploy-fix.md](./phase-10d-staging-container-blockers-fix/container-migration-deploy-fix.md)
+- [container-admin-init-fix.md](./phase-10d-staging-container-blockers-fix/container-admin-init-fix.md)
+- [docker-compose-runtime-validation.md](./phase-10d-staging-container-blockers-fix/docker-compose-runtime-validation.md)
+- [business-smoke-regression-report.md](./phase-10d-staging-container-blockers-fix/business-smoke-regression-report.md)
+- [blockers-and-risks.md](./phase-10d-staging-container-blockers-fix/blockers-and-risks.md)
+- [phase-10d-conclusion.md](./phase-10d-staging-container-blockers-fix/phase-10d-conclusion.md)
 
 ## Current Phase 10C Status
 

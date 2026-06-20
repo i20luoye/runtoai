@@ -4,7 +4,7 @@ import { defineConfig } from 'prisma/config';
 loadEnv({ path: '../../.env' });
 loadEnv();
 
-export default defineConfig({
+const config = defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: {
     path: 'prisma/migrations',
@@ -15,3 +15,5 @@ export default defineConfig({
       'postgresql://runtoai:runtoai_password@localhost:5433/runtoai',
   },
 });
+
+export = config;
