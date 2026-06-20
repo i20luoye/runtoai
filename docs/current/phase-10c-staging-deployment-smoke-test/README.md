@@ -13,7 +13,7 @@
 为了全面评估当前 `main` 分支的发布质量，演练过程被细化为 11 个专项维度，并沉淀为以下独立报告：
 
 1. **[Staging 环境变量准备](./staging-env-preparation.md)** (`staging-env-preparation.md`)  
-   记录演练所采用 of 独立网段、容器端口与隔离服务参数设计。
+   记录演练所采用的独立网段、容器端口与隔离服务参数设计。
 2. **[API 与 Web 镜像构建报告](./image-build-report.md)** (`image-build-report.md`)  
    记录 Docker 镜像的构建命令、层缓存情况、镜像大小与构建用时。
 3. **[Docker Compose 演练运行报告](./docker-compose-drill-report.md)** (`docker-compose-drill-report.md`)  

@@ -8,7 +8,7 @@
 
 *   **运行命令**:
     ```bash
-    $env:DATABASE_URL="postgresql://runtoai:runtoai_staging_password@localhost:5434/runtoai_staging?schema=public"
+    $env:DATABASE_URL="<redacted-staging-database-url>"
     pnpm --filter api prisma migrate deploy
     ```
 *   **执行结果**: 成功 (Success)。共成功部署了 9 项 Prisma 历史迁移记录。

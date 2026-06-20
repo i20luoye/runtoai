@@ -11,7 +11,7 @@
 ### 1. 首次创建 (First-time Creation)
 *   **命令**:
     ```bash
-    $env:DATABASE_URL="postgresql://runtoai:runtoai_staging_password@localhost:5434/runtoai_staging?schema=public"; $env:ADMIN_INITIAL_EMAIL="admin@example.com"; $env:ADMIN_INITIAL_PASSWORD="ChangeMe123456"; $env:ADMIN_INITIAL_NAME="Staging Admin"; $env:ADMIN_INITIAL_FORCE_RESET="false"; pnpm --filter api admin:init
+    $env:DATABASE_URL="<redacted-staging-database-url>"; $env:ADMIN_INITIAL_EMAIL="admin@example.com"; $env:ADMIN_INITIAL_PASSWORD="<redacted-staging-password>"; $env:ADMIN_INITIAL_NAME="Staging Admin"; $env:ADMIN_INITIAL_FORCE_RESET="false"; pnpm --filter api admin:init
     ```
 *   **控制台输出**:
     ```text
