@@ -7,7 +7,7 @@
 ## 1. 配置改动
 
 ### tsconfig.build.json 修正
-我们对 [tsconfig.build.json](../../apps/api/tsconfig.build.json) 进行了明确配置，防止 `dist/src/main.js` 层级嵌套：
+我们对 [tsconfig.build.json](../../../apps/api/tsconfig.build.json) 进行了明确配置，防止 `dist/src/main.js` 层级嵌套：
 
 ```json
 {

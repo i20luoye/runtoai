@@ -26,7 +26,7 @@ prisma:cli:loadConfig Error loading config file: {
 
 ### 根因
 TypeScript 在进行 CommonJS 模块导出时，如果使用 `export default defineConfig({ ... })`，会在转译后的 JS 中自动附带 `Object.defineProperty(exports, "__esModule", { value: true });`。
-Prisma 6 Config Parser 会极其严格地匹配导出的 JS 对象属性。由于 `__esModule` 不是合法配置项，直接引发语法分析校验失败。
+Prisma CLI Config Parser 会极其严格地匹配导出的 JS 对象属性。由于 `__esModule` 不是合法配置项，直接引发语法分析校验失败。
 
 ### 修复方式
 将 `apps/api/prisma.config.ts` 转换成标准的 CommonJS 直接导出（使用 `export =` 语法）：

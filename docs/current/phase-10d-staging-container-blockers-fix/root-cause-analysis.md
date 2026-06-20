@@ -26,7 +26,7 @@
 在 API 容器内运行 `pnpm db:migrate:deploy` 或 `pnpm admin:init` 时，系统抛出缺少 `ts-node` 或无法加载 `prisma.config.ts` 的报错，命令直接退出。
 
 ### 根因
-1. **Prisma 6.x 配置依赖**: Prisma 6 CLI 在运行迁移时，会主动扫描并寻找根目录下的 `prisma.config.ts` 配置文件。
+1. **Prisma 配置依赖**: Prisma CLI 在运行迁移时，会主动扫描并寻找根目录下的 `prisma.config.ts` 配置文件。
 2. **依赖隔离**: 为满足生产环境轻量化与安全要求，API 镜像的 Runner 阶段通过 `pnpm install --prod` 仅安装生产依赖，去除了 TypeScript 编译器、`ts-node` 等全部 `devDependencies`。
 3. **无解释器运行**: 容器内执行 Prisma 命令时，Prisma CLI 检测到 `prisma.config.ts`，需要通过 `ts-node` / `tsx` 加载。由于缺少这些 TypeScript 执行器，导致运行时报错失败。同样，`admin:init` 原本直接依赖 `ts-node prisma/init-super-admin.ts` 启动，在没有 TS 运行器的容器内也必然报错。
 4. **绝对路径与模块名碰撞**: 在原来的 `admin:init` 执行脚本中，使用 `path.join(__dirname, 'prisma/init-super-admin.js')` 解析。在 `pnpm --filter api admin:init` 执行环境中，未包含绝对路径开头的 relative 指示器，会被 Node.js 的 CommonJS 解析器优先解析为 npm package `prisma` 的子路径 `./init-super-admin.js`，进而抛出 `ERR_PACKAGE_PATH_NOT_EXPORTED` 异常。
