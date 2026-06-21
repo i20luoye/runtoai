@@ -67,12 +67,21 @@ services:
       PORT: 3001
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       TYPESENSE_HOST: typesense
       TYPESENSE_PORT: 8108
       TYPESENSE_PROTOCOL: http
       TYPESENSE_API_KEY: ${TYPESENSE_API_KEY}
       ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET}
       ADMIN_JWT_EXPIRES_IN: ${ADMIN_JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL}
+      ADMIN_INITIAL_EMAIL: ${ADMIN_INITIAL_EMAIL}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD}
+      ADMIN_INITIAL_NAME: ${ADMIN_INITIAL_NAME}
+      ADMIN_INITIAL_FORCE_RESET: ${ADMIN_INITIAL_FORCE_RESET:-false}
     depends_on:
       postgres:
         condition: service_healthy
@@ -93,6 +102,8 @@ services:
       NODE_ENV: production
       PORT: 3000
       API_URL: http://api:3001
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
     depends_on:
       - api
 

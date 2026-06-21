@@ -26,6 +26,10 @@
 
 无论选择 Caddy 还是 Nginx，必须遵守以下核心安全与性能参数：
 
+*   **API 域名策略选择**:
+    *   **Option A (本案配置模板所用)**: 独立 API 子域名，例如 `https://api.<your-domain>`，反向代理需单独配置 `api.<your-domain>` 的监听与转发规则。
+    *   **Option B**: 同域反代 `/api/*` 路由，例如 `https://<your-domain>/api/*`，反向代理在主站虚拟主机下匹配并代理 `/api` 流量。
+    *   *重要一致性*: 所选策略必须与 `.env` 中的 `NEXT_PUBLIC_API_BASE_URL` 和 `CORS_ORIGIN` 的设置保持完全一致，以防请求 404 或 CORS 跨域阻断。
 *   **HTTPS 终止点**: 统一在宿主机的反向代理层进行卸载，容器内部（Web 3000, API 3001）只处理无加密的 HTTP 流量。
 *   **Gzip 压缩**: 必须开启，提升前端加载性能：
     *   *支持类型*: `text/html`, `text/css`, `application/javascript`, `application/json`, `image/svg+xml`。

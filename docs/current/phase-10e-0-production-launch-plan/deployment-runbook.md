@@ -131,6 +131,8 @@
     docker compose -f docker-compose.prod.launch.example.yml build --no-cache
     ```
 *   **期望输出**: API 和 Web 镜像 100% 成功构建，无编译错误。
+    > [!IMPORTANT]
+    > 如果 Next.js 对 `NEXT_PUBLIC_*` 变量在 build time 读取，则生产构建阶段也必须通过 build args 或服务器本地 `.env` 确保变量可用；Phase 10E-1 执行前需要验证前端实际请求的 API 地址是否为生产域名。
 *   **失败处理**: 检查错误日志，若是内存溢出，可先在宿主机配置 2G 以上的 SWAP 交换分区。
 *   **回滚方式**: 运行 `docker rmi` 清理未完成的构建缓存。
 
