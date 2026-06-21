@@ -1,7 +1,24 @@
 import type { ApiResponse } from "@runtoai/types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+const getApiBaseUrl = (): string => {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+
+  if (typeof window === "undefined" && process.env.API_URL) {
+    const url = process.env.API_URL;
+    return url.endsWith("/api") ? url : `${url}/api`;
+  }
+
+  if (process.env.NEXT_PUBLIC_API_BASE_URL) {
+    const url = process.env.NEXT_PUBLIC_API_BASE_URL;
+    return url.endsWith("/api") ? url : `${url}/api`;
+  }
+
+  return "http://localhost:3001/api";
+};
+
+export const API_BASE_URL = getApiBaseUrl();
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 
