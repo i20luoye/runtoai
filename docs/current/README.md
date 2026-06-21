@@ -5,7 +5,35 @@
 - Project name: RunToAI
 - Domain: runtoai.cn
 - Stack: Next.js + NestJS + Prisma + PostgreSQL + Redis + Typesense + BullMQ
-- Current stage: Phase 10D 已完成：Staging 容器运行 Blocker 修复包。已修复 Phase 10C 暴露的容器内 migration/admin 初始化执行失败与 NestJS 生产启动入口路径偏斜问题，并在类生产 Compose 环境中完成容器冷启动、db:migrate:deploy、admin:init、seed 生产拦截、API/Web 健康检查与核心业务 smoke test 回归验证。
+- Current stage: Phase 10E-0 已完成：生产上线前置清单与部署执行方案。本阶段仅完成正式生产部署前的架构、环境变量、上线 runbook、备份回滚、监控日志与 Go/No-Go 标准设计，未连接真实服务器、未部署生产环境。
+
+## Current Phase 10E-0 Status
+
+Phase 10E-0 已完成：生产上线前置清单与部署执行方案。本阶段已基于当前 `main` 主干，制定了一份包含生产部署架构、云服务器配置、域名与 DNS/SSL 方案、Nginx/Caddy 反向代理方案、生产环境变量清单、部署 Runbook 手册、备份与回滚预案、监控日志方案、20步冒烟测试清单、15步 Go/No-Go 判定表以及用户配合准备清单的完整正式生产部署上线方案。本阶段只做方案设计与部署模板，不涉及任何物理部署与敏感信息编写。
+
+Phase 10E-0 includes:
+
+- **安全生产编排与环境变量模板**: 整理了端口绑定为 `127.0.0.1` 以进行内网隔离防范的 `docker-compose.prod.launch.example.yml` 及带安全占位符的 `.env.production.example` 环境变量说明文件。
+- **21 步严格部署 Runbook**: 规划了从购买机器、网络安全防护、Docker 安装、代码拉取、无 ts-node 运行时迁移/初始化命令到反向代理部署、公网验证及防灾配置的完整操作指令。
+- **备份与故障回滚对策**: 细化了 PostgreSQL/Typesense 数据库的每日定时备份、挂载卷打包，并设计了容器标签热回滚、DDL 脏库还原和 HTTP 503 只读维护页的应急降级方案。
+- **上线 Go/No-Go 放行标准**: 提供了一张清晰的 15 维度判定决策表，严格定义各阶段异常时的处置方式，用于维护窗口结束时的放行决策。
+- **用户配合准备问卷**: 汇总了域名解析、云服务商、SSL 证书与安全防爆弱口令线下生成的问卷，杜绝了敏感密钥在 Git 或线上通信流转。
+
+Implementation documents:
+
+- [README.md](./phase-10e-0-production-launch-plan/README.md)
+- [production-architecture.md](./phase-10e-0-production-launch-plan/production-architecture.md)
+- [server-requirements.md](./phase-10e-0-production-launch-plan/server-requirements.md)
+- [domain-dns-ssl-plan.md](./phase-10e-0-production-launch-plan/domain-dns-ssl-plan.md)
+- [reverse-proxy-plan.md](./phase-10e-0-production-launch-plan/reverse-proxy-plan.md)
+- [production-env-vars-checklist.md](./phase-10e-0-production-launch-plan/production-env-vars-checklist.md)
+- [deployment-runbook.md](./phase-10e-0-production-launch-plan/deployment-runbook.md)
+- [database-backup-and-rollback.md](./phase-10e-0-production-launch-plan/database-backup-and-rollback.md)
+- [monitoring-and-logging.md](./phase-10e-0-production-launch-plan/monitoring-and-logging.md)
+- [production-smoke-test-checklist.md](./phase-10e-0-production-launch-plan/production-smoke-test-checklist.md)
+- [go-no-go-checklist.md](./phase-10e-0-production-launch-plan/go-no-go-checklist.md)
+- [user-input-required.md](./phase-10e-0-production-launch-plan/user-input-required.md)
+- [phase-10e-0-conclusion.md](./phase-10e-0-production-launch-plan/phase-10e-0-conclusion.md)
 
 ## Current Phase 10D Status
 
