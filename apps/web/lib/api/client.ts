@@ -1,4 +1,4 @@
-// Hotfix: Align web API base URL env handling for admin SSR
+// Hotfix: Align web API base URL env handling for admin SSR (trigger redeployment)
 import type { ApiResponse } from "@runtoai/types";
 
 const getApiBaseUrl = (): string => {
