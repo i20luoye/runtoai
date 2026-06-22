@@ -1,3 +1,4 @@
+// Hotfix: Align web API base URL env handling for admin SSR
 import type { ApiResponse } from "@runtoai/types";
 
 const getApiBaseUrl = (): string => {
