@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Star, Send, CheckCircle2 } from "lucide-react";
+import { Send, CheckCircle2 } from "lucide-react";
 import { RatingStars } from "./RatingStars";
 import { cn } from "@/lib/utils";
 
@@ -47,10 +47,10 @@ export function CommentSection({ initialComments }: CommentSectionProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-        <h3 className="text-lg font-semibold text-slate-900">用户评论 ({comments.length})</h3>
+      <div className="flex items-center justify-between border-b border-[#2A3035] pb-4">
+        <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">用户点评流 ({comments.length})</h3>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-slate-500">综合得分</span>
+          <span className="text-xs text-slate-450 font-semibold">综合评分</span>
           <RatingStars
             initialRating={
               comments.length > 0
@@ -61,31 +61,31 @@ export function CommentSection({ initialComments }: CommentSectionProps) {
         </div>
       </div>
 
-      {/* Form to submit review */}
-      <form onSubmit={handleSubmit} className="rounded-xl border border-indigo-50/70 bg-indigo-50/10 p-5 space-y-4">
-        <h4 className="text-sm font-semibold text-slate-800">发表您的评价</h4>
+      {/* Review Submission Form */}
+      <form onSubmit={handleSubmit} className="rounded-lg border border-[#2A3035] bg-[#111315]/50 p-5 space-y-4">
+        <h4 className="text-xs font-bold text-slate-350">撰写您的可信点评意见</h4>
         
         {successMsg && (
-          <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-100 animate-fadeIn">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            评价发表成功！您的评论已实时追加到列表中。
+          <div className="flex items-center gap-2 rounded bg-emerald-950/30 border border-emerald-900/50 p-3 text-xs text-emerald-400 animate-fadeIn">
+            <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+            评价发表成功！您的评论已实时追加展示。
           </div>
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">您的昵称</label>
+            <label className="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase">昵称/称呼</label>
             <input
               type="text"
               required
-              placeholder="例如：AI探索家"
+              placeholder="例如：自媒体老陈"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded bg-[#1B1F22] border border-[#2A3035] px-3 py-2 text-xs text-[#F5F7FA] focus:border-slate-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">评分星级</label>
+            <label className="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase">打分评星</label>
             <div className="h-[38px] flex items-center">
               <RatingStars
                 initialRating={userRating}
@@ -98,22 +98,22 @@ export function CommentSection({ initialComments }: CommentSectionProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-500 mb-1">点评内容</label>
+          <label className="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase">评论评语</label>
           <textarea
             required
             rows={3}
-            placeholder="写下你对该工具的使用心得、优缺点评价或替代建议..."
+            placeholder="请客观描述您使用该 AI 工具的痛点、提效数据或缺陷局限..."
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded bg-[#1B1F22] border border-[#2A3035] px-3 py-2 text-xs text-[#F5F7FA] focus:border-slate-500 focus:outline-none"
           ></textarea>
         </div>
 
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none"
+          className="inline-flex items-center gap-1 rounded bg-[#00F5C8] hover:bg-[#10E6B3] px-4 py-2 text-xs font-black text-[#0B0F10] shadow-sm transition"
         >
-          提交评价
+          提交点评意见
           <Send className="h-3.5 w-3.5" />
         </button>
       </form>
@@ -121,33 +121,33 @@ export function CommentSection({ initialComments }: CommentSectionProps) {
       {/* Review List */}
       <div className="space-y-4">
         {comments.length === 0 ? (
-          <div className="py-8 text-center text-sm text-slate-400">暂无评论，快来抢沙发吧！</div>
+          <div className="py-8 text-center text-xs text-slate-500">暂无评论记录</div>
         ) : (
           comments.map((comment, index) => (
-            <div key={index} className="flex gap-4 rounded-xl border border-slate-50 bg-white p-5 shadow-sm">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-bold">
+            <div key={index} className="flex gap-4 rounded-lg border border-[#2A3035] bg-[#1B1F22] p-4.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-[#F5F7FA] font-bold text-sm">
                 {comment.avatar}
               </div>
-              <div className="flex-1 space-y-2">
+              <div className="flex-grow space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className="font-semibold text-slate-800 text-sm">{comment.user}</span>
+                    <span className="font-bold text-white text-xs md:text-sm">{comment.user}</span>
                     <div className="mt-0.5">
                       <RatingStars initialRating={comment.rating} size="sm" />
                     </div>
                   </div>
-                  <span className="text-xs text-slate-400">{comment.date}</span>
+                  <span className="text-[10px] text-slate-500 font-mono">{comment.date}</span>
                 </div>
                 
-                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                <p className="text-xs text-slate-350 leading-relaxed whitespace-pre-line font-medium">
                   {comment.content}
                 </p>
 
                 {comment.replies && comment.replies.map((reply, rIdx) => (
-                  <div key={rIdx} className="mt-3 rounded-lg bg-slate-50 p-3 text-xs border-l-2 border-indigo-500 text-slate-600">
+                  <div key={rIdx} className="mt-3 rounded border border-slate-800 bg-[#111315] p-3 text-[11px] border-l-2 border-l-[#00F5C8] text-slate-400">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-700">{reply.user} (官方回复)</span>
-                      <span className="text-[10px] text-slate-400">{reply.date}</span>
+                      <span className="font-bold text-white">{reply.user} (官方回执)</span>
+                      <span className="text-[9px] text-slate-500">{reply.date}</span>
                     </div>
                     <p>{reply.content}</p>
                   </div>

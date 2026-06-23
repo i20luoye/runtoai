@@ -1,330 +1,269 @@
 import React from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, Compass, ArrowUpRight, Flame, Rocket, HelpCircle, FileText, BarChart3, Send, Briefcase } from "lucide-react";
+import { Sparkles, ArrowRight, Compass, ArrowUpRight, Flame, Rocket, HelpCircle, FileText, BarChart3, Send, Briefcase, ChevronRight, Activity } from "lucide-react";
 import { PublicLayout } from "@/components/prototype/PublicLayout";
 import { ToolCard } from "@/components/prototype/ToolCard";
 import { AdBanner } from "@/components/prototype/AdBanner";
 import { mockTools, mockCategories, mockGeoScenarios, mockNews } from "@/lib/prototype-data";
 import { cn } from "@/lib/utils";
 
-
 export default function PrototypeHome() {
-  // Filter mock tools
   const featuredTools = mockTools.filter((t) => t.isFeatured);
   const popularTools = mockTools.filter((t) => t.isPopular);
   const newestTools = mockTools.filter((t) => t.isNew || t.id === 'runway' || t.id === 'suno');
 
+  // Filter keys for quick button filters
+  const quickFilters = [
+    { name: "全部大类", slug: "all" },
+    { name: "AI 绘画", slug: "image" },
+    { name: "AI 视频", slug: "video" },
+    { name: "AI 编程", slug: "code" },
+    { name: "AI 写作", slug: "writing" },
+    { name: "AI 搜索", slug: "search" },
+    { name: "AI 办公", slug: "office" },
+    { name: "AI 设计", slug: "design" },
+    { name: "免费工具", slug: "free" },
+    { name: "中文友好", slug: "chinese" },
+    { name: "最近更新", slug: "recent" },
+    { name: "热门推荐", slug: "hot" }
+  ];
+
   return (
     <PublicLayout>
-      {/* Top Banner Advertisement */}
-      <div className="bg-white border-b border-slate-100">
-        <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
-          <AdBanner position="首页顶部" />
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white py-16 lg:py-24">
-        {/* Subtle grid decoration */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-50/40 via-transparent to-transparent pointer-events-none" />
+      {/* Main layout container with dark mode background */}
+      <div className="bg-[#111315] text-[#F5F7FA] min-h-screen p-4 sm:p-6 lg:p-8 space-y-8">
         
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
-          <div className="mx-auto max-w-3xl text-center space-y-6">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/50 px-4 py-1.5 text-xs font-semibold text-indigo-700">
-              <Compass className="h-3.5 w-3.5" />
-              RunToAI | 中文领先的 AI 工具导航平台
+        {/* 1. Top Banner Section: Left large 横幅, Right two small ones */}
+        <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
+          {/* Left Large橫幅: Featured Guide or Editor choice */}
+          <div className="relative rounded-xl overflow-hidden border border-[#2A3035] bg-gradient-to-br from-slate-900 via-[#1B1F22] to-slate-950 p-6 md:p-8 flex flex-col justify-between min-h-[220px]">
+            <div className="absolute top-0 right-0 h-40 w-40 bg-[#00F5C8]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="space-y-2">
+              <span className="inline-flex rounded bg-[#00F5C8]/10 border border-[#00F5C8]/25 px-2 py-0.5 text-[9px] font-extrabold text-[#00F5C8] uppercase tracking-wider">
+                本周评测专题
+              </span>
+              <h2 className="text-xl md:text-2xl font-black text-white leading-tight max-w-lg">
+                大模型价格战打响！中国开发者如何利用极低 API 降低 95% 开发成本
+              </h2>
+              <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+                深度拆解 DeepSeek-R1、Kimi 探索版在软件工程与智能客服场景下的性价比极限。
+              </p>
             </div>
             
-            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.15]">
-              探索更聪明的生产力 <br />
-              <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 bg-clip-text text-transparent">
-                快速找到适合你的 AI 工具
-              </span>
-            </h1>
-            
-            <p className="mx-auto max-w-xl text-sm sm:text-base text-slate-500 leading-relaxed">
-              汇集全球优秀 AI 应用，支持中文友好度测评、多场景 GEO 决策导引及人工可信筛选，帮内容创作者、设计师、程序员及团队决策提效。
-            </p>
+            <Link
+              href="/prototype/geo/best-ai-video-tools"
+              className="mt-6 w-fit inline-flex items-center gap-1 rounded bg-[#00F5C8] hover:bg-[#10E6B3] px-4.5 py-2 text-xs font-black text-[#0B0F10] transition"
+            >
+              阅读深度选型指南
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
-            {/* Redesigned Search Box */}
-            <div className="mx-auto max-w-2xl mt-4">
-              <form action="/prototype/search" method="GET" className="relative flex items-center">
-                <input
-                  type="text"
-                  name="q"
-                  placeholder="试试搜索：'视频生成'、'DeepSeek'、'AI 绘画对比'..."
-                  className="w-full h-14 rounded-2xl border border-slate-200 bg-white pl-6 pr-32 text-sm text-slate-800 shadow-sm placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-2 top-2 h-10 rounded-xl bg-indigo-600 px-6 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-                >
-                  搜索一下
-                </button>
-              </form>
+          {/* Right Two Smaller Promotion boxes */}
+          <div className="grid gap-4">
+            {/* Spot 1: Premium Tool spotlight */}
+            <div className="rounded-xl border border-[#2A3035] bg-[#1B1F22] p-4 flex flex-col justify-between hover:bg-[#20262A] transition">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-extrabold text-amber-500 tracking-wider">★ 独家置顶推荐</span>
+                <span className="text-[8px] rounded border border-amber-500/20 bg-amber-500/10 px-1 py-0.2 text-amber-500">HOT</span>
+              </div>
+              <div className="mt-2 space-y-1">
+                <h4 className="font-extrabold text-white text-xs">DeepSeek-R1 开启全局代码联想</h4>
+                <p className="text-[10.5px] text-slate-400 line-clamp-1 leading-none">本地 Ollama 蒸馏版 8B/14B 安装极速指引</p>
+              </div>
+              <Link href="/prototype/tools/chatgpt" className="text-[10.5px] font-bold text-[#00F5C8] hover:underline mt-3 block w-fit">
+                获取配置指南 →
+              </Link>
+            </div>
+
+            {/* Spot 2: Business partnership link */}
+            <div className="rounded-xl border border-dashed border-[#2A3035] bg-[#1B1F22] p-4 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-xs">
+                <Briefcase className="h-4 w-4 text-[#00F5C8] shrink-0" />
+                <span className="font-extrabold text-slate-350">赞助推荐投放通道</span>
+              </div>
+              <p className="text-[10.5px] text-slate-500 leading-normal mt-1.5">
+                黄金广告展位、场景选型排行植入。快速获取首批高黏性技术买家。
+              </p>
+              <Link href="/prototype/business" className="text-[10.5px] font-bold text-amber-500 hover:underline mt-2.5 block w-fit">
+                了解广告入驻方案 →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Horizontal Category Pills - High Density Filter Row */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-[#2A3035]">
+          <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-widest mr-2 shrink-0">快捷导航:</span>
+          {quickFilters.map((flt, idx) => (
+            <Link
+              key={idx}
+              href="/prototype/tools"
+              className={cn(
+                "rounded border px-2.5 py-1 text-[11px] font-bold tracking-wide shrink-0 transition",
+                idx === 0
+                  ? "border-[#00F5C8] bg-[#00F5C8]/10 text-[#00F5C8]"
+                  : "border-[#2A3035] bg-[#1B1F22] text-[#9CA3AF] hover:text-white hover:border-slate-655 hover:border-slate-500"
+              )}
+            >
+              {flt.name}
+            </Link>
+          ))}
+        </div>
+
+        {/* Sponsored Horizontal Banner */}
+        <AdBanner position="首页顶部" />
+
+        {/* 3. Main content grid with 4-5 Column Tools grid & Sidebar */}
+        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+          
+          {/* Left Column: High density Tool grids */}
+          <div className="space-y-8">
+            {/* Sector 1: Editor Recommendations */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-[#2A3035] pb-3.5">
+                <h3 className="text-sm font-extrabold text-[#F5F7FA] flex items-center gap-2 tracking-wider">
+                  <Sparkles className="h-4 w-4 text-[#00F5C8]" />
+                  编辑部推荐 AI 生产力
+                </h3>
+                <Link href="/prototype/tools" className="text-xs font-semibold text-slate-500 hover:text-white flex items-center gap-0.5">
+                  查看全部目录
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
               
-              {/* Popular Search tags */}
-              <div className="mt-3 flex flex-wrap justify-center items-center gap-2 text-xs text-slate-400">
-                <span className="font-semibold">热门推荐:</span>
-                {["免费作图", "AI 编程", "短视频助手", "DeepSeek", "Suno 音乐"].map((term) => (
-                  <Link
-                    key={term}
-                    href={`/prototype/search?q=${encodeURIComponent(term)}`}
-                    className="text-slate-500 hover:text-indigo-600 underline decoration-slate-200 hover:decoration-indigo-300 underline-offset-2"
-                  >
-                    {term}
-                  </Link>
+              {/* High density grid */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {featuredTools.slice(0, 8).map((tool) => (
+                  <ToolCard key={tool.id} tool={tool} />
+                ))}
+              </div>
+            </div>
+
+            {/* Sector 2: Popular Tools */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-[#2A3035] pb-3.5">
+                <h3 className="text-sm font-extrabold text-[#F5F7FA] flex items-center gap-2 tracking-wider">
+                  <Flame className="h-4 w-4 text-amber-500" />
+                  当前热度最高工具
+                </h3>
+              </div>
+              
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {popularTools.slice(0, 8).map((tool) => (
+                  <ToolCard key={tool.id} tool={tool} />
+                ))}
+              </div>
+            </div>
+
+            {/* Sector 3: GEO Scenario Guides */}
+            <div className="rounded-xl border border-[#2A3035] bg-[#1B1F22] p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-[#2A3035] pb-3">
+                <h3 className="text-xs font-bold text-[#F5F7FA] flex items-center gap-2 tracking-widest uppercase">
+                  <HelpCircle className="h-4 w-4 text-[#00F5C8]" />
+                  GEO 场景选型决策指南
+                </h3>
+                <Link href="/prototype/geo" className="text-[11px] font-bold text-[#00F5C8] hover:underline">
+                  查看所有报告 →
+                </Link>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                {mockGeoScenarios.map((geo) => (
+                  <div key={geo.id} className="rounded border border-[#2A3035] bg-[#111315] p-4 flex flex-col justify-between border-l-2 border-l-[#00F5C8]">
+                    <div className="space-y-2">
+                      <span className="rounded bg-[#00F5C8]/10 border border-[#00F5C8]/25 px-1.5 py-0.2 text-[8px] font-bold text-[#00F5C8]">
+                        {geo.type}
+                      </span>
+                      <h4 className="font-extrabold text-white text-[12px] leading-tight line-clamp-2">
+                        {geo.title}
+                      </h4>
+                      <p className="text-[10px] text-slate-500 leading-normal line-clamp-2">
+                        {geo.summary}
+                      </p>
+                    </div>
+                    <Link href={`/prototype/geo/${geo.slug}`} className="text-[10px] font-bold text-slate-450 hover:text-white mt-3 block w-fit">
+                      阅读选型评测 →
+                    </Link>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Grid Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900 border-b border-slate-50 pb-4 mb-4">
-            <Sparkles className="h-4 w-4 text-indigo-500" />
-            按类别快速筛选
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:grid-cols-10">
-            {mockCategories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/prototype/categories/image`}
-                className="flex flex-col items-center justify-center rounded-xl border border-slate-50 bg-slate-50/30 py-3 text-center transition hover:border-indigo-100 hover:bg-indigo-50/20 hover:text-indigo-600"
-              >
-                <span className="text-xs font-bold">{cat.name}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Sponsored Ad Block */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-8">
-        <AdBanner position="首页工具区" />
-      </section>
-
-      {/* Featured / Recommended Tools */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wide">
-              <Sparkles className="h-3.5 w-3.5" />
-              Editor Choice
-            </div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
-              推荐使用 AI 神器
-            </h2>
-          </div>
-          <Link href="/prototype/tools" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
-            浏览全部
-            <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-        
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredTools.slice(0, 6).map((tool) => (
-            <ToolCard key={tool.id} tool={tool} />
-          ))}
-        </div>
-      </section>
-
-      {/* GEO Scenario Guides */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 md:p-8 shadow-sm">
-          <div className="flex items-end justify-between border-b border-slate-100 pb-5 mb-6">
-            <div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-600 uppercase tracking-wide">
-                <HelpCircle className="h-4 w-4" />
-                GEO Guides
-              </div>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl mt-1">
-                场景决策导航 (GEO)
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">智能分析与深度痛点解惑，帮您在特定工作场景中挑对工具</p>
-            </div>
-            <Link href="/prototype/geo" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
-              所有场景专题
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-          
-          <div className="grid gap-6 md:grid-cols-3">
-            {mockGeoScenarios.map((geo) => (
-              <div key={geo.id} className="flex flex-col justify-between rounded-xl border border-slate-100 p-5 transition hover:border-indigo-100 hover:shadow-sm">
-                <div>
-                  <span className="inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-100">
-                    {geo.type}
-                  </span>
-                  <h3 className="font-bold text-slate-900 mt-3 group-hover:text-indigo-600 text-sm md:text-base leading-snug">
-                    {geo.title}
-                  </h3>
-                  <p className="mt-2 text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {geo.summary}
-                  </p>
-                </div>
-                <Link
-                  href={`/prototype/geo/${geo.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline mt-4"
-                >
-                  阅读分析报告
-                  <ArrowUpRight className="h-3 w-3" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Two Columns: Popular / Newest & Rankings List */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 grid gap-8 lg:grid-cols-[1.8fr_1.2fr]">
-        {/* Left Column: Popular & Newest */}
-        <div className="space-y-10">
-          <div>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-1.5">
-                <Flame className="h-4 w-4 text-orange-500 fill-orange-100" />
-                当前人气热门
+          {/* Right Column: News & rankings list */}
+          <div className="space-y-6">
+            {/* Rankings lists */}
+            <div className="rounded-xl border border-[#2A3035] bg-[#1B1F22] p-5 shadow-sm space-y-4">
+              <h3 className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5 border-b border-[#2A3035] pb-3 uppercase tracking-wider">
+                <BarChart3 className="h-4 w-4 text-[#00F5C8]" />
+                专家评级排行榜 (AiXZD Style)
               </h3>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {popularTools.slice(0, 4).map((tool) => (
-                <ToolCard key={tool.id} tool={tool} />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-1.5">
-                <Rocket className="h-4 w-4 text-indigo-500" />
-                最新收录上线
-              </h3>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {newestTools.slice(0, 4).map((tool) => (
-                <ToolCard key={tool.id} tool={tool} />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: News & Rankings List */}
-        <div className="space-y-8">
-          {/* Rankings Mini Widget */}
-          <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-            <h3 className="text-base font-bold text-slate-950 flex items-center gap-1.5 border-b border-slate-50 pb-3 mb-4">
-              <BarChart3 className="h-4 w-4 text-indigo-500" />
-              AI 工具评分排行榜
-            </h3>
-            
-            <div className="space-y-3.5">
-              {mockTools.slice(0, 5).map((tool, idx) => (
-                <Link
-                  key={tool.id}
-                  href={`/prototype/tools/${tool.slug}`}
-                  className="flex items-center justify-between p-1.5 rounded-lg transition hover:bg-slate-50"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className={cn(
-                      "flex h-5.5 w-5.5 items-center justify-center rounded-md text-[11px] font-bold",
-                      idx === 0 ? "bg-amber-400 text-white" : idx === 1 ? "bg-slate-300 text-white" : idx === 2 ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-400"
-                    )}>
-                      {idx + 1}
-                    </span>
-                    <span className="text-xs font-semibold text-slate-800">{tool.name}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] text-slate-400">{tool.categoryName}</span>
-                    <span className="text-xs font-bold text-amber-500">{tool.rating.toFixed(1)}分</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            
-            <Link
-              href="/prototype/rankings"
-              className="mt-4 flex w-full justify-center rounded-lg border border-slate-200 py-2 text-xs font-bold text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
-            >
-              查看完整排行榜
-            </Link>
-          </div>
-
-          {/* News Mini Widget */}
-          <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
-            <h3 className="text-base font-bold text-slate-950 flex items-center gap-1.5 border-b border-slate-50 pb-3 mb-4">
-              <FileText className="h-4 w-4 text-indigo-500" />
-              行业资讯 & 动态
-            </h3>
-            
-            <div className="space-y-4">
-              {mockNews.slice(0, 3).map((article) => (
-                <div key={article.id} className="space-y-1.5">
-                  <span className="inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
-                    {article.category}
-                  </span>
-                  <Link href={`/prototype/news/sample`} className="block font-semibold text-slate-800 hover:text-indigo-600 text-xs md:text-sm leading-snug">
-                    {article.title}
+              
+              <div className="space-y-3 font-semibold">
+                {mockTools.slice(0, 5).map((tool, idx) => (
+                  <Link
+                    key={tool.id}
+                    href={`/prototype/tools/${tool.slug}`}
+                    className="flex items-center justify-between p-1.5 rounded hover:bg-[#20262A] transition"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={cn(
+                        "flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded font-mono text-[9px] font-black",
+                        idx === 0 ? "bg-[#00F5C8] text-[#0B0F10]" : idx === 1 ? "bg-slate-700 text-[#F5F7FA]" : idx === 2 ? "bg-slate-800 text-slate-400" : "bg-black/20 text-slate-500"
+                      )}>
+                        {idx + 1}
+                      </span>
+                      <span className="text-xs font-bold text-slate-350 truncate">{tool.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[8px] rounded border border-[#2A3035] bg-black/10 px-1 py-0.2 text-slate-500 tracking-wider font-mono">{tool.priceType}</span>
+                      <span className="text-xs font-extrabold text-[#00F5C8] font-mono">{tool.rating.toFixed(1)}</span>
+                    </div>
                   </Link>
-                  <p className="text-[10.5px] text-slate-400 line-clamp-1">{article.summary}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-            
-            <Link
-              href="/prototype/news"
-              className="mt-5 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700"
-            >
-              阅读更多快讯
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      {/* Bottom CTA Block */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 md:p-8 flex flex-col justify-between">
-          <div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Send className="h-5 w-5" />
+            {/* News bulletins */}
+            <div className="rounded-xl border border-[#2A3035] bg-[#1B1F22] p-5 shadow-sm space-y-4">
+              <h3 className="text-xs font-bold text-[#F5F7FA] flex items-center gap-1.5 border-b border-[#2A3035] pb-3 uppercase tracking-wider">
+                <FileText className="h-4 w-4 text-[#00F5C8]" />
+                技术快讯与产品更新
+              </h3>
+              
+              <div className="space-y-4">
+                {mockNews.slice(0, 3).map((article) => (
+                  <div key={article.id} className="space-y-1.5 border-b border-[#2A3035]/40 pb-3 last:border-b-0 last:pb-0">
+                    <span className="inline-flex rounded bg-slate-800 border border-slate-700 px-1.5 py-0.2 text-[8px] font-bold text-slate-400 uppercase tracking-wider">
+                      {article.category}
+                    </span>
+                    <Link href={`/prototype/news/sample`} className="block font-bold text-slate-200 hover:text-[#00F5C8] text-xs leading-snug">
+                      {article.title}
+                    </Link>
+                  </div>
+                ))}
+              </div>
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mt-4">自主提交 AI 工具</h3>
-            <p className="text-xs md:text-sm text-slate-500 mt-2 leading-relaxed">
-              您开发了实用的 AI 软件？或者发现了极好的创意产品？欢迎提交到我们的审核通道。通过后将免费在全站收录并获得引流。
-            </p>
+
+            {/* Bottom Ad Card placeholder */}
+            <div className="rounded-xl border border-dashed border-[#2A3035] p-5 bg-[#1B1F22] space-y-3.5">
+              <span className="inline-flex rounded bg-[#F59E0B]/10 border border-[#F59E0B]/25 px-1.5 py-0.2 text-[8px] font-bold text-[#F59E0B]">
+                SPONSOR 赞助位
+              </span>
+              <p className="text-xs text-slate-400 leading-relaxed font-semibold">
+                阿里云强力 GPU 算力主机特惠租用，部署 DeepSeek R1 本地接口首选。
+              </p>
+              <a href="https://aliyun.com" target="_blank" rel="noopener noreferrer" className="block text-center rounded bg-slate-900 border border-[#2A3035] py-2 text-xs font-bold text-slate-350 transition hover:bg-black">
+                访问赞助链接
+              </a>
+            </div>
+
           </div>
-          <Link
-            href="/prototype/submit"
-            className="w-fit mt-6 inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            立即提交产品
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+
         </div>
 
-        <div className="rounded-2xl border border-slate-100 bg-white p-6 md:p-8 flex flex-col justify-between">
-          <div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Briefcase className="h-5 w-5" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mt-4">商业广告与推介合作</h3>
-            <p className="text-xs md:text-sm text-slate-500 mt-2 leading-relaxed">
-              寻求首页顶部黄金广告位、分类页定向赞助推荐，或 GEO 场景特定提及？了解我们多元的流量推广方案，助力您的 AI 快速起量。
-            </p>
-          </div>
-          <Link
-            href="/prototype/business"
-            className="w-fit mt-6 inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-amber-700"
-          >
-            合作联系通道
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
+      </div>
     </PublicLayout>
   );
 }
